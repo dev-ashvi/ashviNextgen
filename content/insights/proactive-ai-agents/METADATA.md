@@ -38,6 +38,7 @@ Rev 2, 2026-12-21. Title approved by the founder; final publication not approved
   "dek": "Six AI agents are built to take the first step for you. This guide covers what each one is good at, what it costs and whether you can get it in India, what independent testers saw, and how to try one without handing over the keys.",
   "shortDek": "Which proactive AI agent to trust with what",
   "author": { "name": "Apoorv Agrawal", "role": "Founder, AshviTech" },
+  "status": "review",
   "publishedAt": null,
   "updatedAt": null,
   "factsCheckedAt": "2026-12-21",

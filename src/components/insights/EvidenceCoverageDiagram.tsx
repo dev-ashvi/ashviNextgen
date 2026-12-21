@@ -220,15 +220,15 @@ export function EvidenceCoverageDiagram({
                     onClick={() => setSelected({ bay: bay.key, test: row.test })}
                     aria-pressed={isSelected}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded border-[1.5px] px-2.5 py-2 text-left font-mono text-[11px]",
+                      "flex flex-col items-start gap-0.5 rounded border-[1.5px] px-2.5 py-2 text-left font-mono",
                       meta.chipClass,
                       isSelected && "ring-2 ring-signal ring-offset-1",
                     )}
                   >
-                    <span className="font-semibold text-ink-900">
+                    <span className="text-[11px] font-semibold text-ink-900">
                       {row.test}
                     </span>
-                    <span className="truncate text-[10px]">
+                    <span className="text-[10px] leading-snug">
                       {meta.label}
                     </span>
                   </button>

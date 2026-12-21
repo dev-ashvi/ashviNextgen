@@ -117,6 +117,23 @@ body {
   padding-inline: 1.25rem;
 }
 
+/* Reusable wider article container so complex research components use available desktop width while prose stays at comfortable reading measure */
+.insights-shell {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.insights-prose > :not(.insights-wide) {
+  max-width: 44rem;
+}
+
+.insights-wide {
+  width: 100%;
+  max-width: none;
+}
+
 .hero-shell {
   width: 100%;
   max-width: 1340px;
@@ -125,7 +142,8 @@ body {
 }
 
 @media (min-width: 640px) {
-  .shell {
+  .shell,
+  .insights-shell {
     padding-inline: 2rem;
   }
 
@@ -135,7 +153,8 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .shell {
+  .shell,
+  .insights-shell {
     padding-inline: 2.5rem;
   }
 

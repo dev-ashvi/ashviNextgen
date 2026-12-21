@@ -1,19 +1,22 @@
-# Remaining publication blockers (rev 2)
+# Remaining publication blockers (rev 2.1)
 
-**Updated 2026-12-21.** Staging integration may proceed. **Publication waits for everything in section A.**
+**Updated 2026-12-21.** The article is in **review** status: staging integration only, behind protected preview access, with `noindex`. **Publication waits for every Open row in section A.**
+
+**Status convention:** the Status cell starts with **Open** or **Resolved**, with no formatting. The website's gate counts every row whose status doesn't start with "Resolved" as open.
 
 ## A. Must clear before publication
 
 | # | Item | Status | Action | Owner |
 |---|---|---|---|---|
-| B1 | **Founder approval of the revised content** (rev 2) and of the final rendered page | Open | Review `ARTICLE.md` and `CLAIM_AUDIT.md`, then the staging page | Founder |
-| B2 | **Google pages read in Kannada.** S12 (release notes) and S05 (overview) were served in Kannada; the facts are our translation | Open | Re-read both in English, from India and ideally from a US session. Confirm the 14 Dec agent entry: free; US/CA/AU/KR; 18+ personal accounts; US-only Google Pay checkout | Editorial |
-| B3 | **Re-verify dynamic fields within 48 h of publishing.** These are every `reverify: true` field in `comparison.json`. The stalest is ChatGPT Plus at ₹1,999 (read 17 Dec) | Open | Re-read S01, S02, S03, S04, S08, S09, S10, S12, S13, R24; update the data; re-run the build | Editorial |
-| B4 | **R11 TechCrunch ₹1,599:** Gizbot attributes this price to TechCrunch; we haven't confirmed it in TechCrunch's own text | Open | Re-open R11 and confirm, or drop ₹1,599 and keep only "price not confirmed" | Editorial |
-| B5 | **Legal statements held back.** The DPDP Act and GST primary texts couldn't be read: MeitY and PIB returned 403, India Code didn't load, the MeitY Gazette PDF wouldn't render in the in-app browser, and the GST Council PDFs gave no extractable text. The article therefore makes **no statement of what the law requires** | Narrowed; not blocking as written | **Optional upgrade:** someone reads DPDP Act §8(1) in the Gazette PDF. If it confirms that a Data Fiduciary stays responsible for processing done on its behalf, insert: "Under India's DPDP Act, 2023, your business remains responsible for personal data processed on its behalf, including by a service provider [Primary source · Act §8(1)]." No GST rate is stated, and none should be without the CBIC/IGST text | Founder or advisor |
-| B6 | **Trademark-risk acceptance for product names in type** | Founder approved type-only identification. Formal risk acceptance for names: confirm | One-line confirmation | Founder |
-| B7 | **Hero artwork** | Brief ready; concept not chosen | Choose A, B or C. Staging uses C. Publication can use C if the art isn't ready | Founder |
-| B8 | **Cursor staging render passes `--check` and the mobile proof** | Not started | See CURSOR_HANDOFF §6 | Cursor + editorial |
+| B1 | **Founder approval of the final rendered page** | Open. Rev 2.1 is approved for staging only | Review the protected staging page once Cursor shares it | Founder |
+| B2 | **Google pages read in Kannada** | Resolved 21 Dec. S12 and S13 re-read in English; facts confirmed. S05 (a former product name only) is still Kannada | — | — |
+| B3 | **Re-verify dynamic fields within 48 h of publishing.** These are every `reverify: true` field in `comparison.json`; the stalest is ChatGPT Plus at ₹1,999 (read 17 Dec) | Open. Deliberately held for the final pre-publication window | Re-read S01, S02, S03, S04, S08, S09, S10, S12, S13, R24; update the data; rebuild | Editorial |
+| B4 | **Muse rupee prices** | Resolved 21 Dec as "Sources disagree". TechCrunch's own text gives ₹1,599; ₹1,999 is the Indian Express via Gizbot (the original couldn't be opened); Reuters dropped | Optional: confirm ₹1,999 at the Indian Express | — |
+| B5 | **Legal statements** | Resolved by narrowing. The article states no legal requirement, and the section won't be expanded without verified statutory sources and applicability checks (founder, 21 Dec) | — | — |
+| B6 | **Plain-text product names** | Resolved 21 Dec. The founder approved plain-text names for factual identification, without implying affiliation or endorsement. The disclosure line says so | — | — |
+| B7 | **Hero artwork** | Open. The founder is developing the original artwork separately; staging uses the type-only hero. Don't commission or generate | Founder approves the artwork, then editorial adds `cover.webp` and the OG image | Founder |
+| B8 | **Cursor staging integration**: synced to the current manifest; `insights:validate`, tests and build pass; protected preview; mobile and desktop proof | Open | See CURSOR_HANDOFF §6 and the interface in `creative/editorial/PUBLISHING_CONTRACT.md` | Cursor + editorial |
+| B9 | **Standard v1.1 and publishing contract** | Resolved 21 Dec. Standard v1.1 approved. Contract v0.1 approved for staging, subject to final interface alignment with Cursor (that alignment is tracked under B8) | — | — |
 
 ## B. Known unknowns: shown as "Not confirmed", not blocking
 
@@ -25,18 +28,17 @@
 | Muse Power plan in India | Sources disagree (₹1,599 / ₹1,999) | The in-app plan screen, or a Meta statement |
 | Instinct: price and invite status | Only a competitor's review (R22) says "free"; Geekman says "invite-driven" | Instinct's own site or app |
 
-## C. Shared fact base (Reel 002): coordination
+## C. Shared fact base (Reel 002): done
 
-- The corrections queued for `content/shared/proactive-ai-agents/facts.json` are in `FACTS_JSON_PROPOSAL.md`, **including these rev 2 updates:**
-  - Gemini agent facts become `official` (S12, S13);
-  - the Muse India price drops ₹1,799;
-  - Tasks in Gemini has no ₹1,950 plan link;
-  - "invite-only" becomes "invite-based".
-- **Not applied.** Reel 002's checker reads that file. The reel session was working on 21 Dec and has not been contacted; the message to send is ready in FACTS_JSON_PROPOSAL.md. Apply only with the reel session's agreement, after its render.
+- **Applied 21 Dec** with the Reel 002 session's agreement. A snapshot and changelog were kept, and all checks pass, including `tsc` for the motion bundle. The founder accepted it on 21 Dec.
+- **Reel 002:** no change is needed to the spoken script or on-screen text. Its internal notes have been updated.
+- **Carousel 001:** two corrections were sent to the carousel owner (`facts_update/CAROUSEL_CORRECTIONS.md`). They aren't a blocker for this article.
 
 ## D. Not blockers: decisions already made
 
-- **Founder-approved 2026-12-21:**
+- **Founder-approved 2026-12-21 (rev 2.1 decisions):** standard v1.1; publishing contract v0.1 for staging; claim-keyed validation, source-category checks, deliberate-error tests and correction history; manual review for narrative claims; the three-bay diagram; plain-text product names; Paper throughout; type-only staging hero; review status with protected preview and noindex.
+- **Founder-approved 2026-12-21 (rev 2 decisions):** editorial standard v1.0; descriptive evidence strength; corrections policy; separate sponsorship and method metadata; Paper throughout; exclusion of third-party artwork and the four-point AI tile; type-only staging hero; AshviTech experiment stays reserved.
+- **Founder-approved 2026-12-21 (rev 1 decisions):**
   - the title;
   - the seven categories;
   - quick picks near the top;

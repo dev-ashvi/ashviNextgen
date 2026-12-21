@@ -238,11 +238,28 @@ export type PickV2Item = {
   sources: string[];
 };
 
+export type TestFindingChartValueV2 = {
+  agent: string;
+  value: number;
+  in_guide: boolean;
+};
+
+export type TestFindingChartV2 = {
+  id: string;
+  title: string;
+  unit: "share" | "percent" | string;
+  denominator: number;
+  caught_by_all?: number;
+  values: TestFindingChartValueV2[];
+  caption: string;
+};
+
 export type TestFindingV2 = {
   finding: string;
   label: string;
   sources: string[];
   evidence_strength?: string;
+  chart?: TestFindingChartV2;
 };
 
 export type TestCoverageCellV2 = {

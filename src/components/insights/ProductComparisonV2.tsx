@@ -73,18 +73,18 @@ function ProductFieldCell({
           {field.value}
         </span>
       ) : (
-        <span className="block text-[14px] leading-[1.55] text-ink/86">
+        <span className="block text-[13.5px] leading-[1.5] text-ink/86">
           {field.value}
         </span>
       )}
 
       {field.note ? (
-        <span className="block text-[12.5px] leading-[1.45] text-mute">
+        <span className="block text-[12px] leading-[1.45] text-mute">
           {field.note}
         </span>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         {pairs.length > 0 ? (
           <EvidenceAnnotation
             variant="meta"
@@ -94,7 +94,7 @@ function ProductFieldCell({
           />
         ) : null}
         {field.reverify && field.checked ? (
-          <span className="font-mono text-[10.5px] text-mute">
+          <span className="font-mono text-[10px] text-mute">
             Checked {field.checked}
           </span>
         ) : null}
@@ -105,10 +105,11 @@ function ProductFieldCell({
 
 /**
  * K5 — Data-driven product comparison component reading `comparison.json → products`.
- * - Mobile (< 768px): clean single-column product cards (no awkward pinch-zoom).
- * - Desktop (≥ 768px): sticky-first-column comparison table.
- * - "Not confirmed" rendered as a visible dashed-outline state (never blank).
- * - `reverify: true` fields display their checked date.
+ * - Mobile (< 768px): clean single-column product cards.
+ * - Desktop (≥ 768px): uses the reusable wide-content container (`.insights-wide`)
+ *   so all six products fit side-by-side cleanly on wide desktop without shrinking
+ *   typography, while preserving a sticky first column and horizontal scroll on
+ *   narrower tablets/laptops.
  */
 export function ProductComparisonV2({
   products,
@@ -119,7 +120,7 @@ export function ProductComparisonV2({
   if (!products.length) return null;
 
   return (
-    <div className="my-8">
+    <div className="insights-wide my-7">
       {/* Mobile cards (< 768px) */}
       <div className="space-y-4 md:hidden">
         {products.map((product) => (
@@ -140,7 +141,7 @@ export function ProductComparisonV2({
               {ROWS.map((row) => {
                 const field = product[row.key] as ProductFieldV2;
                 return (
-                  <div key={row.key} className="py-3.5 last:pb-0">
+                  <div key={row.key} className="py-3 last:pb-0">
                     <dt className="mb-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.13em] text-mute">
                       {row.label}
                     </dt>
@@ -155,11 +156,11 @@ export function ProductComparisonV2({
                   </div>
                 );
               })}
-              <div className="pt-3.5">
+              <div className="pt-3">
                 <dt className="mb-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.13em] text-mute">
                   Independently tested?
                 </dt>
-                <dd className="text-[14px] text-ink-900">
+                <dd className="text-[13.5px] font-medium text-ink-900">
                   {product.independent_tests === "several"
                     ? "Yes — several tests"
                     : "None found"}
@@ -170,79 +171,79 @@ export function ProductComparisonV2({
         ))}
       </div>
 
-      {/* Desktop sticky-first-column table (≥ 768px) */}
+      {/* Desktop wide comparison table (≥ 768px) */}
       <div className="hidden md:block">
-        <p className="mb-2 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.13em] text-mute">
+        <p className="mb-2 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.13em] text-mute xl:hidden">
           <span>Six proactive agents · sticky first column</span>
           <span>Scroll table horizontally to view all 6 →</span>
         </p>
         <div className="overflow-x-auto rounded-xl border border-paper-line bg-ashvi-white shadow-[0_12px_32px_-28px_rgba(2,19,54,0.3)]">
-        <table className="w-full min-w-[920px] border-collapse text-left tabular-nums">
-          <thead>
-            <tr className="border-b border-paper-line bg-paper">
-              <th
-                scope="col"
-                className="sticky left-0 z-10 w-[165px] border-r border-paper-line bg-paper px-4 py-3.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-mute"
-              >
-                Attribute
-              </th>
-              {products.map((product) => (
+          <table className="w-full min-w-[920px] border-collapse text-left tabular-nums">
+            <thead>
+              <tr className="border-b border-paper-line bg-paper">
                 <th
-                  key={product.id}
                   scope="col"
-                  className="min-w-[165px] px-4 py-3.5 align-top"
+                  className="sticky left-0 z-10 w-[132px] border-r border-paper-line bg-paper px-3 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.13em] text-mute"
                 >
-                  <span className="block font-serif text-[1.08rem] font-medium text-ink-900">
-                    {product.name}
-                  </span>
-                  <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-[0.11em] text-mute">
-                    {product.maker}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-paper-line">
-            {ROWS.map((row) => (
-              <tr key={row.key} className="align-top hover:bg-paper/45">
-                <th
-                  scope="row"
-                  className="sticky left-0 z-10 border-r border-paper-line bg-ashvi-white px-4 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.11em] text-ink-900"
-                >
-                  {row.label}
+                  Attribute
                 </th>
                 {products.map((product) => (
-                  <td key={product.id} className="px-4 py-4">
-                    <ProductFieldCell
-                      field={product[row.key] as ProductFieldV2}
-                      unresolvedMarker={unresolvedMarker}
-                      references={references}
-                      evidenceStandard={evidenceStandard}
-                    />
+                  <th
+                    key={product.id}
+                    scope="col"
+                    className="min-w-[132px] px-3 py-3 align-top"
+                  >
+                    <span className="block font-serif text-[1.05rem] font-medium leading-tight text-ink-900">
+                      {product.name}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.11em] text-mute">
+                      {product.maker}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-paper-line">
+              {ROWS.map((row) => (
+                <tr key={row.key} className="align-top hover:bg-paper/45">
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 border-r border-paper-line bg-ashvi-white px-3 py-3 font-mono text-[10.5px] font-medium uppercase leading-snug tracking-[0.1em] text-ink-900"
+                  >
+                    {row.label}
+                  </th>
+                  {products.map((product) => (
+                    <td key={product.id} className="px-3 py-3">
+                      <ProductFieldCell
+                        field={product[row.key] as ProductFieldV2}
+                        unresolvedMarker={unresolvedMarker}
+                        references={references}
+                        evidenceStandard={evidenceStandard}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              <tr className="align-top hover:bg-paper/45">
+                <th
+                  scope="row"
+                  className="sticky left-0 z-10 border-r border-paper-line bg-ashvi-white px-3 py-3 font-mono text-[10.5px] font-medium uppercase leading-snug tracking-[0.1em] text-ink-900"
+                >
+                  Independently tested?
+                </th>
+                {products.map((product) => (
+                  <td
+                    key={product.id}
+                    className="px-3 py-3 text-[13.5px] font-medium text-ink-900"
+                  >
+                    {product.independent_tests === "several"
+                      ? "Yes — several tests"
+                      : "None found"}
                   </td>
                 ))}
               </tr>
-            ))}
-            <tr className="align-top hover:bg-paper/45">
-              <th
-                scope="row"
-                className="sticky left-0 z-10 border-r border-paper-line bg-ashvi-white px-4 py-4 font-mono text-[11px] font-medium uppercase tracking-[0.11em] text-ink-900"
-              >
-                Independently tested?
-              </th>
-              {products.map((product) => (
-                <td
-                  key={product.id}
-                  className="px-4 py-4 text-[13.5px] font-medium text-ink-900"
-                >
-                  {product.independent_tests === "several"
-                    ? "Yes — several tests"
-                    : "None found"}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

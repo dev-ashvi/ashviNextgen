@@ -32,6 +32,21 @@ export type ArticleValidationResult = {
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/;
 
+/**
+ * Contract §3.1 — all eight canonical editorial bundle roles that must be
+ * present and hash-verified whenever `publish-manifest.json` ships.
+ */
+export const REQUIRED_MANIFEST_ROLES = [
+  "article",
+  "data",
+  "standard",
+  "metadata",
+  "sources_register",
+  "visuals",
+  "blockers",
+  "handoff",
+] as const;
+
 const BLOCK_DIRECTIVE_RE =
   /<!--\s*(?:block:(recommendations|comparison|findings|chart|timeline|framework|scorecard|table):([a-z0-9_-]+)|table:([a-z0-9_-]+))\s*-->/gi;
 
@@ -100,7 +115,21 @@ export function validateInsightArticle(
     }
 
     const dirPath = path.join(insightsRoot, article.slug);
-    for (const [role, entry] of Object.entries(article.manifest.files ?? {})) {
+    const manifestFiles = article.manifest.files ?? {};
+
+    for (const requiredRole of REQUIRED_MANIFEST_ROLES) {
+      const entry = manifestFiles[requiredRole];
+      if (!entry?.name || !entry?.sha256) {
+        push(
+          "MANIFEST_MISSING_ENTRY",
+          "error",
+          `publish-manifest.json is missing required file entry for role "${requiredRole}".`,
+        );
+      }
+    }
+
+    for (const [role, entry] of Object.entries(manifestFiles)) {
+      if (!entry?.name || !entry?.sha256) continue;
       const target = path.join(dirPath, entry.name);
       if (!fs.existsSync(target)) {
         push(
@@ -119,6 +148,16 @@ export function validateInsightArticle(
         );
       }
     }
+  }
+
+  // Contract §5 item 6: Schema v2 / manifested bundles must ship evidence-standard.json
+  // rather than silently relying on fallback category explanations.
+  if ((article.comparisonV2 || article.manifest) && !article.evidenceStandard) {
+    push(
+      "MISSING_EVIDENCE_STANDARD",
+      "error",
+      "Canonical evidence-standard.json is missing from the editorial bundle.",
+    );
   }
 
   // 2. Required metadata

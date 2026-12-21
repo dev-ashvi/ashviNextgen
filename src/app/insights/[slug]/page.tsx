@@ -180,7 +180,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
       ) : null}
 
       <article className="pt-[calc(84px+1.75rem)] pb-20 md:pt-[calc(84px+3rem)] md:pb-28">
-        <div className="shell">
+        <div className="insights-shell">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
@@ -310,6 +310,33 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 {article.disclosureLine}
               </p>
             ) : null}
+
+            {/* Understated reader jump links near introduction (especially helpful on mobile / Instagram arrivals) */}
+            {existingIds.has("quick-picks") || existingIds.has("compare") ? (
+              <nav
+                aria-label="Quick navigation"
+                className="insights-no-print mt-5 flex flex-wrap items-center gap-2.5"
+              >
+                {existingIds.has("quick-picks") ? (
+                  <a
+                    href="#quick-picks"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-signal/30 bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-signal transition-colors hover:border-signal hover:bg-signal/[0.04]"
+                  >
+                    <span>Find the right agent</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
+                {existingIds.has("compare") ? (
+                  <a
+                    href="#compare"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal"
+                  >
+                    <span>Compare all six</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
+              </nav>
+            ) : null}
           </header>
 
           {/* Optional Cover Artwork (Paper container throughout — no Deep Navy frame on L3) */}
@@ -339,11 +366,11 @@ export default async function InsightArticlePage({ params }: PageProps) {
             </figure>
           ) : null}
 
-          {/* Reading Body + Sticky TOC Rail */}
-          <div className="mt-9 grid items-start gap-10 lg:mt-11 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-14">
-            <div className="min-w-0 max-w-[46rem]">
+          {/* Reading Body + Sticky TOC Rail (prose stays at comfortable measure; `.insights-wide` research components use the full column width) */}
+          <div className="mt-8 grid items-start gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_215px] lg:gap-10 xl:gap-12">
+            <div className="min-w-0">
               {/* Mobile / Tablet Collapsible TOC */}
-              <div className="insights-no-print">
+              <div className="insights-no-print max-w-[44rem]">
                 <TableOfContents items={tocItems} variant="mobile" />
               </div>
 

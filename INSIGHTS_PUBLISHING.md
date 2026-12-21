@@ -14,9 +14,9 @@ Sync an editorial bundle from `AshviContent` into `content/insights/<slug>/` usi
 npm run insights:sync -- --slug proactive-ai-agents
 ```
 
-`scripts/sync-insights-bundle.mjs` copies the canonical editorial files byte-for-byte without modification (`ARTICLE.md`, `comparison.json`, `METADATA.md`, `SOURCES.md`, `VISUALS.md`, `BLOCKERS.md`, `CURSOR_HANDOFF.md`, `publish-manifest.json`, plus `creative/editorial/evidence-standard.json` into the slug folder) and verifies all SHA-256 hashes (`\r\n` → `\n` normalized) listed in `publish-manifest.json`.
+`scripts/sync-insights-bundle.mjs` copies all eight canonical editorial files byte-for-byte without modification (`ARTICLE.md`, `comparison.json`, `evidence-standard.json`, `METADATA.md`, `SOURCES.md`, `VISUALS.md`, `BLOCKERS.md`, `CURSOR_HANDOFF.md`) plus `publish-manifest.json`, and verifies every SHA-256 hash (`\r\n` → `\n` normalized UTF-8) listed in `publish-manifest.json → files`.
 
-**Build-time tamper protection:** `npm run insights:validate` recomputes SHA-256 hashes for every file in `publish-manifest.json → hashes` and fails the build immediately (`MANIFEST_HASH_MISMATCH`) if any canonical file differs from the manifest.
+**Build-time tamper protection:** `npm run insights:validate` requires all eight roles (`article`, `data`, `standard`, `metadata`, `sources_register`, `visuals`, `blockers`, `handoff`) to be present in `publish-manifest.json → files`, recomputes each SHA-256 hash, and fails the build immediately (`MANIFEST_MISSING_ENTRY`, `MANIFEST_FILE_MISSING`, `MANIFEST_HASH_MISMATCH`) if any entry is missing or any canonical file differs from the manifest. Schema v2 / manifested bundles also fail validation (`MISSING_EVIDENCE_STANDARD`) if `evidence-standard.json` is absent.
 
 ---
 
@@ -115,7 +115,7 @@ When `comparison.json` declares `schema_version: 2`, `ArticleProse` deterministi
 | `K5` `ProductComparisonV2` | `#compare` | `comparison.json → products` (mobile cards `<768px`, sticky desktop table `≥768px`, visible dashed `"Not confirmed"`, `"Checked"` dates on `reverify: true`) |
 | `K6` `EvidenceCoverageDiagram` | `#three-questions` | `comparison.json → test_coverage` (3 equal bays `Intelligence / Initiative / Responsibility`, 6 equal-height columns `T01–T06`, line-style encoding only — represents **research coverage**, never product capability) |
 | `K7` `ClaimVsObservedV2` | `#approval` | `comparison.json → products.approval_claim` & `approval_observed` |
-| `K8` `SingleTestChartV2` | `#tests` | `comparison.json → sources["T01"]` (AIMultiple 9-weekday coverage bars; source & `Independent test · T01` directly under title) |
+| `K8` `SingleTestChartV2` | `#tests` | `comparison.json → test_findings[*].chart` (`title`, `values[]`, `denominator`, `caught_by_all`, `caption`) + finding `label`/`sources` — zero hardcoded research wording or note regex parsing |
 | `K9` `EditorialTimelineV2` | `#why-now` | `comparison.json → timeline` (`earlier_precedent`, `beta`, `preview`, `launch`, `expansion`, `ga`, `restriction`) |
 | `K10` `IndiaStatusStripV2` | `#india` | `comparison.json → products.india_available` & `india_price` (6 status tiles + checked dates) |
 | `K11` Evidence Verdict Block | `#what-the-evidence-tells-us` | Styled editorial callout in `ArticleProse` |
@@ -160,4 +160,4 @@ Access control is enforced server-side (HTTP `404`), never by banners or `noinde
 3. **Date placeholder (`[publish date]`):** `METADATA.md → publish_date: null` maps to `publishedAt: null`; the header shows `Facts checked 21 December 2026` during `review` without fabricating a publish date.
 4. **Schema.org structured data:** Only `Article` (`Person` author with `jobTitle`, `Organization` publisher, `inLanguage: "en-IN"`) and `BreadcrumbList` are emitted, and **only when `status === "published"`**. No `Review`, `Product`, `AggregateRating`, or `FAQPage` schema is emitted.
 5. **Reading time:** Computed via `estimateReadingTimeMinutes()` excluding Markdown tables and `[Category · ID]` evidence tags.
-6. **Publish gate:** Requires `publish-manifest.json → publication_approved: true`, `METADATA.md → status: "published"` + real `publish_date`, zero open blockers in `BLOCKERS.md` Section A, fresh `reverify: true` checks within 48h, and `npm run insights:validate && npm test && npm run build` passing with 0 errors.
+6. **Publish gate:** Requires `publish-manifest.json → publication_approved: true`, `METADATA.md → status: "published"` + real `publishedAt`, zero open rows in `BLOCKERS.md` Section A (any row whose Status cell does not start with `Resolved`), fresh `reverify: true` checks within 48h, and `npm run insights:validate && npm test && npm run build` passing with 0 errors. `status: "review"` is treated identically to `draft` for preview access gating, `noindex`, and exclusion from public listings, sitemap, and JSON-LD.

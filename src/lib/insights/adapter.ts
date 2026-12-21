@@ -279,14 +279,10 @@ export function parseBlockersMarkdown(raw: string): PublicationBlocker[] {
       if (!m) continue;
       const id = m[1].trim();
       const item = m[2].replace(/\*\*/g, "").trim();
-      const statusText = m[3].trim().toLowerCase();
+      const statusText = m[3].trim();
       const owner = m[5].trim();
-      const isResolved =
-        statusText.startsWith("resolved") ||
-        statusText.startsWith("cleared") ||
-        statusText.startsWith("closed") ||
-        statusText.startsWith("done") ||
-        statusText.includes("not blocking");
+      // Contract §3.3: a row in BLOCKERS.md section A is open unless its Status cell starts with "Resolved".
+      const isResolved = /^resolved\b/i.test(statusText);
 
       blockers.push({
         id,

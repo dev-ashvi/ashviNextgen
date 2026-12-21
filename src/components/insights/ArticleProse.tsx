@@ -627,13 +627,16 @@ export function ArticleProse({
             );
           }
 
-          // K8 — Mount single-test AIMultiple coverage chart immediately after the ordered findings list in #tests
+          // K8 — Mount single-test coverage chart from comparison.json → test_findings[*].chart
           if (comparisonV2 && currentSection === "tests" && t.ordered) {
+            const chartFinding = comparisonV2.test_findings.find((f) =>
+              Boolean(f.chart),
+            );
             return (
               <React.Fragment key={key}>
                 {listElement}
                 <SingleTestChartV2
-                  source={refMap["T01"]}
+                  finding={chartFinding}
                   references={refMap}
                   evidenceStandard={evidenceStandard}
                 />
@@ -648,16 +651,17 @@ export function ArticleProse({
           const t = token as Tokens.Table;
 
           if (comparisonV2) {
-            // K4 — Quick Picks
+            // K4 — Quick Picks (wide research component)
             if (currentSection === "quick-picks" && comparisonV2.picks.length) {
               return (
-                <QuickPicksV2
-                  key={key}
-                  picks={comparisonV2.picks}
-                  products={comparisonV2.products}
-                  references={refMap}
-                  evidenceStandard={evidenceStandard}
-                />
+                <div key={key} className="insights-wide">
+                  <QuickPicksV2
+                    picks={comparisonV2.picks}
+                    products={comparisonV2.products}
+                    references={refMap}
+                    evidenceStandard={evidenceStandard}
+                  />
+                </div>
               );
             }
 
@@ -675,7 +679,7 @@ export function ArticleProse({
                   r.map((c) => stripMarkdownText(c.text)),
                 );
                 return (
-                  <React.Fragment key={key}>
+                  <div key={key} className="insights-wide">
                     <EvidenceCoverageDiagram
                       rows={comparisonV2.test_coverage}
                       coverageNote={comparisonV2.coverage_note ?? ""}
@@ -693,7 +697,7 @@ export function ArticleProse({
                         }}
                       />
                     </details>
-                  </React.Fragment>
+                  </div>
                 );
               }
             }
@@ -710,7 +714,7 @@ export function ArticleProse({
               );
             }
 
-            // K5 — Product comparison
+            // K5 — Product comparison (wide research component)
             if (currentSection === "compare" && comparisonV2.products.length) {
               return (
                 <ProductComparisonV2
@@ -723,28 +727,30 @@ export function ArticleProse({
               );
             }
 
-            // K7 — Claim vs Observed
+            // K7 — Claim vs Observed (wide research component)
             if (currentSection === "approval" && comparisonV2.products.length) {
               return (
-                <ClaimVsObservedV2
-                  key={key}
-                  products={comparisonV2.products}
-                  references={refMap}
-                  evidenceStandard={evidenceStandard}
-                />
+                <div key={key} className="insights-wide">
+                  <ClaimVsObservedV2
+                    products={comparisonV2.products}
+                    references={refMap}
+                    evidenceStandard={evidenceStandard}
+                  />
+                </div>
               );
             }
 
-            // K10 — India status strip
+            // K10 — India status strip (wide research component)
             if (currentSection === "india" && comparisonV2.products.length) {
               return (
-                <IndiaStatusStripV2
-                  key={key}
-                  products={comparisonV2.products}
-                  unresolvedMarker={comparisonV2.unresolved_marker}
-                  references={refMap}
-                  evidenceStandard={evidenceStandard}
-                />
+                <div key={key} className="insights-wide">
+                  <IndiaStatusStripV2
+                    products={comparisonV2.products}
+                    unresolvedMarker={comparisonV2.unresolved_marker}
+                    references={refMap}
+                    evidenceStandard={evidenceStandard}
+                  />
+                </div>
               );
             }
 

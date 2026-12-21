@@ -1195,7 +1195,37 @@
       "sources": [
         "T01"
       ],
-      "evidence_strength": "limited"
+      "evidence_strength": "limited",
+      "chart": {
+        "id": "t01-coverage",
+        "title": "Share of 47 new items each agent reported, nine weekdays unattended",
+        "unit": "share",
+        "denominator": 47,
+        "caught_by_all": 3,
+        "values": [
+          {
+            "agent": "Hermes",
+            "value": 0.51,
+            "in_guide": false
+          },
+          {
+            "agent": "Grok Bot",
+            "value": 0.47,
+            "in_guide": true
+          },
+          {
+            "agent": "dots",
+            "value": 0.45,
+            "in_guide": true
+          },
+          {
+            "agent": "Claude Duet",
+            "value": 0.26,
+            "in_guide": true
+          }
+        ],
+        "caption": "Scheduled monitoring jobs AIMultiple set up and then left alone. One kind of job, one run, before Claude Duet's 10 Dec update. Not a ranking of the agents."
+      }
     },
     {
       "finding": "dots and Grok Bot ran every scheduled job; Claude Duet paused after six days without a reply, and the next day neither job ran",

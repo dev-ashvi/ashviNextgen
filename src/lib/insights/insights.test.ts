@@ -70,18 +70,44 @@ describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () 
     expect(article?.publishedAt).toBeNull();
     expect(article?.coverImage).toBeUndefined(); // type-only staging treatment; no substitute artwork
 
-    // Manifest integrity gate
+    // Manifest integrity gate — all 8 required roles verified
     expect(article?.manifest?.publication_approved).toBe(false);
     expect(article?.manifest?.validator).toBe("pass");
-    expect(article?.manifest?.files.article.name).toBe("ARTICLE.md");
-    expect(article?.manifest?.files.data.name).toBe("comparison.json");
-    expect(article?.manifest?.files.standard.name).toBe("evidence-standard.json");
+    expect(article?.manifest?.validated_at).toBe("2026-12-21T10:58:26+00:00");
+    expect(Object.keys(article?.manifest?.files ?? {}).sort()).toEqual([
+      "article",
+      "blockers",
+      "data",
+      "handoff",
+      "metadata",
+      "sources_register",
+      "standard",
+      "visuals",
+    ]);
+    expect(article?.manifest?.files.article.sha256).toBe(
+      "f33ec2495523d1c8bf31e140847d624e2b633f0ef3a092f7b12b8061ff35ddcc",
+    );
+    expect(article?.manifest?.files.data.sha256).toBe(
+      "d1baa3298651ed052b08d084472c5912a42e77802462758314f16f0835e92792",
+    );
+    expect(article?.manifest?.files.blockers.sha256).toBe(
+      "5a8b9c7bc7996dbd3d910e31daa72bef4c0373a636033e17fd6201f673422653",
+    );
 
-    // Schema v2 structured data
+    // Schema v2 structured data including K8 chart payload
     expect(article?.comparisonV2?.products).toHaveLength(6);
     expect(article?.comparisonV2?.timeline).toHaveLength(12);
     expect(article?.comparisonV2?.picks).toHaveLength(7);
     expect(article?.comparisonV2?.test_coverage).toHaveLength(6);
+    const k8Chart = article?.comparisonV2?.test_findings.find((f) => f.chart)?.chart;
+    expect(k8Chart?.id).toBe("t01-coverage");
+    expect(k8Chart?.title).toBe(
+      "Share of 47 new items each agent reported, nine weekdays unattended",
+    );
+    expect(k8Chart?.denominator).toBe(47);
+    expect(k8Chart?.caught_by_all).toBe(3);
+    expect(k8Chart?.values).toHaveLength(4);
+    expect(k8Chart?.caption).toBeTruthy();
     expect(article?.references).toHaveLength(
       Object.keys(article?.comparisonV2?.sources ?? {}).length,
     );
@@ -120,9 +146,17 @@ describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () 
       expect(tocIds.has(anchor)).toBe(true);
     }
 
-    // Open blockers in BLOCKERS.md Section A must remain unresolved
+    // Open blockers in BLOCKERS.md Section A (Rev 2.1: B1, B3, B7, B8 open; B2, B4, B5, B6, B9 resolved)
     const openBlockers = (article?.blockers ?? []).filter((b) => !b.resolved);
-    expect(openBlockers.length).toBeGreaterThanOrEqual(7);
+    const resolvedBlockers = (article?.blockers ?? []).filter((b) => b.resolved);
+    expect(openBlockers.map((b) => b.id)).toEqual(["B1", "B3", "B7", "B8"]);
+    expect(resolvedBlockers.map((b) => b.id)).toEqual([
+      "B2",
+      "B4",
+      "B5",
+      "B6",
+      "B9",
+    ]);
 
     // Validation passes cleanly (0 errors) for review status
     const validation = validateInsightArticle(article!);
@@ -157,6 +191,75 @@ describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () 
       expect(result.issues.some((i) => i.code === "MANIFEST_HASH_MISMATCH")).toBe(
         true,
       );
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it("fails validation with MANIFEST_HASH_MISMATCH if BLOCKERS.md is tampered", () => {
+    const srcDir = path.join(
+      process.cwd(),
+      "content",
+      "insights",
+      "proactive-ai-agents",
+    );
+    const files: Record<string, string> = {};
+    for (const name of fs.readdirSync(srcDir)) {
+      const full = path.join(srcDir, name);
+      if (fs.statSync(full).isFile()) {
+        files[name] = fs.readFileSync(full, "utf8");
+      }
+    }
+    // Attempt to mark B1 as Resolved without rebuilding the canonical manifest
+    files["BLOCKERS.md"] = files["BLOCKERS.md"].replace(
+      "| Open. Rev 2.1 is approved for staging only |",
+      "| Resolved by local tamper |",
+    );
+
+    const tmp = makeTempPackage("proactive-ai-agents", files);
+    try {
+      const loaded = getInsightBySlug("proactive-ai-agents", tmp.root)!;
+      const result = validateInsightArticle(loaded, { insightsRoot: tmp.root });
+      expect(result.valid).toBe(false);
+      expect(
+        result.issues.some(
+          (i) =>
+            i.code === "MANIFEST_HASH_MISMATCH" &&
+            i.message.includes("BLOCKERS.md"),
+        ),
+      ).toBe(true);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it("rejects manifests missing required roles or missing evidence-standard.json", () => {
+    const srcDir = path.join(
+      process.cwd(),
+      "content",
+      "insights",
+      "proactive-ai-agents",
+    );
+    const files: Record<string, string> = {};
+    for (const name of fs.readdirSync(srcDir)) {
+      const full = path.join(srcDir, name);
+      if (fs.statSync(full).isFile()) {
+        files[name] = fs.readFileSync(full, "utf8");
+      }
+    }
+    const manifest = JSON.parse(files["publish-manifest.json"]);
+    delete manifest.files.blockers;
+    files["publish-manifest.json"] = JSON.stringify(manifest, null, 2);
+    delete files["evidence-standard.json"];
+
+    const tmp = makeTempPackage("proactive-ai-agents", files);
+    try {
+      const loaded = getInsightBySlug("proactive-ai-agents", tmp.root)!;
+      const result = validateInsightArticle(loaded, { insightsRoot: tmp.root });
+      expect(result.valid).toBe(false);
+      const codes = new Set(result.issues.map((i) => i.code));
+      expect(codes.has("MANIFEST_MISSING_ENTRY")).toBe(true);
+      expect(codes.has("MISSING_EVIDENCE_STANDARD")).toBe(true);
     } finally {
       tmp.cleanup();
     }
