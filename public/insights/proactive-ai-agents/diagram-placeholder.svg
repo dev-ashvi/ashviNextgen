@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="diag-title diag-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="diag-title diag-desc">
   <title id="diag-title">Placeholder Diagram — System Architecture</title>
   <desc id="diag-desc">Placeholder diagram showing the figure container for approved AshviTech diagrams.</desc>
   <rect width="1200" height="620" fill="#F8F9FD"/>

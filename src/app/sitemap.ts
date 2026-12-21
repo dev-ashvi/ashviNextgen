@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getAllInsights } from "@/lib/insights/loader";
+import { getPublishedInsights } from "@/lib/insights/loader";
 import { SITE_ORIGIN } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -14,7 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/contact`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.7 },
   ];
 
-  const insightRoutes: MetadataRoute.Sitemap = getAllInsights().map((item) => ({
+  // Strictly published insights only — drafts, placeholders, review, and archived routes excluded.
+  const insightRoutes: MetadataRoute.Sitemap = getPublishedInsights().map((item) => ({
     url: `${base}/insights/${item.slug}`,
     lastModified: new Date(item.updatedAt ?? item.publishedAt),
     changeFrequency: "monthly",

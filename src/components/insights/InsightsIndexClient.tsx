@@ -34,7 +34,7 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
 
   return (
     <div>
-      {/* Category filter bar */}
+      {/* Simplified 4-pillar category filter bar */}
       <div
         role="region"
         aria-label="Filter publications by category"
@@ -90,9 +90,9 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
                   <span className="h-px w-5 bg-tide" aria-hidden="true" />
                   {INSIGHT_CATEGORIES[featured.category].label}
                 </span>
-                {featured.status === "placeholder" ? (
-                  <span className="rounded-full border border-tide/50 bg-tide/10 px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-tide-deep">
-                    Placeholder Draft
+                {featured.subtype ? (
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute">
+                    / {featured.subtype.replace(/-/g, " ")}
                   </span>
                 ) : null}
               </div>
@@ -198,18 +198,20 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
           ))}
         </ul>
       ) : !featured ? (
-        <div className="py-16">
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-mute">
+        <div className="py-16 md:py-20">
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-tide-deep">
             {selected === "all"
-              ? "Insights Index"
+              ? "Forthcoming Publications"
               : INSIGHT_CATEGORIES[selected].label}
           </p>
-          <p className="mt-3 max-w-[36rem] font-serif text-[1.45rem] leading-[1.35] text-ink-900">
-            No publications in this category yet.
-          </p>
-          <p className="mt-2 max-w-[34rem] text-[15.5px] leading-[1.65] text-ink/70">
+          <p className="mt-3 max-w-[38rem] font-serif text-[clamp(1.5rem,1.2rem+0.9vw,2rem)] leading-[1.28] text-ink-900">
             {selected === "all"
-              ? "New research publications, guides, and perspectives will appear here as they are released."
+              ? "Our first research publications and engineering guides are in editorial review."
+              : `No published ${INSIGHT_CATEGORIES[selected].label.toLowerCase()} yet.`}
+          </p>
+          <p className="mt-3 max-w-[36rem] text-[15.5px] leading-[1.7] text-ink/72">
+            {selected === "all"
+              ? "Every AshviTech publication undergoes source verification, evidence classification, and methodological review before release."
               : INSIGHT_CATEGORIES[selected].description}
           </p>
         </div>

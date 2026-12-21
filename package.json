@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run insights:validate",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "insights:validate": "node scripts/validate-insights.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:c1-c2": "node scripts/responsive-audit/c1-c2-regression.mjs",

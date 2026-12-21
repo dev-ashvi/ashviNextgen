@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
+import { cookies, draftMode } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleChangelog } from "@/components/insights/ArticleChangelog";
 import { ArticleProse } from "@/components/insights/ArticleProse";
 import { AuthorProfileCard } from "@/components/insights/AuthorProfileCard";
-import { ReferencesSection } from "@/components/insights/ReferencesSection";
+import { MethodologySourcesSection } from "@/components/insights/MethodologySourcesSection";
 import { RelatedArticles } from "@/components/insights/RelatedArticles";
 import { ShareBar } from "@/components/insights/ShareBar";
 import { TableOfContents } from "@/components/insights/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
-  getAllInsightSlugs,
+  canAccessInsightStatus,
+  PREVIEW_COOKIE_NAME,
+} from "@/lib/insights/access";
+import {
   getInsightBySlug,
+  getPublishedInsightSlugs,
   getRelatedInsights,
 } from "@/lib/insights/loader";
-import { INSIGHT_CATEGORIES } from "@/lib/insights/types";
+import { INSIGHT_CATEGORIES, type InsightStatus } from "@/lib/insights/types";
 import { countWords, formatInsightDate } from "@/lib/insights/utils";
 import {
   absoluteUrl,
@@ -26,8 +32,37 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const UNPUBLISHED_LABELS: Record<Exclude<InsightStatus, "published">, string> = {
+  placeholder: "Placeholder Preview",
+  draft: "Draft Preview",
+  review: "Editorial Review Preview",
+  archived: "Archived Record",
+};
+
+/**
+ * Only `published` articles are statically pre-rendered at build time.
+ * Unpublished slugs execute dynamically on demand and are strictly gated by
+ * server-side preview authorization (`canAccessInsightStatus`) — returning 404
+ * for unauthorized requests in production.
+ */
 export function generateStaticParams() {
-  return getAllInsightSlugs().map((slug) => ({ slug }));
+  return getPublishedInsightSlugs().map((slug) => ({ slug }));
+}
+
+async function authorizeArticleAccess(status: InsightStatus): Promise<boolean> {
+  // Fast path: published articles never read draftMode or cookies, preserving SSG.
+  if (status === "published") return true;
+  if (process.env.NODE_ENV === "development") return true;
+
+  // draftMode() is statically safe in Next.js 15; when disabled, return false
+  // immediately (HTTP 404) without triggering DYNAMIC_SERVER_USAGE.
+  const { isEnabled: isDraftMode } = await draftMode();
+  if (!isDraftMode) return false;
+
+  // Defense-in-depth: also verify the constant-time HMAC preview cookie.
+  const cookieStore = await cookies();
+  const token = cookieStore.get(PREVIEW_COOKIE_NAME)?.value;
+  return canAccessInsightStatus(status, { previewCookieValue: token });
 }
 
 export async function generateMetadata({
@@ -37,9 +72,11 @@ export async function generateMetadata({
   const article = getInsightBySlug(slug);
   if (!article) return {};
 
-  const categoryLabel = INSIGHT_CATEGORIES[article.category].label;
+  const allowed = await authorizeArticleAccess(article.status);
+  if (!allowed) return {};
 
-  return buildArticleMetadata({
+  const categoryLabel = INSIGHT_CATEGORIES[article.category].label;
+  const baseMeta = buildArticleMetadata({
     title: article.title,
     description: article.excerpt,
     path: `/insights/${article.slug}`,
@@ -51,6 +88,15 @@ export async function generateMetadata({
     ogImage: article.ogImage,
     ogImageAlt: article.coverImage?.alt ?? article.title,
   });
+
+  if (article.status !== "published") {
+    return {
+      ...baseMeta,
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return baseMeta;
 }
 
 export default async function InsightArticlePage({ params }: PageProps) {
@@ -58,43 +104,57 @@ export default async function InsightArticlePage({ params }: PageProps) {
   const article = getInsightBySlug(slug);
   if (!article) notFound();
 
+  const allowed = await authorizeArticleAccess(article.status);
+  if (!allowed) notFound();
+
   const categoryMeta = INSIGHT_CATEGORIES[article.category];
   const canonicalUrl = absoluteUrl(`/insights/${article.slug}`);
   const related = getRelatedInsights(article, 3);
   const wordCount = countWords(article.content);
+  const isUnpublished = article.status !== "published";
+  const isDimensionalCover = article.coverImage?.visualLanguage === "L3";
 
-  const tocWithRefs =
-    article.references.length > 0
-      ? [
-          ...article.toc,
-          { id: "references", text: "References", level: 2 as const },
-        ]
-      : article.toc;
+  const tocItems = [...article.toc];
+  if (article.methodology || article.disclosure) {
+    tocItems.push({
+      id: "methodology",
+      text: "Methodology & Disclosure",
+      level: 2,
+    });
+  }
+  if (article.references.length > 0) {
+    tocItems.push({ id: "references", text: "References", level: 2 });
+  }
+  if (article.changelog.length > 0) {
+    tocItems.push({ id: "changelog", text: "Changelog", level: 2 });
+  }
 
   return (
     <div className="bg-paper text-ink">
-      <JsonLd
-        data={[
-          articleJsonLd({
-            title: article.title,
-            description: article.excerpt,
-            path: `/insights/${article.slug}`,
-            publishedAt: article.publishedAt,
-            updatedAt: article.updatedAt,
-            authorName: article.author.name,
-            authorUrl: article.author.url,
-            section: categoryMeta.label,
-            tags: article.tags,
-            image: article.ogImage,
-            wordCount,
-          }),
-          breadcrumbJsonLd([
-            { name: "Home", path: "/" },
-            { name: "Insights", path: "/insights" },
-            { name: article.title, path: `/insights/${article.slug}` },
-          ]),
-        ]}
-      />
+      {!isUnpublished ? (
+        <JsonLd
+          data={[
+            articleJsonLd({
+              title: article.title,
+              description: article.excerpt,
+              path: `/insights/${article.slug}`,
+              publishedAt: article.publishedAt,
+              updatedAt: article.updatedAt,
+              authorName: article.author.name,
+              authorUrl: article.author.url,
+              section: categoryMeta.label,
+              tags: article.tags,
+              image: article.ogImage,
+              wordCount,
+            }),
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Insights", path: "/insights" },
+              { name: article.title, path: `/insights/${article.slug}` },
+            ]),
+          ]}
+        />
+      ) : null}
 
       <article className="pt-[calc(84px+2.5rem)] pb-20 md:pt-[calc(84px+4rem)] md:pb-28">
         <div className="shell">
@@ -111,27 +171,39 @@ export default async function InsightArticlePage({ params }: PageProps) {
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-tide-deep">{categoryMeta.label}</span>
+            {article.subtype ? (
+              <>
+                <span aria-hidden="true">/</span>
+                <span>{article.subtype.replace(/-/g, " ")}</span>
+              </>
+            ) : null}
           </nav>
 
-          {/* Clearly labelled placeholder notice when awaiting approved editorial package */}
-          {article.status === "placeholder" ? (
+          {/* Authorized staging/dev status indicator (never used as access control) */}
+          {article.status !== "published" ? (
             <div
-              role="note"
-              className="mt-6 rounded-xl border border-tide/45 bg-tide/[0.08] px-5 py-4 text-[14px] leading-relaxed text-ink-900"
+              role="status"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-900/15 bg-ashvi-white px-5 py-3.5 text-[13.5px] text-ink"
             >
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-tide-deep">
-                Placeholder Content — Preview Only
-              </span>
-              <p className="mt-1 text-ink/80">
-                This article route is pre-configured with clearly labelled
-                placeholder copy, tables, and diagrams to verify layout and
-                typography. Approved research content and assets will replace
-                these placeholders before production release.
-              </p>
+              <div>
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-tide-deep">
+                  {UNPUBLISHED_LABELS[article.status]}
+                </span>
+                <p className="mt-0.5 text-ink/75">
+                  Authorized preview only. This route returns HTTP 404 publicly
+                  and is excluded from listings, sitemaps, and search indexing.
+                </p>
+              </div>
+              <a
+                href="/api/insights/preview?exit=1"
+                className="font-mono text-[11px] uppercase tracking-[0.13em] text-signal underline underline-offset-4 hover:text-ink-900"
+              >
+                Exit preview
+              </a>
             </div>
           ) : null}
 
-          {/* Article Header */}
+          {/* Article Header (L1 Editorial Typography) */}
           <header className="mt-8 max-w-[48rem]">
             <h1 className="font-serif text-[clamp(2.1rem,1.25rem+2.8vw,3.45rem)] font-medium leading-[1.08] tracking-[-0.028em] text-ink-900 [font-variation-settings:'opsz'_72]">
               {article.title}
@@ -184,10 +256,16 @@ export default async function InsightArticlePage({ params }: PageProps) {
             </div>
           </header>
 
-          {/* Cover Artwork */}
+          {/* Cover Artwork (supports L3 dimensional framing as well as L1/L2) */}
           {article.coverImage ? (
             <figure className="mt-10 md:mt-12">
-              <div className="overflow-hidden rounded-2xl border border-paper-line bg-ink-900">
+              <div
+                className={
+                  isDimensionalCover
+                    ? "overflow-hidden rounded-2xl border border-ink-900/20 bg-ink-900 shadow-[0_24px_60px_-32px_rgba(2,19,54,0.55)]"
+                    : "overflow-hidden rounded-2xl border border-paper-line bg-ashvi-white"
+                }
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element -- article cover artwork */}
                 <img
                   src={article.coverImage.src}
@@ -198,9 +276,14 @@ export default async function InsightArticlePage({ params }: PageProps) {
                   className="block aspect-[16/9] w-full object-cover"
                 />
               </div>
-              {article.coverImage.caption ? (
-                <figcaption className="mt-3 max-w-[46rem] text-[13.5px] leading-relaxed text-mute">
-                  {article.coverImage.caption}
+              {article.coverImage.caption || article.coverImage.credit ? (
+                <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px] leading-relaxed text-mute">
+                  <span>{article.coverImage.caption}</span>
+                  {article.coverImage.credit ? (
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+                      {article.coverImage.credit}
+                    </span>
+                  ) : null}
                 </figcaption>
               ) : null}
             </figure>
@@ -210,7 +293,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
           <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
             <div className="min-w-0 max-w-[44rem]">
               {/* Mobile / Tablet Collapsible TOC */}
-              <TableOfContents items={tocWithRefs} variant="mobile" />
+              <TableOfContents items={tocItems} variant="mobile" />
 
               {/* Optional Key Findings Callout Summary */}
               {article.keyFindings.length > 0 ? (
@@ -221,7 +304,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                   <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-tide-deep">
                     Key Findings
                   </p>
-                  <ul className="mt-3.5 space-y-2.5 pl-5 text-[15.5px] leading-[1.65] text-ink/82 list-disc marker:text-tide">
+                  <ul className="mt-3.5 list-disc space-y-2.5 pl-5 text-[15.5px] leading-[1.65] text-ink/82 marker:text-tide">
                     {article.keyFindings.map((finding, idx) => (
                       <li key={idx}>{finding}</li>
                     ))}
@@ -229,10 +312,10 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 </aside>
               ) : null}
 
-              {/* Markdown Editorial Body */}
+              {/* Markdown Editorial Body + Structured L2 Components */}
               <ArticleProse
                 markdown={article.content}
-                tables={article.tables}
+                blocks={article.blocks}
                 references={article.references}
               />
 
@@ -253,20 +336,28 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 </div>
               ) : null}
 
-              {/* Evidence & Source References */}
-              <ReferencesSection references={article.references} />
+              {/* Methodology, Disclosure, Evidence Guide & Numbered Sources */}
+              <MethodologySourcesSection
+                disclosure={article.disclosure}
+                methodology={article.methodology}
+                usedEvidenceCategories={article.usedEvidenceCategories}
+                references={article.references}
+              />
+
+              {/* Transparent Revision Changelog */}
+              <ArticleChangelog entries={article.changelog} />
 
               {/* Author Profile */}
               <AuthorProfileCard author={article.author} />
             </div>
 
             {/* Desktop Sticky TOC */}
-            <TableOfContents items={tocWithRefs} variant="desktop" />
+            <TableOfContents items={tocItems} variant="desktop" />
           </div>
         </div>
       </article>
 
-      {/* Related Insights */}
+      {/* Related Insights (published only) */}
       <RelatedArticles articles={related} />
     </div>
   );

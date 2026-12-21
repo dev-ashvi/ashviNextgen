@@ -1,16 +1,33 @@
 import React from "react";
 import Link from "next/link";
 import { marked, type Token, type Tokens } from "marked";
-import type { ComparisonTableData, InsightReference } from "@/lib/insights/types";
+import { parseInlineAnnotations } from "@/lib/insights/evidence";
+import {
+  isExternalHref,
+  sanitizeAssetPath,
+  sanitizeHref,
+} from "@/lib/insights/sanitize";
+import type {
+  InsightReference,
+  StructuredBlocksRegistry,
+} from "@/lib/insights/types";
 import {
   createHeadingIdAllocator,
   stripMarkdownText,
 } from "@/lib/insights/utils";
+import { ComparisonMatrix } from "./ComparisonMatrix";
 import { ComparisonTable } from "./ComparisonTable";
+import { ConceptualFramework } from "./ConceptualFramework";
+import { EvidenceAnnotation } from "./EvidenceAnnotation";
+import { HorizontalEvidenceChart } from "./HorizontalEvidenceChart";
+import { MilestoneTimeline } from "./MilestoneTimeline";
+import { PracticalScorecard } from "./PracticalScorecard";
+import { QuickRecommendations } from "./QuickRecommendations";
+import { ResearchFindings } from "./ResearchFindings";
 
 type ArticleProseProps = {
   markdown: string;
-  tables?: Record<string, ComparisonTableData>;
+  blocks: StructuredBlocksRegistry;
   references?: InsightReference[];
 };
 
@@ -44,39 +61,43 @@ const CALLOUT_KINDS: Record<
   },
 };
 
-function renderTextWithCitations(
+const BLOCK_EMBED_RE =
+  /<!--\s*(?:block:(recommendations|comparison|findings|chart|timeline|framework|scorecard|table):([a-z0-9_-]+)|table:([a-z0-9_-]+))\s*-->/i;
+
+function renderAnnotatedText(
   text: string,
-  refIds: Set<string>,
+  refMap: Record<string, InsightReference>,
   keyPrefix: string,
 ): React.ReactNode {
-  if (!refIds.size || !text.includes("[")) return text;
+  const segments = parseInlineAnnotations(text);
+  if (segments.length === 1 && segments[0].type === "text") {
+    return text;
+  }
 
-  const parts = text.split(/(\[\d+\])/g);
-  if (parts.length === 1) return text;
-
-  return parts.map((part, idx) => {
-    const match = part.match(/^\[(\d+)\]$/);
-    if (match && refIds.has(match[1])) {
-      const id = match[1];
-      return (
-        <sup key={`${keyPrefix}-cit-${idx}`} className="ml-0.5">
-          <a
-            href={`#ref-${id}`}
-            className="font-mono text-[11px] font-medium text-tide-deep no-underline hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tide"
-            aria-label={`Jump to reference ${id}`}
-          >
-            [{id}]
-          </a>
-        </sup>
-      );
+  return segments.map((seg, idx) => {
+    const key = `${keyPrefix}-seg-${idx}`;
+    if (seg.type === "text") {
+      return <React.Fragment key={key}>{seg.text}</React.Fragment>;
     }
-    return <React.Fragment key={`${keyPrefix}-txt-${idx}`}>{part}</React.Fragment>;
+    const validSources = seg.sourceIds.filter((id) => Boolean(refMap[id]));
+    if (!validSources.length && !seg.evidenceIds.length) {
+      return <React.Fragment key={key}>{seg.raw}</React.Fragment>;
+    }
+    return (
+      <EvidenceAnnotation
+        key={key}
+        variant="inline"
+        sourceIds={validSources}
+        evidenceIds={seg.evidenceIds}
+        references={refMap}
+      />
+    );
   });
 }
 
 function renderInline(
   tokens: Token[] | undefined,
-  refIds: Set<string>,
+  refMap: Record<string, InsightReference>,
   keyPrefix: string,
 ): React.ReactNode {
   if (!tokens?.length) return null;
@@ -89,13 +110,13 @@ function renderInline(
         if (t.tokens?.length) {
           return (
             <React.Fragment key={key}>
-              {renderInline(t.tokens, refIds, key)}
+              {renderInline(t.tokens, refMap, key)}
             </React.Fragment>
           );
         }
         return (
           <React.Fragment key={key}>
-            {renderTextWithCitations(t.text, refIds, key)}
+            {renderAnnotatedText(t.text, refMap, key)}
           </React.Fragment>
         );
       }
@@ -103,7 +124,7 @@ function renderInline(
         const t = token as Tokens.Strong;
         return (
           <strong key={key} className="font-semibold text-ink-900">
-            {renderInline(t.tokens, refIds, key)}
+            {renderInline(t.tokens, refMap, key)}
           </strong>
         );
       }
@@ -111,7 +132,7 @@ function renderInline(
         const t = token as Tokens.Em;
         return (
           <em key={key} className="italic">
-            {renderInline(t.tokens, refIds, key)}
+            {renderInline(t.tokens, refMap, key)}
           </em>
         );
       }
@@ -119,7 +140,7 @@ function renderInline(
         const t = token as Tokens.Del;
         return (
           <del key={key} className="text-mute line-through">
-            {renderInline(t.tokens, refIds, key)}
+            {renderInline(t.tokens, refMap, key)}
           </del>
         );
       }
@@ -138,37 +159,58 @@ function renderInline(
         return <br key={key} />;
       case "link": {
         const t = token as Tokens.Link;
-        const isExternal = /^https?:\/\//i.test(t.href);
-        if (isExternal) {
+        const safeHref = sanitizeHref(t.href);
+        if (!safeHref) {
+          // Strip unsafe link protocol (e.g. javascript:, data:) to plain text
+          return (
+            <span key={key} className="text-ink/80">
+              {renderInline(t.tokens, refMap, key)}
+            </span>
+          );
+        }
+        if (isExternalHref(safeHref)) {
           return (
             <a
               key={key}
-              href={t.href}
+              href={safeHref}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-tide"
             >
-              {renderInline(t.tokens, refIds, key)}
+              {renderInline(t.tokens, refMap, key)}
+            </a>
+          );
+        }
+        if (safeHref.startsWith("#")) {
+          return (
+            <a
+              key={key}
+              href={safeHref}
+              className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-tide"
+            >
+              {renderInline(t.tokens, refMap, key)}
             </a>
           );
         }
         return (
           <Link
             key={key}
-            href={t.href}
+            href={safeHref}
             className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-tide"
           >
-            {renderInline(t.tokens, refIds, key)}
+            {renderInline(t.tokens, refMap, key)}
           </Link>
         );
       }
       case "image": {
         const t = token as Tokens.Image;
+        const safeSrc = sanitizeAssetPath(t.href);
+        if (!safeSrc) return null;
         return (
           // eslint-disable-next-line @next/next/no-img-element -- article inline asset
           <img
             key={key}
-            src={t.href}
+            src={safeSrc}
             alt={t.text || ""}
             loading="lazy"
             decoding="async"
@@ -176,6 +218,9 @@ function renderInline(
           />
         );
       }
+      case "html":
+        // Never render raw inline HTML from Markdown
+        return null;
       default:
         return "raw" in token ? (
           <React.Fragment key={key}>{String(token.raw)}</React.Fragment>
@@ -210,21 +255,22 @@ function parseCallout(token: Tokens.Blockquote): {
 
 /**
  * Pure React Server Component Markdown renderer for AshviTech Insights.
- * Renders headings with deterministic anchor IDs, editorial callouts,
- * responsive tables, figures with captions, and citation links without
- * `dangerouslySetInnerHTML`.
+ * - Sanitizes all URLs and image paths against strict allowlists.
+ * - Strips arbitrary raw HTML; parses only schema-driven block embed directives.
+ * - Renders inline evidence disclosures and source citations separately or combined.
  */
 export function ArticleProse({
   markdown,
-  tables = {},
+  blocks,
   references = [],
 }: ArticleProseProps) {
   const tokens = marked.lexer(markdown, { gfm: true });
   const allocHeadingId = createHeadingIdAllocator();
-  const refIds = new Set(references.map((r) => String(r.id)));
+  const refMap: Record<string, InsightReference> = {};
+  for (const ref of references) refMap[ref.id] = ref;
 
-  const renderBlocks = (blocks: Token[], prefix: string): React.ReactNode =>
-    blocks.map((token, idx) => {
+  const renderBlocks = (list: Token[], prefix: string): React.ReactNode =>
+    list.map((token, idx) => {
       const key = `${prefix}-${idx}`;
 
       switch (token.type) {
@@ -233,14 +279,64 @@ export function ArticleProse({
 
         case "html": {
           const t = token as Tokens.HTML;
-          const tableEmbed = t.text.match(/<!--\s*table:([a-z0-9_-]+)\s*-->/i);
-          if (tableEmbed) {
-            const tableData = tables[tableEmbed[1]];
-            if (tableData) {
-              return <ComparisonTable key={key} table={tableData} />;
+          const match = t.text.match(BLOCK_EMBED_RE);
+          if (!match) return null;
+
+          const kind = (match[1] ?? "table").toLowerCase();
+          const id = match[2] ?? match[3];
+
+          switch (kind) {
+            case "recommendations": {
+              const b = blocks.recommendations[id];
+              return b ? (
+                <QuickRecommendations key={key} block={b} references={refMap} />
+              ) : null;
             }
+            case "comparison": {
+              const b = blocks.comparisons[id];
+              return b ? (
+                <ComparisonMatrix key={key} block={b} references={refMap} />
+              ) : null;
+            }
+            case "findings": {
+              const b = blocks.findings[id];
+              return b ? (
+                <ResearchFindings key={key} block={b} references={refMap} />
+              ) : null;
+            }
+            case "chart": {
+              const b = blocks.charts[id];
+              return b ? (
+                <HorizontalEvidenceChart
+                  key={key}
+                  block={b}
+                  references={refMap}
+                />
+              ) : null;
+            }
+            case "timeline": {
+              const b = blocks.timelines[id];
+              return b ? (
+                <MilestoneTimeline key={key} block={b} references={refMap} />
+              ) : null;
+            }
+            case "framework": {
+              const b = blocks.frameworks[id];
+              return b ? <ConceptualFramework key={key} block={b} /> : null;
+            }
+            case "scorecard": {
+              const b = blocks.scorecards[id];
+              return b ? (
+                <PracticalScorecard key={key} block={b} references={refMap} />
+              ) : null;
+            }
+            case "table": {
+              const b = blocks.tables[id];
+              return b ? <ComparisonTable key={key} table={b} /> : null;
+            }
+            default:
+              return null;
           }
-          return null;
         }
 
         case "heading": {
@@ -256,7 +352,7 @@ export function ArticleProse({
                 id={id}
                 className="scroll-anchor mt-14 mb-5 font-serif text-[clamp(1.6rem,1.25rem+1.1vw,2.15rem)] font-medium leading-[1.18] tracking-[-0.022em] text-ink-900 [font-variation-settings:'opsz'_48] first:mt-0"
               >
-                {renderInline(t.tokens, refIds, key)}
+                {renderInline(t.tokens, refMap, key)}
               </h2>
             );
           }
@@ -267,7 +363,7 @@ export function ArticleProse({
                 id={id}
                 className="scroll-anchor mt-10 mb-3.5 font-serif text-[clamp(1.25rem,1.1rem+0.55vw,1.5rem)] font-medium leading-[1.25] tracking-[-0.015em] text-ink-900"
               >
-                {renderInline(t.tokens, refIds, key)}
+                {renderInline(t.tokens, refMap, key)}
               </h3>
             );
           }
@@ -276,25 +372,23 @@ export function ArticleProse({
               key={key}
               className="mt-8 mb-3 font-sans text-[15.5px] font-semibold tracking-[-0.01em] text-ink-900"
             >
-              {renderInline(t.tokens, refIds, key)}
+              {renderInline(t.tokens, refMap, key)}
             </h4>
           );
         }
 
         case "paragraph": {
           const t = token as Tokens.Paragraph;
-          // Standalone image paragraph → editorial <figure> with caption
-          if (
-            t.tokens.length === 1 &&
-            t.tokens[0].type === "image"
-          ) {
+          if (t.tokens.length === 1 && t.tokens[0].type === "image") {
             const img = t.tokens[0] as Tokens.Image;
+            const safeSrc = sanitizeAssetPath(img.href);
+            if (!safeSrc) return null;
             return (
               <figure key={key} className="my-10">
                 <div className="overflow-hidden rounded-xl border border-paper-line bg-ashvi-white">
                   {/* eslint-disable-next-line @next/next/no-img-element -- article figure asset */}
                   <img
-                    src={img.href}
+                    src={safeSrc}
                     alt={img.text || ""}
                     loading="lazy"
                     decoding="async"
@@ -315,7 +409,7 @@ export function ArticleProse({
               key={key}
               className="my-5 text-[17px] leading-[1.78] text-ink/82 sm:text-[17.5px]"
             >
-              {renderInline(t.tokens, refIds, key)}
+              {renderInline(t.tokens, refMap, key)}
             </p>
           );
         }
@@ -373,8 +467,16 @@ export function ArticleProse({
                       return (
                         <React.Fragment key={`${key}-li-${iIdx}-${sIdx}`}>
                           {st.tokens
-                            ? renderInline(st.tokens, refIds, `${key}-li-${iIdx}-${sIdx}`)
-                            : renderTextWithCitations(st.text, refIds, `${key}-li-${iIdx}-${sIdx}`)}
+                            ? renderInline(
+                                st.tokens,
+                                refMap,
+                                `${key}-li-${iIdx}-${sIdx}`,
+                              )
+                            : renderAnnotatedText(
+                                st.text,
+                                refMap,
+                                `${key}-li-${iIdx}-${sIdx}`,
+                              )}
                         </React.Fragment>
                       );
                     }
@@ -382,7 +484,11 @@ export function ArticleProse({
                       const sp = sub as Tokens.Paragraph;
                       return (
                         <React.Fragment key={`${key}-li-${iIdx}-${sIdx}`}>
-                          {renderInline(sp.tokens, refIds, `${key}-li-${iIdx}-${sIdx}`)}
+                          {renderInline(
+                            sp.tokens,
+                            refMap,
+                            `${key}-li-${iIdx}-${sIdx}`,
+                          )}
                         </React.Fragment>
                       );
                     }

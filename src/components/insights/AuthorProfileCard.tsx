@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isExternalHref, sanitizeHref } from "@/lib/insights/sanitize";
 import type { AuthorProfile } from "@/lib/insights/types";
 
 type AuthorProfileCardProps = {
@@ -6,6 +7,7 @@ type AuthorProfileCardProps = {
 };
 
 export function AuthorProfileCard({ author }: AuthorProfileCardProps) {
+  const safeAuthorUrl = sanitizeHref(author.url);
   const initials = author.name
     .split(/\s+/)
     .slice(0, 2)
@@ -52,11 +54,11 @@ export function AuthorProfileCard({ author }: AuthorProfileCardProps) {
           <p className="mt-2 max-w-[40rem] text-[15px] leading-[1.68] text-ink/75">
             {author.bio}
           </p>
-          {author.url ? (
+          {safeAuthorUrl ? (
             <div className="mt-3">
-              {author.url.startsWith("http") ? (
+              {isExternalHref(safeAuthorUrl) ? (
                 <a
-                  href={author.url}
+                  href={safeAuthorUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[13.5px] font-medium text-signal underline decoration-signal/35 underline-offset-4 hover:text-ink-900"
@@ -65,7 +67,7 @@ export function AuthorProfileCard({ author }: AuthorProfileCardProps) {
                 </a>
               ) : (
                 <Link
-                  href={author.url}
+                  href={safeAuthorUrl}
                   className="text-[13.5px] font-medium text-signal underline decoration-signal/35 underline-offset-4 hover:text-ink-900"
                 >
                   Learn more about {author.name} →

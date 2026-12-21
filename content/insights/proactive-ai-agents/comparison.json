@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "1.0",
+  "recommendations": [
+    {
+      "id": "quick-recommendations-placeholder",
+      "title": "[Placeholder] Quick Recommendations",
+      "subtitle": "Data-driven decision summary rendered directly from comparison.json.",
+      "items": [
+        {
+          "id": "rec-1",
+          "label": "Scenario A [Placeholder]",
+          "recommendation": "[Placeholder Option A]",
+          "bestFor": "[Placeholder audience or workflow criteria awaiting approved copy]",
+          "rationale": "[Placeholder evidence-backed rationale awaiting editorial package]",
+          "caveat": "[Placeholder operational caveat]",
+          "evidence": ["primary-source", "our-analysis"],
+          "sources": ["S1"]
+        },
+        {
+          "id": "rec-2",
+          "label": "Scenario B [Placeholder]",
+          "recommendation": "[Placeholder Option B]",
+          "bestFor": "[Placeholder audience or workflow criteria awaiting approved copy]",
+          "rationale": "[Placeholder evidence-backed rationale awaiting editorial package]",
+          "evidence": ["independent-test", "sources-disagree"],
+          "sources": ["S2", "S3"]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "core-findings-placeholder",
+      "title": "[Placeholder] Primary Findings",
+      "subtitle": "Reusable numbered findings component for research publications and guides.",
+      "items": [
+        {
+          "id": "f-1",
+          "code": "01",
+          "headline": "[Placeholder Finding Headline 01]",
+          "summary": "[Placeholder finding summary awaiting approved editorial content.]",
+          "implication": "[Placeholder architectural or business implication.]",
+          "evidence": ["primary-source", "independent-test"],
+          "sources": ["S1", "S2"]
+        },
+        {
+          "id": "f-2",
+          "code": "02",
+          "headline": "[Placeholder Finding Headline 02]",
+          "summary": "[Placeholder finding summary awaiting approved editorial content.]",
+          "evidence": ["company-claim", "individual-experience"],
+          "sources": ["S3"]
+        }
+      ]
+    }
+  ],
+  "charts": [
+    {
+      "id": "evidence-signal-placeholder",
+      "title": "[Placeholder] Horizontal Evidence Chart",
+      "subtitle": "Illustrative L2 chart structure awaiting approved quantitative data.",
+      "caption": "[Placeholder Caption] Bars, units, uncertainty ranges, and source citations are entirely data-driven via comparison.json.",
+      "unit": "Placeholder index (0–100)",
+      "scaleMax": 100,
+      "items": [
+        {
+          "label": "[Placeholder Metric A]",
+          "sublabel": "Placeholder cohort",
+          "value": 72,
+          "displayValue": "72 [Placeholder]",
+          "rangeMin": 64,
+          "rangeMax": 80,
+          "highlight": true,
+          "evidence": ["independent-test"],
+          "sources": ["S2"]
+        },
+        {
+          "label": "[Placeholder Metric B]",
+          "sublabel": "Placeholder cohort",
+          "value": 48,
+          "displayValue": "48 [Placeholder]",
+          "evidence": ["reported"],
+          "sources": ["S3"]
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "system-matrix-placeholder",
+      "title": "[Placeholder] Structured Comparison Matrix",
+      "subtitle": "Schema-driven matrix supporting arbitrary subjects and dimensions with per-cell evidence.",
+      "caption": "[Placeholder Caption] Replace subjects, dimensions, and cells with approved comparison.json data.",
+      "dimensions": [
+        {
+          "key": "trigger",
+          "label": "Triggering Model",
+          "description": "How work initiates"
+        },
+        {
+          "key": "oversight",
+          "label": "Oversight & Control",
+          "description": "Approval and rollback boundaries"
+        },
+        {
+          "key": "reliability",
+          "label": "Verification Surface",
+          "description": "Observability and testing"
+        }
+      ],
+      "subjects": [
+        {
+          "id": "subject-a",
+          "name": "Pattern A [Placeholder]",
+          "category": "Baseline"
+        },
+        {
+          "id": "subject-b",
+          "name": "Pattern B [Placeholder]",
+          "category": "Proactive",
+          "highlight": true
+        },
+        {
+          "id": "subject-c",
+          "name": "Pattern C [Placeholder]",
+          "category": "Hybrid"
+        }
+      ],
+      "cells": {
+        "subject-a": {
+          "trigger": {
+            "value": "[Placeholder cell]",
+            "evidence": ["primary-source"],
+            "sources": ["S1"]
+          },
+          "oversight": { "value": "[Placeholder cell]" },
+          "reliability": { "value": "[Placeholder cell]" }
+        },
+        "subject-b": {
+          "trigger": {
+            "value": "[Placeholder cell]",
+            "note": "Awaiting approved specification",
+            "evidence": ["company-claim", "independent-test"],
+            "sources": ["S1", "S2"]
+          },
+          "oversight": {
+            "value": "[Placeholder cell]",
+            "evidence": ["our-analysis"]
+          },
+          "reliability": {
+            "value": "[Placeholder cell]",
+            "evidence": ["sources-disagree"],
+            "sources": ["S2", "S3"]
+          }
+        },
+        "subject-c": {
+          "trigger": { "value": "[Placeholder cell]" },
+          "oversight": { "value": "[Placeholder cell]" },
+          "reliability": { "value": "[Placeholder cell]" }
+        }
+      }
+    }
+  ],
+  "frameworks": [
+    {
+      "id": "operating-model-placeholder",
+      "title": "[Placeholder] Conceptual Framework",
+      "subtitle": "Supports layered, pillar, or grid conceptual models for both technical and business articles.",
+      "caption": "[Placeholder Caption] Structural L2 framework rendered from comparison.json.",
+      "layout": "pillars",
+      "nodes": [
+        {
+          "id": "node-1",
+          "code": "LAYER 01",
+          "title": "[Placeholder Pillar 1]",
+          "summary": "Awaiting approved conceptual model definition.",
+          "details": ["[Placeholder sub-element A]", "[Placeholder sub-element B]"],
+          "accent": "neutral"
+        },
+        {
+          "id": "node-2",
+          "code": "LAYER 02",
+          "title": "[Placeholder Pillar 2]",
+          "summary": "Awaiting approved conceptual model definition.",
+          "details": ["[Placeholder sub-element C]", "[Placeholder sub-element D]"],
+          "accent": "navy"
+        },
+        {
+          "id": "node-3",
+          "code": "LAYER 03",
+          "title": "[Placeholder Pillar 3]",
+          "summary": "Awaiting approved conceptual model definition.",
+          "details": ["[Placeholder sub-element E]", "[Placeholder sub-element F]"],
+          "accent": "teal"
+        }
+      ]
+    }
+  ],
+  "timelines": [
+    {
+      "id": "milestone-timeline-placeholder",
+      "title": "[Placeholder] Evolution Timeline",
+      "subtitle": "Supports distinct milestone types (release, research, adoption, standard, inflection, policy).",
+      "caption": "[Placeholder Caption] Replace with verified chronology from the editorial package.",
+      "milestones": [
+        {
+          "date": "2024 Q4",
+          "title": "[Placeholder Research Milestone]",
+          "type": "research",
+          "summary": "Awaiting approved historical context.",
+          "evidence": ["primary-source"],
+          "sources": ["S1"]
+        },
+        {
+          "date": "2025 Q3",
+          "title": "[Placeholder Release Milestone]",
+          "type": "release",
+          "summary": "Awaiting approved product/standard timeline entry.",
+          "evidence": ["reported"],
+          "sources": ["S3"]
+        },
+        {
+          "date": "2026 Q2",
+          "title": "[Placeholder Inflection Milestone]",
+          "type": "inflection",
+          "summary": "Awaiting approved adoption milestone.",
+          "evidence": ["independent-test", "our-analysis"],
+          "sources": ["S2"]
+        }
+      ]
+    }
+  ],
+  "scorecards": [
+    {
+      "id": "readiness-scorecard-placeholder",
+      "title": "[Placeholder] Practical Evaluation Scorecard",
+      "subtitle": "Reusable rubric for evaluating tools, architectures, or enterprise readiness.",
+      "scaleNote": "Qualitative diagnostic rubric",
+      "caption": "[Placeholder Caption] Criteria and signals will be populated from the approved editorial package.",
+      "criteria": [
+        {
+          "id": "crit-1",
+          "criterion": "[Placeholder Criterion 1]",
+          "weight": "High",
+          "guidance": "Awaiting approved evaluation prompt for engineering or leadership teams.",
+          "strongSignal": "[Placeholder strong readiness signal]",
+          "warningSignal": "[Placeholder warning signal]",
+          "evidence": ["our-analysis"],
+          "sources": ["S1"]
+        },
+        {
+          "id": "crit-2",
+          "criterion": "[Placeholder Criterion 2]",
+          "weight": "Medium",
+          "guidance": "Awaiting approved evaluation prompt.",
+          "strongSignal": "[Placeholder strong readiness signal]",
+          "warningSignal": "[Placeholder warning signal]",
+          "evidence": ["individual-experience"],
+          "sources": ["S3"]
+        }
+      ]
+    }
+  ]
+}
