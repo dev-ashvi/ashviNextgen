@@ -117,6 +117,23 @@ body {
   padding-inline: 1.25rem;
 }
 
+/* Reusable wider article container so complex research components use available desktop width while prose stays at comfortable reading measure */
+.insights-shell {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.insights-prose > :not(.insights-wide) {
+  max-width: 44rem;
+}
+
+.insights-wide {
+  width: 100%;
+  max-width: none;
+}
+
 .hero-shell {
   width: 100%;
   max-width: 1340px;
@@ -125,7 +142,8 @@ body {
 }
 
 @media (min-width: 640px) {
-  .shell {
+  .shell,
+  .insights-shell {
     padding-inline: 2rem;
   }
 
@@ -135,7 +153,8 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .shell {
+  .shell,
+  .insights-shell {
     padding-inline: 2.5rem;
   }
 
@@ -326,5 +345,43 @@ body {
 @keyframes institution-line-draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* Insights A4 print stylesheet — clean scorecard & article print without chrome */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  header[role="banner"],
+  footer,
+  .insights-no-print {
+    display: none !important;
+  }
+
+  body,
+  .bg-paper {
+    background: #ffffff !important;
+    color: #021336 !important;
+  }
+
+  article {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .insights-scorecard {
+    break-inside: avoid;
+    border: 1px solid #021336 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  .insights-scorecard table {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 10.5pt !important;
   }
 }

@@ -106,3 +106,163 @@ export function websiteJsonLd() {
     },
   };
 }
+
+type ArticleSeoInput = {
+  title: string;
+  description: string;
+  path: string;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  authorName: string;
+  section: string;
+  tags?: string[];
+  ogImage?: string;
+  ogImageAlt?: string;
+};
+
+/**
+ * Per-article Metadata for `/insights/[slug]` with `openGraph.type: "article"`,
+ * canonical URL, publication/modification timestamps, and explicit share image.
+ */
+export function buildArticleMetadata({
+  title,
+  description,
+  path,
+  publishedAt,
+  updatedAt,
+  authorName,
+  section,
+  tags,
+  ogImage,
+  ogImageAlt,
+}: ArticleSeoInput): Metadata {
+  const url = absoluteUrl(path);
+  const imagePath = ogImage || OG_IMAGE.url;
+  const imageAbs = imagePath.startsWith("http")
+    ? imagePath
+    : absoluteUrl(imagePath);
+  const imageAlt = ogImageAlt || title;
+
+  return {
+    title,
+    description,
+    authors: [{ name: authorName }],
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url,
+      ...(publishedAt ? { publishedTime: publishedAt } : {}),
+      ...(updatedAt || publishedAt
+        ? { modifiedTime: updatedAt ?? publishedAt ?? undefined }
+        : {}),
+      authors: [authorName],
+      section,
+      tags,
+      images: [
+        {
+          url: imageAbs,
+          width: OG_IMAGE.width,
+          height: OG_IMAGE.height,
+          alt: imageAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: [imageAbs],
+    },
+  };
+}
+
+export function articleJsonLd({
+  title,
+  description,
+  path,
+  publishedAt,
+  updatedAt,
+  authorName,
+  authorRole,
+  authorUrl,
+  authorType = "Person",
+  inLanguage = "en-IN",
+  section,
+  tags,
+  image,
+  wordCount,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  publishedAt: string;
+  updatedAt?: string;
+  authorName: string;
+  authorRole?: string;
+  authorUrl?: string;
+  authorType?: "Person" | "Organization";
+  inLanguage?: string;
+  section: string;
+  tags?: string[];
+  image?: string;
+  wordCount?: number;
+}) {
+  const url = absoluteUrl(path);
+  const imageUrl = image
+    ? image.startsWith("http")
+      ? image
+      : absoluteUrl(image)
+    : absoluteUrl(OG_IMAGE.url);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    url,
+    inLanguage,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    datePublished: publishedAt,
+    dateModified: updatedAt ?? publishedAt,
+    articleSection: section,
+    keywords: tags?.length ? tags.join(", ") : undefined,
+    wordCount,
+    image: [imageUrl],
+    author: {
+      "@type": authorType,
+      name: authorName,
+      jobTitle: authorType === "Person" ? authorRole : undefined,
+      url: authorUrl ? absoluteUrl(authorUrl) : SITE_ORIGIN,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl(ORGANIZATION_LOGO_PATH),
+      },
+    },
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
