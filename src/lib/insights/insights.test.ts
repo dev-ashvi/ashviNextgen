@@ -73,10 +73,11 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "/insights/proactive-ai-agents/hero-4x3-mobile.webp",
     );
 
-    // Manifest integrity gate — all 8 required roles verified
+    // Manifest integrity gate — all 8 required roles verified (Guide V4)
     expect(article?.manifest?.publication_approved).toBe(false);
     expect(article?.manifest?.validator).toBe("pass");
-    expect(article?.manifest?.validated_at).toBe("2026-12-21T14:23:53+00:00");
+    expect(article?.manifest?.validated_at).toBe("2026-12-21T15:34:20+00:00");
+    expect(article?.evidenceLabels).toBe(false);
     expect(Object.keys(article?.manifest?.files ?? {}).sort()).toEqual([
       "article",
       "blockers",
@@ -88,16 +89,16 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "visuals",
     ]);
     expect(article?.manifest?.files.article.sha256).toBe(
-      "84927f4483e1ce38a0e9511d31ff390a089585c89c7f06fe74bfb3664c705b59",
+      "338a9db1ec2b5b350646e5e57f1221049b911ed9309d85348d35e643762745c4",
     );
     expect(article?.manifest?.files.data.sha256).toBe(
-      "3e5addcbd1fbeda533a8d25d778873355b853e9d9419bb4e169d52efc7b23da1",
+      "9c5db03154f7e09e963fbf26e02ebd3ad7aef2366fed411d7380a35d80f6dad5",
     );
     expect(article?.manifest?.files.blockers.sha256).toBe(
-      "895a000c486a2e84525e6f467747381212865c4b61ae185abe6099c172f85fe8",
+      "54fe91a90ee10987ae191fdc06d73f68c03cde659eb81f7c2d4d565ce466172d",
     );
     expect(article?.manifest?.files.handoff.sha256).toBe(
-      "b9dee9e417c8d15eea98bdb4636e278d193b2b0e02dedf72ff68d6a2c41fcd2d",
+      "2b9943c3d7e45ea43e180fa4616b474799d49427b8b39ed423427b590fd05ec0",
     );
 
     // Schema v2 structured data including K8 chart payload
@@ -129,33 +130,33 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
     expect(activeCats).toHaveLength(7);
     expect(inactiveCats.map((c) => c.label)).toEqual(["AshviTech experiment"]);
 
-    // Guaranteed stable anchors from METADATA.md
+    // Guaranteed stable anchors from METADATA.md (Guide V4)
     const tocIds = new Set((article?.toc ?? []).map((t) => t.id));
     for (const anchor of [
       "summary",
       "quick-picks",
       "what-it-means",
       "three-questions",
-      "why-now",
-      "compare",
       "products",
+      "compare",
+      "workflows",
+      "first-agent",
+      "approval",
+      "india",
+      "start-safely",
+      "research",
       "tests",
       "what-the-evidence-tells-us",
-      "approval",
-      "when-to-use-each",
-      "india",
-      "limitations",
-      "start-safely",
       "sources",
       "changelog",
     ]) {
       expect(tocIds.has(anchor)).toBe(true);
     }
 
-    // Open blockers in BLOCKERS.md Section A (only B1 founder rendered-page approval remains open)
+    // Open blockers in BLOCKERS.md Section A (B1 founder review + B8 V4 staging integration)
     const openBlockers = (article?.blockers ?? []).filter((b) => !b.resolved);
     const resolvedBlockers = (article?.blockers ?? []).filter((b) => b.resolved);
-    expect(openBlockers.map((b) => b.id)).toEqual(["B1"]);
+    expect(openBlockers.map((b) => b.id)).toEqual(["B1", "B8"]);
     expect(resolvedBlockers.map((b) => b.id)).toEqual([
       "B2",
       "B3",
@@ -163,7 +164,6 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "B5",
       "B6",
       "B7",
-      "B8",
       "B9",
     ]);
 
@@ -219,11 +219,8 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
         files[name] = fs.readFileSync(full, "utf8");
       }
     }
-    // Attempt to mark B1 as Resolved without rebuilding the canonical manifest
-    files["BLOCKERS.md"] = files["BLOCKERS.md"].replace(
-      "| Open. Rev 2.1 is approved for staging only |",
-      "| Resolved by local tamper |",
-    );
+    // Attempt to tamper with BLOCKERS.md without rebuilding the canonical manifest
+    files["BLOCKERS.md"] = `${files["BLOCKERS.md"]}\n<!-- local tamper -->\n`;
 
     const tmp = makeTempPackage("proactive-ai-agents", files);
     try {
@@ -634,7 +631,7 @@ ogImage:
     const article = getInsightBySlug("proactive-ai-agents")!;
     expect(article.status).toBe("review");
     expect(article.manifest?.publication_approved).toBe(false);
-    expect(article.manifest?.validated_at).toBe("2026-12-21T14:23:53+00:00");
+    expect(article.manifest?.validated_at).toBe("2026-12-21T15:34:20+00:00");
     expect(article.coverImage?.src).toBe(
       "/insights/proactive-ai-agents/hero-16x9.webp",
     );
@@ -664,16 +661,15 @@ ogImage:
     const followUpPick = article.comparisonV2?.picks[0];
     expect(followUpPick?.try_first).toEqual(["dots", "duet"]);
     expect(followUpPick?.evidence_strength).toBe("limited");
-    expect(followUpPick?.basis).toContain("dots 7 of 9");
-    expect(followUpPick?.basis).toContain("Duet 6 of 9");
-    expect(followUpPick?.basis).toContain("paused itself (T01)");
-    expect(followUpPick?.evidence_by_agent).toHaveLength(4);
+    expect(followUpPick?.basis).toContain("dots found 7 of 9");
+    expect(followUpPick?.basis).toContain("Duet found 6");
+    expect(followUpPick?.evidence_by_agent).toHaveLength(3);
     expect(
       followUpPick?.evidence_by_agent?.some(
         (item) =>
-          item.agent === "duet" &&
-          item.sources.includes("T01") &&
-          /paused itself/i.test(item.claim),
+          item.agent === "dots" &&
+          item.sources.includes("T05") &&
+          /7 of 9/i.test(item.claim),
       ),
     ).toBe(true);
   });

@@ -1102,13 +1102,13 @@
   ],
   "picks": [
     {
-      "job": "Chase client follow-ups and draft replies for approval",
+      "job": "Client follow-ups, with replies you approve",
       "try_first": [
         "dots",
         "duet"
       ],
       "evidence_strength": "limited",
-      "basis": "Finding follow-ups rests on one test for both agents (T05: dots 7 of 9, Duet 6 of 9). Duet's caution is consistent across four tests (T01, T02, T05, T06), all before its 10 Dec update, but caution isn't evidence that it follows up reliably; in the one unattended test it paused itself (T01)",
+      "basis": "In one founder's real inbox, dots found 7 of 9 things he owed and Duet found 6. Duet was the most careful about asking first in every test that included it, but caution isn't proof that it follows up reliably",
       "evidence_by_agent": [
         {
           "agent": "dots",
@@ -1136,14 +1136,6 @@
             "T05",
             "T06"
           ]
-        },
-        {
-          "agent": "duet",
-          "claim": "Paused itself after six days without a reply, in the one unattended test",
-          "evidence_strength": "limited",
-          "sources": [
-            "T01"
-          ]
         }
       ],
       "sources": [
@@ -1154,35 +1146,35 @@
       ]
     },
     {
-      "job": "Answer questions from your own files, trackers and sheets",
+      "job": "Questions about your own files and spreadsheets",
       "try_first": [
-        "whichever agent can open the actual file"
+        "whichever agent can open the file"
       ],
       "evidence_strength": "limited",
-      "basis": "One test; shows that access matters, not which agent is better with numbers",
+      "basis": "In the one test of this, access mattered more than which agent it was",
       "sources": [
         "T05"
       ]
     },
     {
-      "job": "Watch websites on a schedule",
+      "job": "Watching websites or prices on a schedule",
       "try_first": [
         "dots",
         "grok"
       ],
       "evidence_strength": "limited",
-      "basis": "One rigorous test",
+      "basis": "The only two that ran every scheduled check in the one long unattended test",
       "sources": [
         "T01"
       ]
     },
     {
-      "job": "Book, compare and shop on websites",
+      "job": "Booking and shopping on websites",
       "try_first": [
         "grok"
       ],
       "evidence_strength": "limited",
-      "basis": "One test each for getting past a bot check (T03) and winning a shopping task (T02); stuck on an airline website in a third (T04). Acted without asking in two tests (T02, T04)",
+      "basis": "Quick on websites and got past a bot check that blocked others, but also acted without asking in two tests and got stuck on an airline website in a third",
       "sources": [
         "T02",
         "T03",
@@ -1190,35 +1182,35 @@
       ]
     },
     {
-      "job": "Plan family life, invitations, homework help",
+      "job": "Family plans, invitations, homework",
       "try_first": [
         "muse"
       ],
       "evidence_strength": "limited",
-      "basis": "One test of personal and creative tasks (T02); close behind the others on household paperwork in another (T04)",
+      "basis": "Did best on personal and creative tasks in one comparison",
       "sources": [
         "T02",
         "T04"
       ]
     },
     {
-      "job": "Run your day from Gmail, Calendar and Drive",
+      "job": "Your whole day in Gmail, Calendar and Drive",
       "try_first": [
         "gemini"
       ],
       "evidence_strength": "insufficient",
-      "basis": "No independent test found",
+      "basis": "Built into Google's own apps; no independent test yet",
       "sources": [
         "T09"
       ]
     },
     {
-      "job": "Text an assistant like a person",
+      "job": "An assistant you simply text",
       "try_first": [
         "instinct"
       ],
       "evidence_strength": "insufficient",
-      "basis": "Individual accounts only",
+      "basis": "Works inside ordinary messaging apps; individual accounts only",
       "sources": [
         "R22"
       ]

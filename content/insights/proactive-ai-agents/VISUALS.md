@@ -29,6 +29,24 @@ visuals:
 
 **Status:** rev 2.1. Paper throughout, type-only identification and no third-party artwork or four-point AI tile are approved (founder, 21 Dec). K6 was revised after founder review. **Hero artwork (approved, integrated by Cursor at 5daad78):** a geometric editorial illustration (First Move visual system V1.0), not an L3 dimensional sculpture. It is declared in the front matter above; the adapter's tier field only accepts L1–L3, so it is filed as L2 with `classification` stating what it is.
 
+## Guide v4 placements (21 Dec): reuse, no new components
+
+| Component | Guide v4 section | Change |
+|---|---|---|
+| K4 quick picks | `#quick-picks` | Data `picks` rewritten (7 rows). Show strength as the plain words in `STRENGTH_WORDS` ("Early evidence", "Not yet independently tested"), not the category names |
+| K6 coverage diagram | `#three-questions` (second table) | Unchanged binding; detail text shortened |
+| K5 comparison | `#compare` | Unchanged; now sits after the six product sections |
+| K7 claim vs observed | `#approval` ("Approvals: a safety net, not a guarantee") | Unchanged binding |
+| K10 India strip | `#india` | Unchanged |
+| K12 scorecard | `#start-safely` (the seven-day plan) | Six measures instead of seven; same three columns |
+| K14 pull quote | end of `#start-safely` | Unchanged |
+| K8 single-test chart | `#tests`, inside the optional research notes | Unchanged binding |
+| K11 verdict block | `#what-the-evidence-tells-us`, inside the research notes | Unchanged binding |
+| K13 source register | `#sources` | Unchanged |
+| K9 timeline | — | Not used in the guide (section removed). Keep the component for the research edition |
+| K2/K3 evidence tags and key | — | Not used: the guide cites in prose. `evidenceLabels: false` in METADATA |
+| Code blocks | `#workflows`, `#first-agent` | Copyable prompts. A copy button would help readers, if the existing code figure can take one |
+
 ## 1. What we're carrying over
 
 Insights is not a technical blog skin. It carries the same visual thinking as Reel 001, Reel 002 and Carousel 001:

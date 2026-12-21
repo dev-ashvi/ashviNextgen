@@ -53,18 +53,23 @@ export function ObservationalScorecard({
       aria-label="One-week observational trial scorecard"
       className="insights-scorecard insights-wide my-9 rounded-xl border border-paper-line bg-ashvi-white p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper-line pb-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col items-start gap-4 border-b border-paper-line pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 sm:flex-1">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-signal">
-            Five-Day Observational Scorecard · No Weights or Composite Scores
+            Seven-Day Trial Scorecard · No Weights or Composite Scores
           </p>
           <h3 className="mt-1.5 font-serif text-[1.35rem] font-medium leading-[1.24] text-ink-900">
-            Seven measures for your one-week trial
+            {measures.length === 6
+              ? "Six measures for your first week"
+              : "Seven measures for your one-week trial"}
           </h3>
           <p className="mt-1 text-[13.5px] leading-[1.55] text-mute">
             Score only opportunities the agent had access to see. Record plain
-            counts (measures 1–5) and minutes (measures 6–7) — never average
-            them into a composite score.
+            counts (measures 1–5) and{" "}
+            {measures.length === 6
+              ? "net minutes (measure 6)"
+              : "minutes (measures 6–7)"}{" "}
+            — never average them into a composite score.
           </p>
           <p
             role="note"

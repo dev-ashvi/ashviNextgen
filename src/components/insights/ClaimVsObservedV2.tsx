@@ -15,6 +15,7 @@ type ClaimVsObservedV2Props = {
   products: ProductV2[];
   references: Record<string, InsightReference>;
   evidenceStandard?: EvidenceStandard;
+  quietEvidence?: boolean;
 };
 
 function pairsFor(field: ProductFieldV2): InlineEvidencePair[] {
@@ -50,6 +51,7 @@ export function ClaimVsObservedV2({
   products,
   references,
   evidenceStandard,
+  quietEvidence = false,
 }: ClaimVsObservedV2Props) {
   if (!products.length) return null;
 
@@ -72,14 +74,16 @@ export function ClaimVsObservedV2({
                 </dt>
                 <dd className="mt-1.5 text-[14px] leading-[1.55] text-ink/86">
                   {product.approval_claim.value}
-                  <div className="mt-2">
-                    <EvidenceAnnotation
-                      variant="meta"
-                      pairs={pairsFor(product.approval_claim)}
-                      references={references}
-                      evidenceStandard={evidenceStandard}
-                    />
-                  </div>
+                  {!quietEvidence ? (
+                    <div className="mt-2">
+                      <EvidenceAnnotation
+                        variant="meta"
+                        pairs={pairsFor(product.approval_claim)}
+                        references={references}
+                        evidenceStandard={evidenceStandard}
+                      />
+                    </div>
+                  ) : null}
                 </dd>
               </div>
               <div className="rounded-lg border border-paper-line bg-ashvi-white p-3.5">
@@ -88,14 +92,16 @@ export function ClaimVsObservedV2({
                 </dt>
                 <dd className="mt-1.5 text-[14px] leading-[1.55] text-ink/86">
                   {product.approval_observed.value}
-                  <div className="mt-2">
-                    <EvidenceAnnotation
-                      variant="meta"
-                      pairs={pairsFor(product.approval_observed)}
-                      references={references}
-                      evidenceStandard={evidenceStandard}
-                    />
-                  </div>
+                  {!quietEvidence ? (
+                    <div className="mt-2">
+                      <EvidenceAnnotation
+                        variant="meta"
+                        pairs={pairsFor(product.approval_observed)}
+                        references={references}
+                        evidenceStandard={evidenceStandard}
+                      />
+                    </div>
+                  ) : null}
                 </dd>
               </div>
             </dl>
@@ -139,25 +145,29 @@ export function ClaimVsObservedV2({
                 </th>
                 <td className="px-4 py-4 text-ink/84">
                   <p>{product.approval_claim.value}</p>
-                  <div className="mt-2">
-                    <EvidenceAnnotation
-                      variant="meta"
-                      pairs={pairsFor(product.approval_claim)}
-                      references={references}
-                      evidenceStandard={evidenceStandard}
-                    />
-                  </div>
+                  {!quietEvidence ? (
+                    <div className="mt-2">
+                      <EvidenceAnnotation
+                        variant="meta"
+                        pairs={pairsFor(product.approval_claim)}
+                        references={references}
+                        evidenceStandard={evidenceStandard}
+                      />
+                    </div>
+                  ) : null}
                 </td>
                 <td className="px-4 py-4 text-ink/84">
                   <p>{product.approval_observed.value}</p>
-                  <div className="mt-2">
-                    <EvidenceAnnotation
-                      variant="meta"
-                      pairs={pairsFor(product.approval_observed)}
-                      references={references}
-                      evidenceStandard={evidenceStandard}
-                    />
-                  </div>
+                  {!quietEvidence ? (
+                    <div className="mt-2">
+                      <EvidenceAnnotation
+                        variant="meta"
+                        pairs={pairsFor(product.approval_observed)}
+                        references={references}
+                        evidenceStandard={evidenceStandard}
+                      />
+                    </div>
+                  ) : null}
                 </td>
               </tr>
             ))}

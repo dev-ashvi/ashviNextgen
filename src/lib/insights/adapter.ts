@@ -769,6 +769,8 @@ export function loadArticleFromDirectory(
     changelog: Array.isArray(fm.changelog) ? fm.changelog : [],
     manifest,
     evidenceStandard,
+    evidenceLabels:
+      typeof fm.evidenceLabels === "boolean" ? fm.evidenceLabels : undefined,
     comparisonV2,
     blocks,
     tables: blocks.tables,

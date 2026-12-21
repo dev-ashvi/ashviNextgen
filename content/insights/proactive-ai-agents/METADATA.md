@@ -1,6 +1,6 @@
 # Article metadata and SEO: Proactive AI agents
 
-Rev 2, 2026-12-21. Title approved by the founder; final publication not approved. Supersedes §2 of `content/reel-002-proactive-agents/guide/BLOG_HANDOFF.md` (the title changed to match this brief).
+Guide v4, 2026-12-21: the article was rewritten as a practical guide (founder direction); the title is unchanged. Final publication not approved. Supersedes §2 of `content/reel-002-proactive-agents/guide/BLOG_HANDOFF.md` (the title changed to match this brief).
 
 ## Fields
 
@@ -10,13 +10,13 @@ Rev 2, 2026-12-21. Title approved by the founder; final publication not approved
 | Canonical | `https://ashvi.tech/insights/proactive-ai-agents` | |
 | H1 | Proactive AI agents: which one should you use, and for what? | Answers the reel's promise ("which one should you trust with what") |
 | Title tag | **Proactive AI Agents: Which One to Use, and for What** (52 chars) | Under 60 |
-| Meta description | **dots, Claude Duet, Gemini agent, Muse, Grok Bot and Instinct compared: what each is good at, availability in India, and how to try one safely.** (142 chars) | Under 160. Names all six, which is what people search |
-| Dek | Six AI agents are built to take the first step for you. This guide covers what each one is good at, what it costs and whether you can get it in India, what independent testers saw, and how to try one without handing over the keys. | |
+| Meta description | **dots, Claude Duet, Gemini agent, Muse, Grok Bot and Instinct: which proactive AI agent to use for what, what it costs in India, and how to set one up.** (142 chars) | Under 160. Names all six, which is what people search |
+| Dek | A practical guide to the new AI assistants that start the work for you, and how to set one up this week. | |
 | Short dek (cards, social) | Which proactive AI agent to trust with what | For the `/insights` listing and the reel's guide card |
 | Author | Apoorv Agrawal, Founder, AshviTech | Founder-approved 2026-12-20 |
 | Published | *(set on publish day)* | |
 | Updated | *(set on publish day; shown under the H1)* | Facts checked 2026-12-21 |
-| Reading time | About 16 minutes | Computed from body text excluding tags and tables; let the site compute it |
+| Reading time | About 11 minutes | Prose only; tables, prompts and the optional research notes excluded. Let the site compute it |
 | Tags | AI agents; Proactive AI; Guides | |
 | `lang` | `en-IN` | |
 | Primary keyword | proactive AI agents | In slug, H1, first paragraph, meta description |
@@ -34,9 +34,9 @@ Rev 2, 2026-12-21. Title approved by the founder; final publication not approved
   "canonical": "https://ashvi.tech/insights/proactive-ai-agents",
   "title": "Proactive AI agents: which one should you use, and for what?",
   "seoTitle": "Proactive AI Agents: Which One to Use, and for What",
-  "description": "dots, Claude Duet, Gemini agent, Muse, Grok Bot and Instinct compared: what each is good at, availability in India, and how to try one safely.",
-  "dek": "Six AI agents are built to take the first step for you. This guide covers what each one is good at, what it costs and whether you can get it in India, what independent testers saw, and how to try one without handing over the keys.",
-  "shortDek": "Which proactive AI agent to trust with what",
+  "description": "dots, Claude Duet, Gemini agent, Muse, Grok Bot and Instinct: which proactive AI agent to use for what, what it costs in India, and how to set one up.",
+  "dek": "A practical guide to the new AI assistants that start the work for you, and how to set one up this week.",
+  "shortDek": "Which proactive AI agent to use, and how to start",
   "author": { "name": "Apoorv Agrawal", "role": "Founder, AshviTech" },
   "status": "review",
   "publishedAt": null,
@@ -44,7 +44,7 @@ Rev 2, 2026-12-21. Title approved by the founder; final publication not approved
   "factsCheckedAt": "2026-12-21",
   "tags": ["AI agents", "Proactive AI", "Guides"],
   "lang": "en-IN",
-  "evidenceLabels": true,
+  "evidenceLabels": false,
   "evidenceStandard": "creative/editorial/evidence-standard.json@1.0",
   "disclosure": "Independent. Not sponsored. No affiliate links. Product names and marks belong to their owners; AshviTech is not affiliated with or endorsed by them.",
   "ogImage": { "src": "/insights/proactive-ai-agents/og-1200x630.png", "width": 1200, "height": 630, "alt": "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001." },
@@ -52,8 +52,8 @@ Rev 2, 2026-12-21. Title approved by the founder; final publication not approved
 }
 ```
 
-## Anchors (stable; the DM link targets `#when-to-use-each`)
+## Anchors (guide v4, 21 Dec)
 
-`#summary` · `#quick-picks` · `#what-it-means` · `#three-questions` · `#why-now` · `#compare` · `#products` · `#tests` · `#what-the-evidence-tells-us` · `#approval` · `#when-to-use-each` · `#india` · `#limitations` · `#start-safely` · `#sources` · `#changelog`
+`#summary` · `#quick-picks` · `#what-it-means` · `#three-questions` · `#products` · `#compare` · `#workflows` · `#first-agent` · `#approval` · `#india` · `#start-safely` · `#research` · `#tests` · `#what-the-evidence-tells-us` · `#sources` · `#changelog`
 
-The old draft's anchors are all kept. `#quick-picks`, `#three-questions`, `#products`, `#what-the-evidence-tells-us` and `#approval` are new. Headings carry their anchor as `{#id}` (markdown-it-attrs / Pandoc syntax); strip it from the visible text.
+**Removed in the guide rewrite:** `#why-now`, `#when-to-use-each`, `#limitations`. The reel's DM link should now target `#quick-picks` (which one to try) or `#first-agent` (setup). Headings carry their anchor as `{#id}`; strip it from the visible text.

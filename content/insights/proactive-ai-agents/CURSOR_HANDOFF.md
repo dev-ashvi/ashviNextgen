@@ -6,6 +6,25 @@
 - Cursor owns all website code. This package holds content and data only.
 
 
+## Guide v4 delivery (21 Dec): please read first
+
+The founder had the article rewritten as a practical guide for non-technical readers. **The visual system and components stay; the text, section order and some anchors change.** Status is still `review`, with `publication_approved: false`.
+
+1. **Re-sync:** `npm run insights:sync -- --slug proactive-ai-agents`.
+2. **Anchors:**
+   - **Removed:** `#why-now`, `#when-to-use-each` and `#limitations`.
+   - **Added:** `#workflows`, `#first-agent` and `#research`.
+   - The stable-anchor list in `insights.test.ts` needs the same change. METADATA.md has the full list.
+3. **Components:** same bindings except K9, which is no longer used. The placement table is in VISUALS.md under "Guide v4 placements".
+   - **K4:** show strength in plain words: "Early evidence" for `limited`, "Not yet independently tested" for `insufficient`.
+   - **K12:** now has six measures.
+4. **No evidence pills in the body.**
+   - The guide cites sources in prose, with normal links. `METADATA.evidenceLabels` is `false`.
+   - The data still carries full evidence, so K5, K7 and K10 can keep showing source codes in their detail views. Keep them quiet in the default view if you can.
+5. **Links:** all external links are absolute `https://` links to official product and help pages, so they shouldn't resolve as site-relative paths.
+6. **Research edition:** the research-rich text is kept in `research-edition/` for a possible future Research-category piece. **Don't sync or render it.**
+7. **Hero and OG artwork:** unchanged (registered in VISUALS.md front matter). The OG alt and dek were updated in METADATA.md.
+
 ## Rev 2.2 delivery (21 Dec)
 
 - **What changed:**

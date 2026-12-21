@@ -8,14 +8,14 @@
 
 | # | Item | Status | Action | Owner |
 |---|---|---|---|---|
-| B1 | **Founder approval of the final rendered page** | Open. Rev 2.1 is approved for staging only | Review the protected staging page once Cursor shares it | Founder |
+| B1 | **Founder approval of the final rendered page** | Open. The article was rewritten as a practical guide (v4, 21 Dec); the founder approves the rendered guide on staging | Review the staging page | Founder |
 | B2 | **Google pages read in Kannada** | Resolved 21 Dec. S12 and S13 re-read in English; facts confirmed. S05 (a former product name only) is still Kannada | — | — |
 | B3 | **Re-verify dynamic fields within 48 h of publishing** | Resolved 21 Dec. Every `reverify` field re-read on its primary page (S01, S02, S03, S04, S08, S09, S10, S12); all unchanged. ChatGPT Plus ₹1,999/mo re-read 21 Dec. Report-based fields (Muse prices, Instinct) rest on dated reports | — | — |
 | B4 | **Muse rupee prices** | Resolved 21 Dec as "Sources disagree". TechCrunch's own text gives ₹1,599; ₹1,999 is the Indian Express via Gizbot (the original couldn't be opened); Reuters dropped | Optional: confirm ₹1,999 at the Indian Express | — |
 | B5 | **Legal statements** | Resolved by narrowing. The article states no legal requirement, and the section won't be expanded without verified statutory sources and applicability checks (founder, 21 Dec) | — | — |
 | B6 | **Plain-text product names** | Resolved 21 Dec. The founder approved plain-text names for factual identification, without implying affiliation or endorsement. The disclosure line says so | — | — |
 | B7 | **Hero artwork** | Resolved 21 Dec. Founder-approved geometric editorial illustration, integrated by Cursor (5daad78) and registered in VISUALS.md with alt text | — | — |
-| B8 | **Cursor staging integration** | Resolved 21 Dec at 5daad78 (50 tests pass, clean production build). Cursor re-syncs this final package | — | — |
+| B8 | **Cursor staging integration** | Open. Re-sync the guide v4 package and apply the integration notes in CURSOR_HANDOFF.md (anchors, component placements) | See CURSOR_HANDOFF.md, guide v4 section | Cursor |
 | B9 | **Standard v1.1 and publishing contract** | Resolved 21 Dec. Standard v1.1 approved. Contract v0.1 approved for staging, subject to final interface alignment with Cursor (that alignment is tracked under B8) | — | — |
 
 ## B. Known unknowns: shown as "Not confirmed", not blocking

@@ -541,6 +541,7 @@ export type InsightFrontmatter = {
   references?: InsightReference[];
   changelog?: ChangelogEntry[];
   relatedSlugs?: string[];
+  evidenceLabels?: boolean;
 };
 
 export type InsightSummary = {
@@ -581,6 +582,8 @@ export type InsightArticle = InsightSummary & {
   changelog: ChangelogEntry[];
   manifest?: PublishManifest;
   evidenceStandard?: EvidenceStandard;
+  /** When explicitly `false`, prose cites in plain links without inline evidence pills (practical guide mode). */
+  evidenceLabels?: boolean;
   comparisonV2?: ComparisonV2Data;
   blocks: StructuredBlocksRegistry;
   tables: Record<string, ComparisonTableData>;

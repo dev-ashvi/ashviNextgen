@@ -20,9 +20,11 @@ import {
   stripMarkdownText,
 } from "@/lib/insights/utils";
 import { ClaimVsObservedV2 } from "./ClaimVsObservedV2";
+import { CollapsibleResearchSection } from "./CollapsibleResearchSection";
 import { ComparisonMatrix } from "./ComparisonMatrix";
 import { ComparisonTable } from "./ComparisonTable";
 import { ConceptualFramework } from "./ConceptualFramework";
+import { CopyablePromptBlock } from "./CopyablePromptBlock";
 import { EditorialTimelineV2 } from "./EditorialTimelineV2";
 import { EvidenceAnnotation } from "./EvidenceAnnotation";
 import { EvidenceCoverageDiagram } from "./EvidenceCoverageDiagram";
@@ -48,6 +50,7 @@ type ArticleProseProps = {
   references?: InsightReference[];
   comparisonV2?: ComparisonV2Data;
   evidenceStandard?: EvidenceStandard;
+  evidenceLabels?: boolean;
 };
 
 const CALLOUT_KINDS: Record<
@@ -198,7 +201,10 @@ function renderInline(
         return <br key={key} />;
       case "link": {
         const t = token as Tokens.Link;
-        const safeHref = sanitizeHref(t.href);
+        // Normalize Claude-local internal links (e.g. ARTICLE.md#tests, ./ARTICLE.md#sources)
+        // to relative article anchors (#tests, #sources).
+        const normalizedHref = t.href.replace(/^(?:\.\/)?ARTICLE\.md(#.+)$/i, "$1");
+        const safeHref = sanitizeHref(normalizedHref);
         if (!safeHref) {
           return (
             <span key={key} className="text-ink/80">
@@ -213,9 +219,12 @@ function renderInline(
               href={safeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-ink-900"
+              className="inline-flex items-baseline gap-0.5 font-medium text-signal underline decoration-signal/40 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-ink-900"
             >
-              {renderInline(t.tokens, refMap, evidenceStandard, key)}
+              <span>{renderInline(t.tokens, refMap, evidenceStandard, key)}</span>
+              <span aria-hidden="true" className="text-[0.82em] no-underline">
+                ↗
+              </span>
             </a>
           );
         }
@@ -312,7 +321,9 @@ export function ArticleProse({
   references = [],
   comparisonV2,
   evidenceStandard,
+  evidenceLabels,
 }: ArticleProseProps) {
+  const quietEvidence = evidenceLabels === false;
   const tokens = marked.lexer(markdown, { gfm: true });
   const allocHeadingId = createHeadingIdAllocator();
   const refMap: Record<string, InsightReference> = {};
@@ -322,6 +333,13 @@ export function ArticleProse({
   let currentSection = "";
   let threeQuestionsTableIndex = 0;
   let renderedSourceRegister = false;
+
+  // Legacy anchor aliases preserved so pre-V4 shared links keep landing cleanly
+  const LEGACY_ANCHOR_ALIASES: Record<string, string[]> = {
+    "quick-picks": ["when-to-use-each"],
+    "what-it-means": ["why-now"],
+    "what-the-evidence-tells-us": ["limitations"],
+  };
 
   const renderBlocks = (list: Token[], prefix: string): React.ReactNode =>
     list.map((token, idx) => {
@@ -395,12 +413,16 @@ export function ArticleProse({
 
         case "heading": {
           const t = token as Tokens.Heading;
+          const hasExplicitAnchor = /\{#[a-z0-9-]+\}\s*$/i.test(t.text);
           const id =
             t.depth === 2 || t.depth === 3
               ? allocHeadingId(t.text).id
               : undefined;
 
-          if (id) {
+          // Only advance currentSection on H2 or explicitly-anchored H3 sections so
+          // unanchored subheadings (e.g. "### Ongoing responsibilities" inside #workflows)
+          // keep their parent section context.
+          if (id && (t.depth === 2 || hasExplicitAnchor)) {
             currentSection = id;
             if (id === "three-questions") {
               threeQuestionsTableIndex = 0;
@@ -408,27 +430,40 @@ export function ArticleProse({
           }
 
           const displayTokens = stripAnchorFromHeadingTokens(t.tokens);
+          const legacyAliases = id ? (LEGACY_ANCHOR_ALIASES[id] ?? []) : [];
+          const aliasSpans = legacyAliases.map((alias) => (
+            <span
+              key={`${key}-alias-${alias}`}
+              id={alias}
+              className="scroll-anchor block h-0 w-0 overflow-hidden"
+              aria-hidden="true"
+            />
+          ));
 
           if (t.depth === 2) {
             return (
-              <h2
-                key={key}
-                id={id}
-                className="scroll-anchor mt-14 mb-5 font-serif text-[clamp(1.6rem,1.25rem+1.1vw,2.15rem)] font-medium leading-[1.18] tracking-[-0.022em] text-ink-900 [font-variation-settings:'opsz'_48] first:mt-0"
-              >
-                {renderInline(displayTokens, refMap, evidenceStandard, key)}
-              </h2>
+              <React.Fragment key={key}>
+                {aliasSpans}
+                <h2
+                  id={id}
+                  className="scroll-anchor mt-14 mb-5 font-serif text-[clamp(1.6rem,1.25rem+1.1vw,2.15rem)] font-medium leading-[1.18] tracking-[-0.022em] text-ink-900 [font-variation-settings:'opsz'_48] first:mt-0"
+                >
+                  {renderInline(displayTokens, refMap, evidenceStandard, key)}
+                </h2>
+              </React.Fragment>
             );
           }
           if (t.depth === 3) {
             return (
-              <h3
-                key={key}
-                id={id}
-                className="scroll-anchor mt-10 mb-3.5 font-serif text-[clamp(1.25rem,1.1rem+0.55vw,1.5rem)] font-medium leading-[1.25] tracking-[-0.015em] text-ink-900"
-              >
-                {renderInline(displayTokens, refMap, evidenceStandard, key)}
-              </h3>
+              <React.Fragment key={key}>
+                {aliasSpans}
+                <h3
+                  id={id}
+                  className="scroll-anchor mt-10 mb-3.5 font-serif text-[clamp(1.25rem,1.1rem+0.55vw,1.5rem)] font-medium leading-[1.25] tracking-[-0.015em] text-ink-900"
+                >
+                  {renderInline(displayTokens, refMap, evidenceStandard, key)}
+                </h3>
+              </React.Fragment>
             );
           }
           return (
@@ -502,6 +537,85 @@ export function ArticleProse({
             );
           }
 
+          // Prompt metadata header right above a copyable workflow / setup prompt
+          const nextNonSpace = list
+            .slice(idx + 1)
+            .find((tok) => tok.type !== "space");
+          if (
+            nextNonSpace?.type === "code" &&
+            !(nextNonSpace as Tokens.Code).lang &&
+            currentSection === "workflows"
+          ) {
+            const parts = t.text.split(/\s*·\s*/);
+            const title = stripMarkdownText(parts[0] ?? "");
+            const cadence = stripMarkdownText(parts[1] ?? "");
+            const bestWith = stripMarkdownText(parts[2] ?? "").replace(
+              /^Best with:\s*/i,
+              "",
+            );
+            const needs = stripMarkdownText(parts[3] ?? "").replace(
+              /^Needs:\s*/i,
+              "",
+            );
+            if (title && cadence && (bestWith || needs)) {
+              const isOngoing = /ongoing/i.test(cadence);
+              return (
+                <div
+                  key={key}
+                  className="mt-8 mb-2 flex flex-col gap-1.5 border-t border-paper-line/80 pt-5 first:border-t-0 first:pt-0"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-serif text-[19px] font-medium leading-snug text-ink-900">
+                      {title}
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] ${
+                        isOngoing
+                          ? "border-signal/30 bg-signal/[0.08] text-signal"
+                          : "border-paper-line bg-paper-tint/80 text-mute"
+                      }`}
+                    >
+                      {cadence}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-[1.5] text-ink/78">
+                    {bestWith ? (
+                      <span>
+                        <strong className="font-medium text-ink-900">
+                          Best with:
+                        </strong>{" "}
+                        {bestWith}
+                      </span>
+                    ) : null}
+                    {needs ? (
+                      <span>
+                        <strong className="font-medium text-ink-900">
+                          Needs:
+                        </strong>{" "}
+                        {needs}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            }
+          }
+
+          if (
+            nextNonSpace?.type === "code" &&
+            !(nextNonSpace as Tokens.Code).lang &&
+            currentSection === "first-agent"
+          ) {
+            return (
+              <p
+                key={key}
+                className="mt-6 mb-1.5 text-[16.5px] leading-[1.72] text-ink/84 sm:text-[17px]"
+              >
+                {renderInline(t.tokens, refMap, evidenceStandard, key)}
+              </p>
+            );
+          }
+
           return (
             <p
               key={key}
@@ -517,6 +631,7 @@ export function ArticleProse({
 
           // K3 — Evidence Key Box rendered dynamically from evidence-standard.json
           if (comparisonV2 && evidenceStandard && isEvidenceKeyBlockquote(t)) {
+            if (quietEvidence) return null;
             return <EvidenceKeyBox key={key} standard={evidenceStandard} />;
           }
 
@@ -660,6 +775,7 @@ export function ArticleProse({
                     products={comparisonV2.products}
                     references={refMap}
                     evidenceStandard={evidenceStandard}
+                    quietEvidence={quietEvidence}
                   />
                 </div>
               );
@@ -678,8 +794,8 @@ export function ArticleProse({
                 const fallbackRows = t.rows.map((r) =>
                   r.map((c) => stripMarkdownText(c.text)),
                 );
-                return (
-                  <div key={key} className="insights-wide">
+                const coverageBody = (
+                  <>
                     <EvidenceCoverageDiagram
                       rows={comparisonV2.test_coverage}
                       coverageNote={comparisonV2.coverage_note ?? ""}
@@ -697,6 +813,23 @@ export function ArticleProse({
                         }}
                       />
                     </details>
+                  </>
+                );
+                if (quietEvidence) {
+                  return (
+                    <div key={key} className="insights-wide">
+                      <CollapsibleResearchSection
+                        title="How independent tests measured these three questions (T01–T06)"
+                        subtitle="Optional research coverage map — expand to inspect what each of the six public tests checked."
+                      >
+                        {coverageBody}
+                      </CollapsibleResearchSection>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={key} className="insights-wide">
+                    {coverageBody}
                   </div>
                 );
               }
@@ -723,6 +856,7 @@ export function ArticleProse({
                   unresolvedMarker={comparisonV2.unresolved_marker}
                   references={refMap}
                   evidenceStandard={evidenceStandard}
+                  quietEvidence={quietEvidence}
                 />
               );
             }
@@ -735,6 +869,7 @@ export function ArticleProse({
                     products={comparisonV2.products}
                     references={refMap}
                     evidenceStandard={evidenceStandard}
+                    quietEvidence={quietEvidence}
                   />
                 </div>
               );
@@ -749,12 +884,13 @@ export function ArticleProse({
                     unresolvedMarker={comparisonV2.unresolved_marker}
                     references={refMap}
                     evidenceStandard={evidenceStandard}
+                    quietEvidence={quietEvidence}
                   />
                 </div>
               );
             }
 
-            // K12 — Seven-measure observational scorecard
+            // K12 — Observational scorecard (6 measures in V4, 7 in Rev 2.1)
             if (currentSection === "start-safely") {
               const measures: ObservationalMeasure[] = t.rows.map((row) => ({
                 measure: stripMarkdownText(row[0]?.text ?? ""),
@@ -767,34 +903,134 @@ export function ArticleProse({
             }
           }
 
-          const columns = t.header.map((cell) => stripMarkdownText(cell.text));
-          const rows = t.rows.map((row) =>
-            row.map((cell) => stripMarkdownText(cell.text)),
-          );
+          // Rich Markdown table (preserves clickable links & bold formatting,
+          // and switches to stacked mobile cards for wide 4+ column tables like #first-agent)
+          const colHeaders = t.header.map((cell) => stripMarkdownText(cell.text));
+          const isWideTable = colHeaders.length >= 4;
+
           return (
-            <ComparisonTable
+            <figure
               key={key}
-              table={{
-                id: `md-table-${idx}`,
-                columns,
-                rows,
-              }}
-            />
+              className={`my-8 ${isWideTable ? "insights-wide" : ""}`}
+            >
+              {isWideTable ? (
+                <div className="space-y-3 md:hidden">
+                  {t.rows.map((row, rIdx) => (
+                    <article
+                      key={`${key}-mcard-${rIdx}`}
+                      className="rounded-xl border border-paper-line bg-ashvi-white p-4"
+                    >
+                      <h4 className="font-serif text-[17px] font-medium leading-snug text-ink-900">
+                        {renderInline(
+                          row[0]?.tokens,
+                          refMap,
+                          evidenceStandard,
+                          `${key}-mc-${rIdx}-0`,
+                        )}
+                      </h4>
+                      <dl className="mt-3 space-y-2.5 border-t border-paper-line/80 pt-3">
+                        {row.slice(1).map((cell, cOffset) => (
+                          <div key={`${key}-mc-${rIdx}-${cOffset + 1}`}>
+                            <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-mute">
+                              {colHeaders[cOffset + 1]}
+                            </dt>
+                            <dd className="mt-0.5 text-[13.5px] leading-[1.55] text-ink/88">
+                              {renderInline(
+                                cell.tokens,
+                                refMap,
+                                evidenceStandard,
+                                `${key}-mcv-${rIdx}-${cOffset + 1}`,
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+
+              <div
+                className={`overflow-x-auto rounded-xl border border-paper-line bg-ashvi-white ${
+                  isWideTable ? "hidden md:block" : "block"
+                }`}
+              >
+                <table className="w-full min-w-[480px] border-collapse text-left text-[13.5px] leading-[1.55]">
+                  <thead>
+                    <tr className="border-b border-paper-line bg-paper-tint/70">
+                      {t.header.map((cell, cIdx) => (
+                        <th
+                          key={`${key}-th-${cIdx}`}
+                          scope="col"
+                          className="px-4 py-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-900"
+                        >
+                          {renderInline(
+                            cell.tokens,
+                            refMap,
+                            evidenceStandard,
+                            `${key}-th-${cIdx}`,
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-paper-line/80">
+                    {t.rows.map((row, rIdx) => (
+                      <tr
+                        key={`${key}-tr-${rIdx}`}
+                        className="align-top transition-colors hover:bg-paper-tint/35"
+                      >
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={`${key}-td-${rIdx}-${cIdx}`}
+                            className={`px-4 py-3 ${
+                              cIdx === 0
+                                ? "font-medium text-ink-900"
+                                : "text-ink/84"
+                            }`}
+                          >
+                            {renderInline(
+                              cell.tokens,
+                              refMap,
+                              evidenceStandard,
+                              `${key}-td-${rIdx}-${cIdx}`,
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </figure>
           );
         }
 
         case "code": {
           const t = token as Tokens.Code;
+          // Plain prompt blocks in #workflows and #first-agent render as readable,
+          // wrapping, one-tap copyable prompt cards on Paper
+          if (!t.lang) {
+            return (
+              <CopyablePromptBlock
+                key={key}
+                text={t.text}
+                label={
+                  currentSection === "first-agent"
+                    ? "Approval rule — copy & paste"
+                    : "Prompt — copy & paste"
+                }
+              />
+            );
+          }
           return (
             <figure
               key={key}
               className="my-8 overflow-hidden rounded-xl border border-ink-900/15 bg-ink-900 text-ashvi-cloud"
             >
-              {t.lang ? (
-                <div className="border-b border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
-                  {t.lang}
-                </div>
-              ) : null}
+              <div className="border-b border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
+                {t.lang}
+              </div>
               <pre className="overflow-x-auto p-4 font-mono text-[13.5px] leading-[1.65] sm:p-5">
                 <code>{t.text}</code>
               </pre>
@@ -814,6 +1050,100 @@ export function ArticleProse({
           return null;
       }
     });
+
+  // In practical-guide mode (evidenceLabels: false), move #research (tests, benchmark chart,
+  // limitations) and #sources (source register) into collapsible disclosures out of the
+  // primary reading flow while preserving deep-link auto-expansion.
+  if (quietEvidence) {
+    const getH2Anchor = (tok: Token): string | null => {
+      if (tok.type !== "heading" || (tok as Tokens.Heading).depth !== 2) {
+        return null;
+      }
+      const m = (tok as Tokens.Heading).text.match(/\{#([a-z0-9-]+)\}\s*$/i);
+      return m ? m[1].toLowerCase() : null;
+    };
+
+    const researchIdx = tokens.findIndex((tok) => getH2Anchor(tok) === "research");
+    const sourcesIdx = tokens.findIndex((tok) => getH2Anchor(tok) === "sources");
+    const changelogIdx = tokens.findIndex(
+      (tok) => getH2Anchor(tok) === "changelog",
+    );
+
+    if (researchIdx !== -1) {
+      const researchEnd =
+        sourcesIdx !== -1
+          ? sourcesIdx
+          : changelogIdx !== -1
+            ? changelogIdx
+            : tokens.length;
+      const sourcesEnd =
+        changelogIdx !== -1 ? changelogIdx : tokens.length;
+
+      // Trim any trailing <hr> right before #research so we don't stack a rule above the disclosure
+      let primaryEnd = researchIdx;
+      while (
+        primaryEnd > 0 &&
+        (tokens[primaryEnd - 1].type === "space" ||
+          tokens[primaryEnd - 1].type === "hr")
+      ) {
+        primaryEnd -= 1;
+      }
+
+      const primaryTokens = tokens.slice(0, primaryEnd);
+      const researchTokens = tokens.slice(researchIdx + 1, researchEnd);
+      const sourcesTokens =
+        sourcesIdx !== -1 ? tokens.slice(sourcesIdx + 1, sourcesEnd) : [];
+      const trailingTokens =
+        changelogIdx !== -1 ? tokens.slice(changelogIdx) : [];
+
+      const primaryNodes = renderBlocks(primaryTokens, "primary");
+
+      currentSection = "research";
+      const researchNodes = renderBlocks(researchTokens, "research");
+
+      currentSection = "sources";
+      const sourcesNodes = sourcesTokens.length
+        ? renderBlocks(sourcesTokens, "sources")
+        : null;
+
+      const trailingNodes = trailingTokens.length
+        ? renderBlocks(trailingTokens, "trailing")
+        : null;
+
+      return (
+        <div className="insights-prose">
+          {primaryNodes}
+
+          <CollapsibleResearchSection
+            id="research"
+            title="Research notes, tests & evidence limits"
+            subtitle="Optional — you don't need any of this to use the guide. Expand for the six independent tests, benchmark chart, and what the evidence can't prove."
+            matchHashes={[
+              "research",
+              "tests",
+              "what-the-evidence-tells-us",
+              "limitations",
+            ]}
+          >
+            {researchNodes}
+          </CollapsibleResearchSection>
+
+          {sourcesNodes ? (
+            <CollapsibleResearchSection
+              id="sources"
+              title="Sources & disclosure"
+              subtitle="Every company page, independent test, and report cited in this guide, with dates and sponsorship notes."
+              matchHashes={["sources", "source-*"]}
+            >
+              {sourcesNodes}
+            </CollapsibleResearchSection>
+          ) : null}
+
+          {trailingNodes}
+        </div>
+      );
+    }
+  }
 
   return <div className="insights-prose">{renderBlocks(tokens, "b")}</div>;
 }

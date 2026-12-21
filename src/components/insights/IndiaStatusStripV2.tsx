@@ -16,6 +16,7 @@ type IndiaStatusStripV2Props = {
   unresolvedMarker?: string;
   references: Record<string, InsightReference>;
   evidenceStandard?: EvidenceStandard;
+  quietEvidence?: boolean;
 };
 
 function statusBadge(field: ProductFieldV2, unresolvedMarker: string): {
@@ -83,6 +84,7 @@ export function IndiaStatusStripV2({
   unresolvedMarker = "Not confirmed",
   references,
   evidenceStandard,
+  quietEvidence = false,
 }: IndiaStatusStripV2Props) {
   if (!products.length) return null;
 
@@ -144,19 +146,25 @@ export function IndiaStatusStripV2({
               </div>
             </div>
 
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-paper-line pt-2.5">
-              <EvidenceAnnotation
-                variant="meta"
-                pairs={pairsFor(product.india_price)}
-                references={references}
-                evidenceStandard={evidenceStandard}
-              />
-              {checkedDate ? (
-                <span className="font-mono text-[10px] text-mute">
-                  Checked {checkedDate}
-                </span>
-              ) : null}
-            </div>
+            {!quietEvidence || checkedDate ? (
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-paper-line pt-2.5">
+                {!quietEvidence ? (
+                  <EvidenceAnnotation
+                    variant="meta"
+                    pairs={pairsFor(product.india_price)}
+                    references={references}
+                    evidenceStandard={evidenceStandard}
+                  />
+                ) : (
+                  <span />
+                )}
+                {checkedDate ? (
+                  <span className="font-mono text-[10px] text-mute">
+                    Checked {checkedDate}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </article>
         );
       })}

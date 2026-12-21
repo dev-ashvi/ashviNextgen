@@ -402,6 +402,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 references={article.references}
                 comparisonV2={article.comparisonV2}
                 evidenceStandard={article.evidenceStandard}
+                evidenceLabels={article.evidenceLabels}
               />
 
               {/* Tags */}

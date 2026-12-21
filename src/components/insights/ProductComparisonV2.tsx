@@ -16,6 +16,7 @@ type ProductComparisonV2Props = {
   unresolvedMarker?: string;
   references: Record<string, InsightReference>;
   evidenceStandard?: EvidenceStandard;
+  quietEvidence?: boolean;
 };
 
 const ROWS: { key: keyof ProductV2; label: string }[] = [
@@ -56,15 +57,17 @@ function ProductFieldCell({
   unresolvedMarker,
   references,
   evidenceStandard,
+  quietEvidence = false,
 }: {
   field: ProductFieldV2;
   unresolvedMarker: string;
   references: Record<string, InsightReference>;
   evidenceStandard?: EvidenceStandard;
+  quietEvidence?: boolean;
 }) {
   const isUnconfirmed =
     field.status === "unconfirmed" || field.value === unresolvedMarker;
-  const pairs = fieldPairs(field);
+  const pairs = quietEvidence ? [] : fieldPairs(field);
 
   return (
     <div className="space-y-1.5">
@@ -116,6 +119,7 @@ export function ProductComparisonV2({
   unresolvedMarker = "Not confirmed",
   references,
   evidenceStandard,
+  quietEvidence = false,
 }: ProductComparisonV2Props) {
   if (!products.length) return null;
 
@@ -175,6 +179,7 @@ export function ProductComparisonV2({
                         unresolvedMarker={unresolvedMarker}
                         references={references}
                         evidenceStandard={evidenceStandard}
+                        quietEvidence={quietEvidence}
                       />
                     </dd>
                   </div>
@@ -244,6 +249,7 @@ export function ProductComparisonV2({
                         unresolvedMarker={unresolvedMarker}
                         references={references}
                         evidenceStandard={evidenceStandard}
+                        quietEvidence={quietEvidence}
                       />
                     </td>
                   ))}

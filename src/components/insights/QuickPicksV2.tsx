@@ -11,7 +11,21 @@ type QuickPicksV2Props = {
   products: ProductV2[];
   references: Record<string, InsightReference>;
   evidenceStandard?: EvidenceStandard;
+  /** When true (practical guide mode), uses plain strength words and omits source-code pills. */
+  quietEvidence?: boolean;
 };
+
+const STRENGTH_WORDS: Record<string, string> = {
+  limited: "Early evidence",
+  insufficient: "Not yet independently tested",
+  moderate: "Moderate evidence",
+  strong: "Strong evidence",
+};
+
+function formatStrength(strength: string): string {
+  const key = strength.trim().toLowerCase();
+  return STRENGTH_WORDS[key] ?? capitalize(strength);
+}
 
 function formatTryFirst(ids: string[], products: ProductV2[]): string {
   const byId = new Map(products.map((p) => [p.id, p.name]));
@@ -32,14 +46,15 @@ function capitalize(s: string): string {
  * K4 — Quick-pick cards / responsive table populated directly from
  * `comparison.json → picks`.
  *
- * Displays "What the evidence is" as a word plus basis (never stars, scores,
- * or quantitative meters). 1 column < 768px, 2 columns ≥ 768px, table ≥ 1200px.
+ * Displays strength in plain words ("Early evidence", "Not yet independently
+ * tested") plus basis — never stars, scores, or quantitative meters.
  */
 export function QuickPicksV2({
   picks,
   products,
   references,
   evidenceStandard,
+  quietEvidence = false,
 }: QuickPicksV2Props) {
   if (!picks.length) return null;
 
@@ -54,7 +69,7 @@ export function QuickPicksV2({
           >
             <div>
               <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute">
-                If you want an agent to…
+                If you want help with…
               </p>
               <p className="mt-1.5 text-[15.5px] font-medium leading-[1.45] text-ink-900">
                 {pick.job}
@@ -65,16 +80,16 @@ export function QuickPicksV2({
             </div>
 
             <div className="mt-4 border-t border-paper-line pt-3">
-              <p className="text-[13px] leading-[1.55] text-ink/78">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-900">
-                  {capitalize(pick.evidence_strength)}
+              <p className="text-[13.5px] leading-[1.58] text-ink/80">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-900">
+                  {formatStrength(pick.evidence_strength)}
                 </span>
                 <span aria-hidden="true" className="mx-1.5 text-mute">
                   ·
                 </span>
                 {pick.basis}
               </p>
-              {pick.sources.length > 0 ? (
+              {!quietEvidence && pick.sources.length > 0 ? (
                 <div className="mt-2">
                   <EvidenceAnnotation
                     variant="meta"
@@ -96,9 +111,9 @@ export function QuickPicksV2({
             <tr className="border-b border-paper-line bg-paper">
               <th
                 scope="col"
-                className="w-[30%] px-4 py-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-mute"
+                className="w-[29%] px-4 py-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-mute"
               >
-                If you want an agent to…
+                If you want help with…
               </th>
               <th
                 scope="col"
@@ -110,7 +125,7 @@ export function QuickPicksV2({
                 scope="col"
                 className="px-4 py-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-mute"
               >
-                What the evidence is
+                Why &amp; how sure we are
               </th>
             </tr>
           </thead>
@@ -126,15 +141,15 @@ export function QuickPicksV2({
                 <td className="px-4 py-3.5 font-serif text-[1.05rem] font-medium text-signal">
                   {formatTryFirst(pick.try_first, products)}
                 </td>
-                <td className="px-4 py-3.5 text-ink/80">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-900">
-                    {capitalize(pick.evidence_strength)}
+                <td className="px-4 py-3.5 text-ink/82">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-900">
+                    {formatStrength(pick.evidence_strength)}
                   </span>
                   <span aria-hidden="true" className="mx-1.5 text-mute">
                     ·
                   </span>
                   <span>{pick.basis}</span>
-                  {pick.sources.length > 0 ? (
+                  {!quietEvidence && pick.sources.length > 0 ? (
                     <span className="ml-1 inline-block">
                       <EvidenceAnnotation
                         variant="inline"
