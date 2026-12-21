@@ -611,6 +611,31 @@ export function loadArticleFromDirectory(
 
   const coverFromVisuals = visuals.find((v) => v.id === "cover");
   const coverMobileFromVisuals = visuals.find((v) => v.id === "cover-mobile");
+
+  // Convention-named local assets under public/insights/<slug>/ allow approved
+  // artwork integration prior to Editorial re-signing METADATA.md / VISUALS.md.
+  // Explicit declarations in METADATA.md or VISUALS.md always take precedence.
+  const publicArticleDir = path.join(process.cwd(), "public", "insights", slug);
+  const conventionHeroDesktop = fs.existsSync(
+    path.join(publicArticleDir, "hero-16x9.webp"),
+  )
+    ? `/insights/${slug}/hero-16x9.webp`
+    : undefined;
+  const conventionHeroMobile = fs.existsSync(
+    path.join(publicArticleDir, "hero-4x3-mobile.webp"),
+  )
+    ? `/insights/${slug}/hero-4x3-mobile.webp`
+    : undefined;
+  const conventionOgImage = fs.existsSync(
+    path.join(publicArticleDir, "og-1200x630.png"),
+  )
+    ? `/insights/${slug}/og-1200x630.png`
+    : undefined;
+
+  const ogObj =
+    typeof fm.ogImage === "object" && fm.ogImage !== null ? fm.ogImage : null;
+  const ogSrcRaw = typeof fm.ogImage === "string" ? fm.ogImage : ogObj?.src;
+
   const coverCandidate =
     fm.coverImage ??
     (coverFromVisuals
@@ -624,7 +649,18 @@ export function loadArticleFromDirectory(
           height: coverFromVisuals.height,
           visualLanguage: coverFromVisuals.visualLanguage,
         }
-      : undefined);
+      : conventionHeroDesktop
+        ? {
+            src: conventionHeroDesktop,
+            mobileSrc: conventionHeroMobile,
+            alt:
+              ogObj?.alt ??
+              `Editorial illustration for ${fm.title ?? slug}.`,
+            width: 1600,
+            height: 900,
+            visualLanguage: "L3" as const,
+          }
+        : undefined);
 
   const safeCover =
     coverCandidate && sanitizeAssetPath(coverCandidate.src)
@@ -637,10 +673,11 @@ export function loadArticleFromDirectory(
         }
       : undefined;
 
-  const ogObj = typeof fm.ogImage === "object" && fm.ogImage !== null ? fm.ogImage : null;
-  const ogSrcRaw = typeof fm.ogImage === "string" ? fm.ogImage : ogObj?.src;
   const safeOgImage =
-    sanitizeAssetPath(ogSrcRaw) ?? safeCover?.src ?? undefined;
+    sanitizeAssetPath(ogSrcRaw) ??
+    sanitizeAssetPath(conventionOgImage) ??
+    safeCover?.src ??
+    undefined;
   const ogImageAlt = ogObj?.alt ?? safeCover?.alt;
 
   const readingTimeMinutes =

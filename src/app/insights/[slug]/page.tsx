@@ -344,7 +344,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
           {article.coverImage ? (
             <figure
               data-hero-artwork-slot="true"
-              className="insights-wide mt-8 md:mt-10"
+              className="mt-5 max-w-[49rem] md:mt-7"
             >
               <div className="overflow-hidden rounded-2xl border border-paper-line bg-ashvi-white">
                 <picture>

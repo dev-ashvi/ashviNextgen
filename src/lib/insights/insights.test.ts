@@ -68,7 +68,12 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
     expect(article?.author.role).toBe("Founder, AshviTech");
     expect(article?.factsCheckedAt).toBe("2026-12-21");
     expect(article?.publishedAt).toBeNull();
-    expect(article?.coverImage).toBeUndefined(); // type-only staging treatment; no substitute artwork
+    expect(article?.coverImage?.src).toBe(
+      "/insights/proactive-ai-agents/hero-16x9.webp",
+    );
+    expect(article?.coverImage?.mobileSrc).toBe(
+      "/insights/proactive-ai-agents/hero-4x3-mobile.webp",
+    );
 
     // Manifest integrity gate — all 8 required roles verified
     expect(article?.manifest?.publication_approved).toBe(false);
@@ -655,12 +660,25 @@ ogImage:
     }
   });
 
-  it("keeps proactive-ai-agents on type-only hero without substitute cover artwork and preserves review safeguards", () => {
+  it("integrates approved First Move responsive hero & OG assets for proactive-ai-agents while preserving review safeguards", () => {
     const article = getInsightBySlug("proactive-ai-agents")!;
     expect(article.status).toBe("review");
     expect(article.manifest?.publication_approved).toBe(false);
     expect(article.manifest?.validated_at).toBe("2026-12-21T12:35:06+00:00");
-    expect(article.coverImage).toBeUndefined();
+    expect(article.coverImage?.src).toBe(
+      "/insights/proactive-ai-agents/hero-16x9.webp",
+    );
+    expect(article.coverImage?.mobileSrc).toBe(
+      "/insights/proactive-ai-agents/hero-4x3-mobile.webp",
+    );
+    expect(article.coverImage?.width).toBe(1600);
+    expect(article.coverImage?.height).toBe(900);
+    expect(article.ogImage).toBe(
+      "/insights/proactive-ai-agents/og-1200x630.png",
+    );
+    expect(article.ogImageAlt).toBe(
+      "Six proactive AI agents compared, by AshviTech",
+    );
     expect(article.comparisonV2?.products.map((p) => p.id)).toEqual([
       "dots",
       "duet",
