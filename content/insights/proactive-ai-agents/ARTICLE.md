@@ -42,8 +42,6 @@ I've spent the past few weeks going through every independent test of them I cou
 | Your whole day in Gmail, Calendar and Drive | **Gemini agent**, once it reaches your country | It's built into Google's own apps and free where it's launched | Not yet independently tested |
 | An assistant you simply text | **Instinct**, if you get an invite | It works inside ordinary messaging apps | Not yet independently tested |
 
-*These are my starting points, not rankings. AshviTech didn't test these products; we reviewed the people who did. The details are in the [research notes](#research) at the end.*
-
 Before choosing, it helps to know what these agents actually do differently from the AI you already use.
 
 ---

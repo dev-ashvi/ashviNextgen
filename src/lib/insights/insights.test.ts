@@ -91,7 +91,7 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "visuals",
     ]);
     expect(article?.manifest?.files.article.sha256).toBe(
-      "3ce3b7826972355dbe6387da8cf0536493ec5494827c243751d3d91f416757ba",
+      "b003cdadde66db9ed25e0b9cbdcdc171931d638ef5a04d5b99ac5f95388cb46f",
     );
     expect(article?.manifest?.files.data.sha256).toBe(
       "9c5db03154f7e09e963fbf26e02ebd3ad7aef2366fed411d7380a35d80f6dad5",
