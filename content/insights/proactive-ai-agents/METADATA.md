@@ -47,7 +47,7 @@ Rev 2, 2026-12-21. Title approved by the founder; final publication not approved
   "evidenceLabels": true,
   "evidenceStandard": "creative/editorial/evidence-standard.json@1.0",
   "disclosure": "Independent. Not sponsored. No affiliate links. Product names and marks belong to their owners; AshviTech is not affiliated with or endorsed by them.",
-  "ogImage": { "width": 1200, "height": 630, "alt": "Six proactive AI agents compared, by AshviTech" },
+  "ogImage": { "src": "/insights/proactive-ai-agents/og-1200x630.png", "width": 1200, "height": 630, "alt": "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001." },
   "data": "comparison.json"
 }
 ```

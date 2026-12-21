@@ -1,6 +1,6 @@
 ---
 slug: proactive-ai-agents
-status: REVIEW (rev 2.2, 2026-12-21); staging only; final publication NOT approved
+status: FINAL CANDIDATE (rev 2.3, 2026-12-21); dynamic facts re-verified 21 Dec; awaiting founder approval of the rendered page
 standard: creative/editorial/EDITORIAL_STANDARD.md v1.1
 facts_checked: 2026-12-21 (fields flagged reverify in comparison.json must be re-read within 48 h of publishing)
 data: comparison.json (wins on any disagreement; the build fails until editorial resolves it)
@@ -34,7 +34,7 @@ data: comparison.json (wins on any disagreement; the build fails until editorial
 |---|---|---|---|
 | Chase client follow-ups and draft replies for your approval | **dots** or **Claude Duet** | In one founder's inbox, dots found 7 of the 9 follow-ups owed and Duet found 6. Duet also checked before acting in four tests, which suits replies that need your approval, but in the one unattended test it paused itself after six days without a reply | Limited: finding follow-ups rests on one test for both agents. Duet's caution is consistent across four tests, all before its 10 Dec update, but caution isn't evidence that it follows up reliably |
 | Answer questions from your own files, trackers and sheets | **Whichever agent can open the actual file**, then check its totals | In the one test of this, only the agent that could open the real file reported the numbers correctly | Limited: one test. It shows that access matters, not which agent is better with numbers |
-| Watch websites or competitors on a schedule | **dots** or **Grok Bot** | The only two to run every scheduled job in the one unattended test, though each caught under half of what changed | Limited: one rigorous test |
+| Watch websites on a schedule | **dots** or **Grok Bot** | The only two to run every scheduled job in the one unattended test, though each caught under half of what changed | Limited: one rigorous test |
 | Book, compare and shop on websites | **Grok Bot**, with approvals on | It got past a website bot check that blocked the others in one test and won a shopping task in another. It also acted without asking in two tests | Limited: one test each for bot checks and shopping; it got stuck on an airline website in a third |
 | Plan family life, make invitations, help with homework | **Muse** | It won the personal and creative tasks in the one test that compared them, and it lives in WhatsApp | Limited: one test. It was close behind the others on household paperwork in another |
 | Run your day from Gmail, Calendar and Drive | **Gemini agent**, once available in your country | It sits inside Google's own apps and is free where launched | Insufficient: no independent test found |
@@ -282,7 +282,7 @@ Five of the six companies publish a statement about when their agent asks first.
 **Step 2. Decide how much freedom you want.**
 - **Acts first:** Grok Bot.
 - **Asks first:** Claude Duet.
-- **In between:** dots and Muse. Google says the Gemini agent asks for confirmation before certain actions.
+- **In between:** dots and Muse, which asked first in the one test that checked this. Google says the Gemini agent asks for confirmation before certain actions.
 
 **Step 3. Check what you already pay for.** dots, Claude Duet and Grok Bot come inside subscriptions you may already have. Muse's basic tier and the Gemini agent are free where available. Don't buy a second subscription until the first agent has passed a one-week trial.
 
@@ -298,7 +298,7 @@ Five of the six companies publish a statement about when their agent asks first.
 
 | | Available in India? | What it costs here |
 |---|---|---|
-| **dots** | Yes [Primary source · S01] | Comes with ChatGPT Plus. OpenAI's pricing page showed ₹1,999/mo on 17 Dec [Primary source · S02] |
+| **dots** | Yes [Primary source · S01] | Comes with ChatGPT Plus. OpenAI's pricing page showed ₹1,999/mo on 21 Dec [Primary source · S02] |
 | **Claude Duet** | Yes. Anthropic excludes only the EEA, UK and Switzerland [Primary source · S03] | Pro is $20/mo in the US [Primary source · S04]; **rupee price not confirmed** |
 | **Gemini agent** | No. India isn't a launch country [Primary source · S12], and Google has given no India date [Reported · R09] | Free where available [Primary source · S12] |
 | **Muse** | Yes, on iOS and WhatsApp; Android coming [Primary source · S08] | Free tier. TechCrunch reports the Power plan at ₹1,599/mo; Gizbot cites the Indian Express as reporting ₹1,999, as shown in the iPhone app. We could not open the Indian Express report [Sources disagree · R11, R13] |

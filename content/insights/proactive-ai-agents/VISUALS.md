@@ -1,6 +1,33 @@
+---
+visuals:
+  - id: cover
+    src: /insights/proactive-ai-agents/hero-16x9.webp
+    mobileSrc: /insights/proactive-ai-agents/hero-4x3-mobile.webp
+    alt: "A teal circle takes the first step away from a row of stationary blue circles, illustrating proactive AI."
+    width: 1600
+    height: 900
+    visualLanguage: L2
+    classification: geometric editorial illustration
+    credit: AshviTech (First Move visual system V1.0)
+  - id: cover-mobile
+    src: /insights/proactive-ai-agents/hero-4x3-mobile.webp
+    alt: "A teal circle takes the first step away from a row of stationary blue circles, illustrating proactive AI."
+    width: 1200
+    height: 900
+    visualLanguage: L2
+    classification: geometric editorial illustration
+  - id: og
+    src: /insights/proactive-ai-agents/og-1200x630.png
+    alt: "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001."
+    width: 1200
+    height: 630
+    visualLanguage: L1
+    classification: typographic share card with the First Move motif
+---
+
 # Visual direction: Insights #001 (rev 2)
 
-**Status:** rev 2.1. Paper throughout, type-only identification and no third-party artwork or four-point AI tile are approved (founder, 21 Dec). K6 was revised after founder review. The hero art direction is in `HERO_ART_BRIEF.md`; the artwork itself is developed and approved separately.
+**Status:** rev 2.1. Paper throughout, type-only identification and no third-party artwork or four-point AI tile are approved (founder, 21 Dec). K6 was revised after founder review. **Hero artwork (approved, integrated by Cursor at 5daad78):** a geometric editorial illustration (First Move visual system V1.0), not an L3 dimensional sculpture. It is declared in the front matter above; the adapter's tier field only accepts L1–L3, so it is filed as L2 with `classification` stating what it is.
 
 ## 1. What we're carrying over
 

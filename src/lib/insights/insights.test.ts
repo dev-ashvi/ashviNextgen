@@ -78,7 +78,7 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
     // Manifest integrity gate — all 8 required roles verified
     expect(article?.manifest?.publication_approved).toBe(false);
     expect(article?.manifest?.validator).toBe("pass");
-    expect(article?.manifest?.validated_at).toBe("2026-12-21T12:35:06+00:00");
+    expect(article?.manifest?.validated_at).toBe("2026-12-21T14:23:53+00:00");
     expect(Object.keys(article?.manifest?.files ?? {}).sort()).toEqual([
       "article",
       "blockers",
@@ -90,13 +90,13 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "visuals",
     ]);
     expect(article?.manifest?.files.article.sha256).toBe(
-      "277e2366cc5c3cc01b1535116d89995d9cac74d30d1b55c0bf5c2e24f4525b10",
+      "84927f4483e1ce38a0e9511d31ff390a089585c89c7f06fe74bfb3664c705b59",
     );
     expect(article?.manifest?.files.data.sha256).toBe(
-      "e3446a80e520a7e88b3b4dfcc35de0e10931131a4fdaa0675286835291e48a9e",
+      "3e5addcbd1fbeda533a8d25d778873355b853e9d9419bb4e169d52efc7b23da1",
     );
     expect(article?.manifest?.files.blockers.sha256).toBe(
-      "5a8b9c7bc7996dbd3d910e31daa72bef4c0373a636033e17fd6201f673422653",
+      "895a000c486a2e84525e6f467747381212865c4b61ae185abe6099c172f85fe8",
     );
     expect(article?.manifest?.files.handoff.sha256).toBe(
       "b9dee9e417c8d15eea98bdb4636e278d193b2b0e02dedf72ff68d6a2c41fcd2d",
@@ -154,15 +154,18 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       expect(tocIds.has(anchor)).toBe(true);
     }
 
-    // Open blockers in BLOCKERS.md Section A (Rev 2.1: B1, B3, B7, B8 open; B2, B4, B5, B6, B9 resolved)
+    // Open blockers in BLOCKERS.md Section A (only B1 founder rendered-page approval remains open)
     const openBlockers = (article?.blockers ?? []).filter((b) => !b.resolved);
     const resolvedBlockers = (article?.blockers ?? []).filter((b) => b.resolved);
-    expect(openBlockers.map((b) => b.id)).toEqual(["B1", "B3", "B7", "B8"]);
+    expect(openBlockers.map((b) => b.id)).toEqual(["B1"]);
     expect(resolvedBlockers.map((b) => b.id)).toEqual([
       "B2",
+      "B3",
       "B4",
       "B5",
       "B6",
+      "B7",
+      "B8",
       "B9",
     ]);
 
@@ -664,7 +667,7 @@ ogImage:
     const article = getInsightBySlug("proactive-ai-agents")!;
     expect(article.status).toBe("review");
     expect(article.manifest?.publication_approved).toBe(false);
-    expect(article.manifest?.validated_at).toBe("2026-12-21T12:35:06+00:00");
+    expect(article.manifest?.validated_at).toBe("2026-12-21T14:23:53+00:00");
     expect(article.coverImage?.src).toBe(
       "/insights/proactive-ai-agents/hero-16x9.webp",
     );
@@ -677,7 +680,7 @@ ogImage:
       "/insights/proactive-ai-agents/og-1200x630.png",
     );
     expect(article.ogImageAlt).toBe(
-      "Six proactive AI agents compared, by AshviTech",
+      "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001.",
     );
     expect(article.comparisonV2?.products.map((p) => p.id)).toEqual([
       "dots",

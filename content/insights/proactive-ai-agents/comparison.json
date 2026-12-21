@@ -180,7 +180,7 @@
         "reverify": true
       },
       "india_price": {
-        "value": "ChatGPT Plus shown at ₹1,999/mo on 17 Dec 2026",
+        "value": "ChatGPT Plus shown at ₹1,999/mo on 21 Dec 2026",
         "label": "primary",
         "evidence": [
           {
@@ -194,7 +194,7 @@
           "S02"
         ],
         "status": "confirmed",
-        "checked": "2026-12-17",
+        "checked": "2026-12-21",
         "reverify": true
       }
     },
@@ -1165,7 +1165,7 @@
       ]
     },
     {
-      "job": "Watch websites or competitors on a schedule",
+      "job": "Watch websites on a schedule",
       "try_first": [
         "dots",
         "grok"
@@ -1449,12 +1449,12 @@
       "urls": [
         "https://chatgpt.com/pricing"
       ],
-      "checked": "2026-12-17",
+      "checked": "2026-12-21",
       "opened_by_ashvitech": true,
       "sponsorship": "vendor_published",
       "conflict_of_interest": "vendor",
       "methodology_quality": "not_applicable",
-      "note": "₹1,999/mo for Plus seen 17 Dec by the carousel team. Stale: re-read before publishing."
+      "note": "₹1,999/mo for Plus, re-read 21 Dec 2026 (first seen 17 Dec)."
     },
     {
       "id": "S03",
