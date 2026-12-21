@@ -31,6 +31,7 @@ export const WHAT_WE_DO = { label: 'What We Do' }
 export const SECONDARY: NavLink[] = [
   { label: 'Our Work', href: '/#our-work' },
   { label: 'Research', href: '/research' },
+  { label: 'Insights', href: '/insights' },
   { label: 'About', href: '/about' },
 ]
 

@@ -6,6 +6,7 @@ const navLinks = [
   { href: "/transform", label: "Transform" },
   { href: "/#our-work", label: "Our Work" },
   { href: "/research", label: "Research" },
+  { href: "/insights", label: "Insights" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

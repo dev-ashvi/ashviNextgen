@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="diag-title diag-desc">
+  <title id="diag-title">Placeholder Diagram — System Architecture</title>
+  <desc id="diag-desc">Placeholder diagram showing the figure container for approved AshviTech diagrams.</desc>
+  <rect width="1200" height="620" fill="#F8F9FD"/>
+  <rect x="32" y="32" width="1136" height="556" rx="12" fill="#FFFFFF" stroke="#E2E6F0" stroke-width="1.5"/>
+  <text x="72" y="88" fill="#007A6E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="2.4">FIGURE 1 · PLACEHOLDER DIAGRAM SLOT</text>
+  <text x="72" y="126" fill="#021336" font-family="Georgia, 'Times New Roman', serif" font-size="30">Approved System Diagram / Chart Will Render Here</text>
+
+  <!-- Three schematic boxes -->
+  <rect x="72" y="210" width="290" height="190" rx="10" fill="#F8F9FD" stroke="#E2E6F0" stroke-width="1.5"/>
+  <text x="100" y="256" fill="#007A6E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="2">STAGE 01</text>
+  <text x="100" y="294" fill="#021336" font-family="Georgia, 'Times New Roman', serif" font-size="22">[Placeholder Node]</text>
+  <text x="100" y="330" fill="#56627A" font-family="system-ui, sans-serif" font-size="15">Awaiting approved labels</text>
+
+  <line x1="362" y1="305" x2="455" y2="305" stroke="#00CDB8" stroke-width="2"/>
+  <polygon points="455,299 467,305 455,311" fill="#00CDB8"/>
+
+  <rect x="467" y="210" width="290" height="190" rx="10" fill="#021336"/>
+  <text x="495" y="256" fill="#00CDB8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="2">STAGE 02</text>
+  <text x="495" y="294" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="22">[Placeholder Core]</text>
+  <text x="495" y="330" fill="#FFFFFF" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="15">Awaiting approved architecture</text>
+
+  <line x1="757" y1="305" x2="850" y2="305" stroke="#00CDB8" stroke-width="2"/>
+  <polygon points="850,299 862,305 850,311" fill="#00CDB8"/>
+
+  <rect x="862" y="210" width="266" height="190" rx="10" fill="#F8F9FD" stroke="#E2E6F0" stroke-width="1.5"/>
+  <text x="890" y="256" fill="#007A6E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="2">STAGE 03</text>
+  <text x="890" y="294" fill="#021336" font-family="Georgia, 'Times New Roman', serif" font-size="22">[Placeholder Output]</text>
+  <text x="890" y="330" fill="#56627A" font-family="system-ui, sans-serif" font-size="15">Awaiting approved diagram</text>
+
+  <text x="72" y="534" fill="#56627A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.4">REPLACE WITH APPROVED SVG / PNG / WEBP IN PUBLIC/INSIGHTS/PROACTIVE-AI-AGENTS/</text>
+</svg>
