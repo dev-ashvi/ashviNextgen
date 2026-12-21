@@ -92,6 +92,8 @@ export type AuthorProfile = {
 
 export type InsightCover = {
   src: string;
+  /** Optional 4:3 mobile crop (`1200×900`) served below `640px` via `<picture>` */
+  mobileSrc?: string;
   alt: string;
   caption?: string;
   credit?: string;
@@ -103,6 +105,7 @@ export type InsightCover = {
 export type VisualAssetManifestEntry = {
   id: string;
   src: string;
+  mobileSrc?: string;
   alt: string;
   caption?: string;
   credit?: string;

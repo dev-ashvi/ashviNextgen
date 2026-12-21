@@ -610,11 +610,13 @@ export function loadArticleFromDirectory(
   const author = resolveAuthor(fm.authorId, fm.author);
 
   const coverFromVisuals = visuals.find((v) => v.id === "cover");
+  const coverMobileFromVisuals = visuals.find((v) => v.id === "cover-mobile");
   const coverCandidate =
     fm.coverImage ??
     (coverFromVisuals
       ? {
           src: coverFromVisuals.src,
+          mobileSrc: coverFromVisuals.mobileSrc ?? coverMobileFromVisuals?.src,
           alt: coverFromVisuals.alt,
           caption: coverFromVisuals.caption,
           credit: coverFromVisuals.credit,
@@ -629,6 +631,9 @@ export function loadArticleFromDirectory(
       ? {
           ...coverCandidate,
           src: sanitizeAssetPath(coverCandidate.src)!,
+          mobileSrc: coverCandidate.mobileSrc
+            ? (sanitizeAssetPath(coverCandidate.mobileSrc) ?? undefined)
+            : undefined,
         }
       : undefined;
 

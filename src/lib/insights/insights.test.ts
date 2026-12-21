@@ -591,4 +591,79 @@ visuals:
     });
     expect(estimateReadingTimeMinutes("short note [Primary source · S01]")).toBe(1);
   });
+
+  it("wires the hero artwork integration slot (16:9 desktop + 4:3 mobileSrc + OG) cleanly and validates missing mobileSrc", () => {
+    const tmp = makeTempPackage("hero-slot-ready", {
+      "METADATA.md": `---
+schemaVersion: "1.0"
+title: "Hero Artwork Slot Check"
+excerpt: "Verifies responsive desktop + mobile hero artwork integration and OG alt wiring."
+category: "research"
+status: "published"
+publishedAt: "2026-12-21"
+disclosureLine: "Independent review by AshviTech."
+coverImage:
+  src: "/insights/hero-slot-ready/hero-16x9.webp"
+  mobileSrc: "/insights/hero-slot-ready/hero-4x3-mobile.webp"
+  alt: "Editorial architectural schematic of an approval gate on Paper."
+  width: 1600
+  height: 900
+ogImage:
+  src: "/insights/hero-slot-ready/og-1200x630.png"
+  width: 1200
+  height: 630
+  alt: "Social card for Proactive AI Agents guide."
+---`,
+      "ARTICLE.md": "## Scope\n\nArtwork integration slot test. [Our analysis]\n",
+    });
+
+    try {
+      const article = getInsightBySlug("hero-slot-ready", tmp.root)!;
+      expect(article.coverImage?.src).toBe(
+        "/insights/hero-slot-ready/hero-16x9.webp",
+      );
+      expect(article.coverImage?.mobileSrc).toBe(
+        "/insights/hero-slot-ready/hero-4x3-mobile.webp",
+      );
+      expect(article.coverImage?.width).toBe(1600);
+      expect(article.coverImage?.height).toBe(900);
+      expect(article.ogImage).toBe("/insights/hero-slot-ready/og-1200x630.png");
+      expect(article.ogImageAlt).toBe(
+        "Social card for Proactive AI Agents guide.",
+      );
+
+      // Missing files under public/ must be flagged for published articles
+      const validation = validateInsightArticle(article, {
+        insightsRoot: tmp.root,
+      });
+      expect(validation.valid).toBe(false);
+      const coverIssues = validation.issues.filter(
+        (i) => i.code === "MISSING_COVER_ASSET",
+      );
+      expect(coverIssues.length).toBe(2);
+      expect(coverIssues.some((i) => i.message.includes("hero-4x3-mobile"))).toBe(
+        true,
+      );
+      expect(
+        validation.issues.some((i) => i.code === "MISSING_OG_ASSET"),
+      ).toBe(true);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it("keeps proactive-ai-agents on type-only hero without substitute cover artwork and preserves review safeguards", () => {
+    const article = getInsightBySlug("proactive-ai-agents")!;
+    expect(article.status).toBe("review");
+    expect(article.manifest?.publication_approved).toBe(false);
+    expect(article.coverImage).toBeUndefined();
+    expect(article.comparisonV2?.products.map((p) => p.id)).toEqual([
+      "dots",
+      "duet",
+      "gemini",
+      "muse",
+      "grok",
+      "instinct",
+    ]);
+  });
 });

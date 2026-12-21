@@ -35,9 +35,12 @@ content/insights/<slug>/
   CURSOR_HANDOFF.md      # Non-rendered engineering handoff notes
 
 public/insights/<slug>/
-  cover.webp             # Optional approved hero artwork (when absent, approved Concept C type-only hero renders)
-  og-image.png           # Optional article-specific Open Graph image (1200x630)
+  hero-16x9.webp         # Optional approved desktop hero artwork (1600×900; Paper theme, no Deep Navy frame)
+  hero-4x3-mobile.webp   # Optional approved mobile 4:3 crop (1200×900; served below 640px via <picture>)
+  og-1200x630.png        # Optional article-specific Open Graph image (1200×630)
 ```
+
+When `coverImage` is absent in `METADATA.md` / `VISUALS.md`, the article renders the approved Concept C type-only Paper hero cleanly without any placeholder box or generated substitute artwork. Once original assets are approved and placed under `public/insights/<slug>/`, declare `coverImage: { src, mobileSrc?, alt, width, height, caption?, credit? }` and `ogImage: { src, width: 1200, height: 630, alt }` in `METADATA.md` — `npm run insights:validate` verifies every declared asset exists under `public/`.
 
 Slug rules: lowercase ASCII alphanumeric and hyphens only (`/^[a-z0-9]+(?:-[a-z0-9]+)*$/`).
 

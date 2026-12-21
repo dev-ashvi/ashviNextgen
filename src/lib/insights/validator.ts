@@ -228,11 +228,24 @@ export function validateInsightArticle(
   }
 
   // 5. Visual assets check
-  if (article.coverImage?.src && !publicAssetExists(publicRoot, article.coverImage.src)) {
+  if (
+    article.coverImage?.src &&
+    !publicAssetExists(publicRoot, article.coverImage.src)
+  ) {
     push(
       "MISSING_COVER_ASSET",
       publishSeverity,
       `Cover image not found under public/: "${article.coverImage.src}".`,
+    );
+  }
+  if (
+    article.coverImage?.mobileSrc &&
+    !publicAssetExists(publicRoot, article.coverImage.mobileSrc)
+  ) {
+    push(
+      "MISSING_COVER_ASSET",
+      publishSeverity,
+      `Mobile cover image not found under public/: "${article.coverImage.mobileSrc}".`,
     );
   }
   if (article.ogImage && !publicAssetExists(publicRoot, article.ogImage)) {

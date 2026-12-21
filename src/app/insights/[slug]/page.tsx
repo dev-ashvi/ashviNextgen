@@ -84,7 +84,7 @@ export async function generateMetadata({
     section: categoryLabel,
     tags: article.tags,
     ogImage: article.ogImage,
-    ogImageAlt: article.coverImage?.alt ?? article.title,
+    ogImageAlt: article.ogImageAlt ?? article.coverImage?.alt ?? article.title,
   });
 
   if (article.status !== "published") {
@@ -206,6 +206,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
           {article.status !== "published" ? (
             <div
               role="status"
+              data-staging-banner="true"
               className="insights-no-print mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-paper-line bg-ashvi-white px-5 py-3 text-[13px] text-ink"
             >
               <div>
@@ -229,19 +230,46 @@ export default async function InsightArticlePage({ params }: PageProps) {
           ) : null}
 
           {/* K1 — Paper-theme Editorial Hero (Concept C type-only staging treatment when coverImage absent) */}
-          <header className="mt-7 max-w-[49rem] border-b border-paper-line pb-7 md:mt-9 md:pb-8">
+          <header className="mt-6 max-w-[49rem] border-b border-paper-line pb-6 md:mt-8 md:pb-8">
             <h1 className="font-serif text-[clamp(2rem,1.2rem+2.7vw,3.35rem)] font-medium leading-[1.09] tracking-[-0.026em] text-ink-900 [font-variation-settings:'opsz'_72]">
               <HeroTitle title={article.title} />
             </h1>
 
             {article.subtitle ? (
-              <p className="mt-4 max-w-[44rem] font-serif text-[clamp(1.12rem,0.98rem+0.48vw,1.38rem)] leading-[1.48] text-ink/78">
+              <p className="mt-3.5 max-w-[44rem] font-serif text-[clamp(1.08rem,0.96rem+0.45vw,1.35rem)] leading-[1.48] text-ink/78">
                 {article.subtitle}
               </p>
             ) : null}
 
+            {/* Understated reader jump links immediately after intro paragraph — prioritizes Quick Picks for mobile/Instagram arrivals */}
+            {existingIds.has("quick-picks") || existingIds.has("compare") ? (
+              <nav
+                aria-label="Quick navigation"
+                className="insights-no-print mt-4 flex flex-wrap items-center gap-2.5"
+              >
+                {existingIds.has("quick-picks") ? (
+                  <a
+                    href="#quick-picks"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-signal/45 bg-signal/[0.06] px-4 py-1.5 text-[13.5px] font-semibold text-signal transition-colors hover:border-signal hover:bg-signal/[0.11]"
+                  >
+                    <span>Find the right agent</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
+                {existingIds.has("compare") ? (
+                  <a
+                    href="#compare"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal"
+                  >
+                    <span>Compare all six</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
+              </nav>
+            ) : null}
+
             {/* Metadata & Share Row */}
-            <div className="mt-6 flex flex-col gap-4 border-t border-paper-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col gap-3.5 border-t border-paper-line pt-4 sm:flex-row sm:items-center sm:justify-between">
               <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px]">
                 <div>
                   <dt className="sr-only">Author</dt>
@@ -306,52 +334,39 @@ export default async function InsightArticlePage({ params }: PageProps) {
             </div>
 
             {article.disclosureLine ? (
-              <p className="mt-3.5 font-mono text-[11.5px] tracking-[0.02em] text-mute">
+              <p className="mt-3 font-mono text-[11.5px] tracking-[0.02em] text-mute">
                 {article.disclosureLine}
               </p>
             ) : null}
-
-            {/* Understated reader jump links near introduction (especially helpful on mobile / Instagram arrivals) */}
-            {existingIds.has("quick-picks") || existingIds.has("compare") ? (
-              <nav
-                aria-label="Quick navigation"
-                className="insights-no-print mt-5 flex flex-wrap items-center gap-2.5"
-              >
-                {existingIds.has("quick-picks") ? (
-                  <a
-                    href="#quick-picks"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-signal/30 bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-signal transition-colors hover:border-signal hover:bg-signal/[0.04]"
-                  >
-                    <span>Find the right agent</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
-                ) : null}
-                {existingIds.has("compare") ? (
-                  <a
-                    href="#compare"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal"
-                  >
-                    <span>Compare all six</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
-                ) : null}
-              </nav>
-            ) : null}
           </header>
 
-          {/* Optional Cover Artwork (Paper container throughout — no Deep Navy frame on L3) */}
+          {/* Hero Artwork Slot (Paper container throughout — supports 16:9 desktop + optional 4:3 mobile crop via <picture>; hidden cleanly until original artwork is supplied) */}
           {article.coverImage ? (
-            <figure className="mt-9 md:mt-11">
+            <figure
+              data-hero-artwork-slot="true"
+              className="insights-wide mt-8 md:mt-10"
+            >
               <div className="overflow-hidden rounded-2xl border border-paper-line bg-ashvi-white">
-                {/* eslint-disable-next-line @next/next/no-img-element -- article cover artwork */}
-                <img
-                  src={article.coverImage.src}
-                  alt={article.coverImage.alt}
-                  width={article.coverImage.width ?? 1600}
-                  height={article.coverImage.height ?? 900}
-                  fetchPriority="high"
-                  className="block aspect-[16/9] w-full object-cover"
-                />
+                <picture>
+                  {article.coverImage.mobileSrc ? (
+                    <source
+                      media="(max-width: 639px)"
+                      srcSet={article.coverImage.mobileSrc}
+                    />
+                  ) : null}
+                  <img
+                    src={article.coverImage.src}
+                    alt={article.coverImage.alt}
+                    width={article.coverImage.width ?? 1600}
+                    height={article.coverImage.height ?? 900}
+                    fetchPriority="high"
+                    className={
+                      article.coverImage.mobileSrc
+                        ? "block aspect-[4/3] w-full object-cover sm:aspect-[16/9]"
+                        : "block aspect-[16/9] w-full object-cover"
+                    }
+                  />
+                </picture>
               </div>
               {article.coverImage.caption || article.coverImage.credit ? (
                 <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px] leading-relaxed text-mute">

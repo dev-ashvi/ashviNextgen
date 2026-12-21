@@ -121,13 +121,37 @@ export function ProductComparisonV2({
 
   return (
     <div className="insights-wide my-7">
-      {/* Mobile cards (< 768px) */}
-      <div className="space-y-4 md:hidden">
-        {products.map((product) => (
-          <article
-            key={product.id}
-            className="rounded-xl border border-paper-line bg-ashvi-white p-5"
-          >
+      {/* Mobile product jump index + cards (< 768px) */}
+      <div className="md:hidden">
+        <nav
+          aria-label="Jump to an agent in this comparison"
+          className="insights-no-print mb-4 rounded-xl border border-paper-line bg-ashvi-white p-3.5"
+        >
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-mute">
+            Jump to agent
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {products.map((product) => (
+              <li key={product.id}>
+                <a
+                  href={`#compare-product-${product.id}`}
+                  className="inline-flex min-h-[36px] items-center rounded-full border border-paper-line bg-paper px-3 py-1 text-[13px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                >
+                  {product.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* html sets scroll-padding-top: var(--site-header-scroll-margin) (108px) so anchors land 24px below the 84px sticky header without doubling */}
+        <div className="space-y-4">
+          {products.map((product) => (
+            <article
+              key={product.id}
+              id={`compare-product-${product.id}`}
+              className="rounded-xl border border-paper-line bg-ashvi-white p-5"
+            >
             <header className="flex items-baseline justify-between gap-2 border-b border-paper-line pb-3">
               <h3 className="font-serif text-[1.35rem] font-medium text-ink-900">
                 {product.name}
@@ -169,6 +193,7 @@ export function ProductComparisonV2({
             </dl>
           </article>
         ))}
+        </div>
       </div>
 
       {/* Desktop wide comparison table (≥ 768px) */}
