@@ -680,10 +680,16 @@ export function loadArticleFromDirectory(
     undefined;
   const ogImageAlt = ogObj?.alt ?? safeCover?.alt;
 
+  // Calculate reading time for the primary article only, excluding optional
+  // `#research`, `#sources`, and `#changelog` sections when present.
+  const primaryContentForReadingTime = content.split(
+    /\n##\s+Research notes\s*\{#research\}|\n##\s+Sources\s*\{#sources\}/i,
+  )[0];
+
   const readingTimeMinutes =
     typeof fm.readingTimeMinutes === "number" && fm.readingTimeMinutes > 0
       ? Math.round(fm.readingTimeMinutes)
-      : estimateReadingTimeMinutes(content);
+      : estimateReadingTimeMinutes(primaryContentForReadingTime);
 
   const disclosureLine =
     typeof fm.disclosure === "string"

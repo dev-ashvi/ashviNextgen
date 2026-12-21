@@ -1,6 +1,6 @@
 ---
 slug: proactive-ai-agents
-status: REVIEW (guide v4, 2026-12-21); staging only; final publication NOT approved
+status: published (guide v4, 2026-12-21)
 standard: creative/editorial/EDITORIAL_STANDARD.md v1.2.1 (proportionality applies)
 facts_checked: 2026-12-21 (prices, availability and setup steps read on the companies' own pages)
 data: comparison.json (quick picks, comparison, approvals, India and test coverage render from it)
@@ -11,7 +11,7 @@ research_edition: research-edition/ (the full evidence review, kept separately)
 
 *A practical guide to the new AI assistants that start the work for you, and how to set one up this week.*
 
-**By Apoorv Agrawal, Founder, AshviTech** · Updated [publish date] · Prices, availability and setup steps checked 21 December 2026 · Independent. Not sponsored. No affiliate links.
+**By Apoorv Agrawal, Founder, AshviTech** · Updated 21 December 2026 · Prices, availability and setup steps checked 21 December 2026 · Independent. Not sponsored. No affiliate links.
 
 ---
 
@@ -118,7 +118,7 @@ Each one has a different home and a different temperament. Here's who each is fo
 ### Muse, from Meta
 - **Who it's for:** personal and family life, especially if you live in WhatsApp.
 - **Try it for:** planning a birthday; a WhatsApp invitation you can edit; explaining a homework problem in simple steps; sorting a week of school messages.
-- **How to get it:** in WhatsApp, look for the Muse icon or "Try Muse" in your **Chats** tab, or use the iPhone app. [Meta's India announcement](https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/) · [Connecting apps to Muse](https://www.meta.com/help/artificial-intelligence/1687253048996149/)
+- **How to get it:** available through WhatsApp and the iPhone app — follow the current onboarding steps in [Meta's India announcement](https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/), [Connecting apps to Muse](https://www.meta.com/help/artificial-intelligence/1687253048996149/), or [Digit's WhatsApp setup guide](https://www.digit.in/how-to/general/how-to-use-meta-muse-ai-agent-on-whatsapp.html).
 - **Starting price:** free for most uses, with paid plans.
 - **One thing to know:** keep it for home. It was weakest on business work, coming last at running a shop's inbox in one test.
 
@@ -227,10 +227,10 @@ You can read my email and prepare drafts. Never send, pay, book, delete or post 
 |---|---|---|---|---|---|
 | **Claude Duet** | Duet app, or claude.ai/duet | It offers to connect email and calendar at the start | It asks before important actions with an **Allow once** card. Set standing rules in **Settings → Rules** | Settings → **Pause all scheduled tasks** | [Get started with Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) |
 | **Gemini agent** | Gemini app → **Agent** in the sidebar | It asks you to connect Gmail, Calendar and Drive during setup | Before it sends, edits or uses a website: **Don't allow / Allow once / Always allow** | Activity → **Stop**. Turn nudges off in **Settings → Task settings → Get proactive help** | [Use your agent in Gemini](https://support.google.com/gemini/answer/19051148?hl=en) |
-| **Muse** | WhatsApp → **Chats** → Muse icon or "Try Muse" → **Get started** | Ask Muse to connect your email or calendar, or use its settings | Meta says it asks before sending email or making a purchase | Ask Muse, or disconnect apps in its settings | [Muse on WhatsApp (Digit)](https://www.digit.in/how-to/general/how-to-use-meta-muse-ai-agent-on-whatsapp.html) |
+| **Muse** | Available in WhatsApp and the iPhone app — follow the setup guide linked on the right | Follow the in-app prompts or [Connecting apps to Muse](https://www.meta.com/help/artificial-intelligence/1687253048996149/) | Meta says it asks before sending email or making a purchase | Ask Muse to pause, or disconnect apps in its settings | [Muse on WhatsApp (Digit)](https://www.digit.in/how-to/general/how-to-use-meta-muse-ai-agent-on-whatsapp.html) |
 | **Grok Bot** | Grok Bot app, or mention it in Slack or Teams | Add apps when it asks; type passwords only into its secure form | **Auto-review** is on by default. Add rules such as "Ask first before sending any external email" | Deny the action card, or pause the routine | [Approvals and security](https://docs.grok.com/grok-bot/approvals-security-and-privacy) |
 
-*Steps from each company's own help pages, read on 21 December 2026. Meta's help page wouldn't load for us, so the Muse steps follow Digit's how-to. Menus change often: if a step doesn't match, ask the agent, "How do I change what you can do without asking me?"*
+*Steps from each company's own help pages, read on 21 December 2026. Meta's full Muse help page couldn't be confirmed directly, so we direct you to the available setup guides instead of promising exact menu steps. Menus change often: if a step doesn't match, ask the agent, "How do I change what you can do without asking me?"*
 
 Once it's running, the most important setting is the one that decides when it has to ask you.
 
@@ -347,4 +347,4 @@ Every source we relied on, with its date, sponsorship and method notes, is liste
 **Disclosure.** Independent. Not sponsored. No affiliate links. Product names belong to their owners; AshviTech isn't affiliated with or endorsed by any of them.
 
 ## Changelog {#changelog}
-- **[publish date]:** First published.
+- **21 December 2026:** First published.

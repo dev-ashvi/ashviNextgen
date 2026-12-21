@@ -3,15 +3,15 @@
   "contract": "creative/editorial/PUBLISHING_CONTRACT.md",
   "standard_version": "1.1",
   "facts_checked": "2026-12-21",
-  "validated_at": "2026-12-21T15:34:20+00:00",
+  "validated_at": "2026-12-21T16:15:00+00:00",
   "validator": "pass",
-  "publication_approved": false,
-  "robots": "noindex,nofollow",
+  "publication_approved": true,
+  "robots": "index, follow",
   "hash": "sha256 of the UTF-8 text with CRLF normalised to LF",
   "files": {
     "article": {
       "name": "ARTICLE.md",
-      "sha256": "338a9db1ec2b5b350646e5e57f1221049b911ed9309d85348d35e643762745c4"
+      "sha256": "3ce3b7826972355dbe6387da8cf0536493ec5494827c243751d3d91f416757ba"
     },
     "data": {
       "name": "comparison.json",
@@ -23,7 +23,7 @@
     },
     "metadata": {
       "name": "METADATA.md",
-      "sha256": "38878c0287790303fea0361069e09cbb13fadfe01cd68fbd85b170a983d5ce80"
+      "sha256": "5e44584c022f33eaa7acee54c6fd83e5cf191387c4fa42e7d7a30ca43ba641c9"
     },
     "sources_register": {
       "name": "SOURCES.md",
@@ -31,11 +31,11 @@
     },
     "visuals": {
       "name": "VISUALS.md",
-      "sha256": "c9071ab473d4beb3459ff55fc44f49fefdd23d90f68ebbb7d537793ef28a2869"
+      "sha256": "069708e6198f84fb4e5fa9883e474b2a025281613437f41cff979016ec71b3dc"
     },
     "blockers": {
       "name": "BLOCKERS.md",
-      "sha256": "54fe91a90ee10987ae191fdc06d73f68c03cde659eb81f7c2d4d565ce466172d"
+      "sha256": "223bd42fec7fb31dfec3ed0ddf80a009087d773a472280390732493ee40bae0f"
     },
     "handoff": {
       "name": "CURSOR_HANDOFF.md",

@@ -803,7 +803,7 @@ export function ArticleProse({
                     />
                     <details className="my-4 rounded-xl border border-paper-line bg-ashvi-white px-5 py-3.5">
                       <summary className="cursor-pointer font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-signal">
-                        View full text table of test coverage (T01–T06)
+                        View full text table of test coverage
                       </summary>
                       <ComparisonTable
                         table={{
@@ -819,7 +819,7 @@ export function ArticleProse({
                   return (
                     <div key={key} className="insights-wide">
                       <CollapsibleResearchSection
-                        title="How independent tests measured these three questions (T01–T06)"
+                        title="How independent tests measured these three questions"
                         subtitle="Optional research coverage map — expand to inspect what each of the six public tests checked."
                       >
                         {coverageBody}
@@ -848,7 +848,125 @@ export function ArticleProse({
             }
 
             // K5 — Product comparison (wide research component)
+            // In practical-guide mode (quietEvidence), render V4's simplified Side-by-Side
+            // Markdown table directly (with 6 mobile product cards linked to #products)
+            // rather than the older research-heavy comparison.json matrix.
             if (currentSection === "compare" && comparisonV2.products.length) {
+              if (quietEvidence) {
+                const productCols = t.header.slice(1).map((cell) => {
+                  const name = stripMarkdownText(cell.text);
+                  const anchorMap: Record<string, string> = {
+                    dots: "#dots-from-openai",
+                    "claude duet": "#claude-duet-from-anthropic",
+                    "gemini agent": "#gemini-agent-from-google",
+                    muse: "#muse-from-meta",
+                    "grok bot": "#grok-bot-from-xai",
+                    instinct: "#instinct-a-start-up",
+                  };
+                  return {
+                    name,
+                    href: anchorMap[name.toLowerCase()] ?? "#products",
+                  };
+                });
+
+                return (
+                  <figure key={key} className="insights-wide my-8">
+                    {/* Mobile (< 768px): 6 product cards */}
+                    <div className="space-y-3 md:hidden">
+                      {productCols.map((prod, pIdx) => (
+                        <article
+                          key={`${key}-cmp-m-${pIdx}`}
+                          className="rounded-xl border border-paper-line bg-ashvi-white p-4"
+                        >
+                          <h4 className="font-serif text-[18px] font-medium leading-snug text-signal">
+                            <a
+                              href={prod.href}
+                              className="underline decoration-signal/35 underline-offset-4 hover:text-ink-900"
+                            >
+                              {prod.name}
+                            </a>
+                          </h4>
+                          <dl className="mt-3 space-y-2.5 border-t border-paper-line/80 pt-3">
+                            {t.rows.map((row, rIdx) => (
+                              <div key={`${key}-cmp-m-${pIdx}-${rIdx}`}>
+                                <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-mute">
+                                  {stripMarkdownText(row[0]?.text ?? "")}
+                                </dt>
+                                <dd className="mt-0.5 text-[14px] leading-[1.52] text-ink/88">
+                                  {renderInline(
+                                    row[pIdx + 1]?.tokens,
+                                    refMap,
+                                    evidenceStandard,
+                                    `${key}-cmp-mv-${pIdx}-${rIdx}`,
+                                  )}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </article>
+                      ))}
+                    </div>
+
+                    {/* Desktop (≥ 768px): simplified V4 side-by-side table */}
+                    <div className="hidden overflow-x-auto rounded-xl border border-paper-line bg-ashvi-white md:block">
+                      <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px] leading-[1.52]">
+                        <thead>
+                          <tr className="border-b border-paper-line bg-paper">
+                            <th
+                              scope="col"
+                              className="w-[15%] px-4 py-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-mute"
+                            >
+                              <span className="sr-only">Attribute</span>
+                            </th>
+                            {productCols.map((prod, pIdx) => (
+                              <th
+                                key={`${key}-cmp-th-${pIdx}`}
+                                scope="col"
+                                className="px-3.5 py-3 font-serif text-[15.5px] font-medium text-signal"
+                              >
+                                <a
+                                  href={prod.href}
+                                  className="underline decoration-signal/35 underline-offset-4 hover:text-ink-900"
+                                >
+                                  {prod.name}
+                                </a>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-paper-line">
+                          {t.rows.map((row, rIdx) => (
+                            <tr
+                              key={`${key}-cmp-tr-${rIdx}`}
+                              className="align-top transition-colors hover:bg-paper/50"
+                            >
+                              <th
+                                scope="row"
+                                className="px-4 py-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-mute"
+                              >
+                                {stripMarkdownText(row[0]?.text ?? "")}
+                              </th>
+                              {row.slice(1).map((cell, cIdx) => (
+                                <td
+                                  key={`${key}-cmp-td-${rIdx}-${cIdx}`}
+                                  className="px-3.5 py-3 text-ink/86"
+                                >
+                                  {renderInline(
+                                    cell.tokens,
+                                    refMap,
+                                    evidenceStandard,
+                                    `${key}-cmp-v-${rIdx}-${cIdx}`,
+                                  )}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </figure>
+                );
+              }
               return (
                 <ProductComparisonV2
                   key={key}

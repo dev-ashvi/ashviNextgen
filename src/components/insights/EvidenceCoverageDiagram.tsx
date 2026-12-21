@@ -102,7 +102,7 @@ export function EvidenceCoverageDiagram({
     >
       <figcaption className="border-b border-paper-line pb-4">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-signal">
-          Evidence Coverage · T01–T06
+          Evidence Coverage · Six independent tests
         </p>
         <h3 className="mt-1.5 font-serif text-[1.45rem] font-medium leading-[1.2] tracking-[-0.02em] text-ink-900">
           Where the evidence is built

@@ -127,9 +127,13 @@ export default async function InsightArticlePage({ params }: PageProps) {
   const isUnpublished = article.status !== "published";
   const isV2Package = Boolean(article.comparisonV2);
 
-  // Build TOC without duplicating #sources or #changelog already inside ARTICLE.md
+  // Build TOC without duplicating #sources or #changelog already inside ARTICLE.md.
+  // In practical-guide mode (evidenceLabels === false), simplify TOC to main H2 sections.
   const existingIds = new Set(article.toc.map((t) => t.id));
-  const tocItems = [...article.toc];
+  const tocItems =
+    article.evidenceLabels === false
+      ? article.toc.filter((t) => t.level === 2 && t.id !== "changelog")
+      : [...article.toc];
   if (!isV2Package) {
     if ((article.methodology || article.disclosure) && !existingIds.has("methodology")) {
       tocItems.push({
@@ -230,8 +234,11 @@ export default async function InsightArticlePage({ params }: PageProps) {
               </p>
             ) : null}
 
-            {/* Understated reader jump links immediately after intro paragraph — prioritizes Quick Picks for mobile/Instagram arrivals */}
-            {existingIds.has("quick-picks") || existingIds.has("compare") ? (
+            {/* Prominent reader shortcuts near the top — Quick Picks, practical workflows, and first-agent setup */}
+            {existingIds.has("quick-picks") ||
+            existingIds.has("workflows") ||
+            existingIds.has("first-agent") ||
+            existingIds.has("compare") ? (
               <nav
                 aria-label="Quick navigation"
                 className="insights-no-print mt-4 flex flex-wrap items-center gap-2.5"
@@ -241,11 +248,28 @@ export default async function InsightArticlePage({ params }: PageProps) {
                     href="#quick-picks"
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-signal/45 bg-signal/[0.06] px-4 py-1.5 text-[13.5px] font-semibold text-signal transition-colors hover:border-signal hover:bg-signal/[0.11]"
                   >
-                    <span>Find the right agent</span>
+                    <span>Quick picks</span>
                     <span aria-hidden="true">→</span>
                   </a>
                 ) : null}
-                {existingIds.has("compare") ? (
+                {existingIds.has("workflows") ? (
+                  <a
+                    href="#workflows"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal"
+                  >
+                    <span>Copy-and-paste jobs</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
+                {existingIds.has("first-agent") ? (
+                  <a
+                    href="#first-agent"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal"
+                  >
+                    <span>20-minute setup</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : existingIds.has("compare") ? (
                   <a
                     href="#compare"
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-4 py-1.5 text-[13.5px] font-medium text-ink-900 transition-colors hover:border-signal hover:text-signal"

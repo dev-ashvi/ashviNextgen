@@ -58,14 +58,16 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
     expect(article).not.toBeNull();
     expect(article?.packageFormat).toBe("editorial-package");
     expect(article?.schemaVersion).toBe("2");
-    expect(article?.status).toBe("review");
+    expect(article?.status).toBe("published");
     expect(article?.category).toBe("guides");
     expect(article?.subtype).toBe("practical-guide");
     expect(article?.lang).toBe("en-IN");
     expect(article?.author.name).toBe("Apoorv Agrawal");
     expect(article?.author.role).toBe("Founder, AshviTech");
     expect(article?.factsCheckedAt).toBe("2026-12-21");
-    expect(article?.publishedAt).toBeNull();
+    expect(article?.publishedAt).toBe("2026-12-21");
+    expect(article?.readingTimeMinutes).toBeGreaterThanOrEqual(9);
+    expect(article?.readingTimeMinutes).toBeLessThanOrEqual(13);
     expect(article?.coverImage?.src).toBe(
       "/insights/proactive-ai-agents/hero-16x9.webp",
     );
@@ -73,10 +75,10 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "/insights/proactive-ai-agents/hero-4x3-mobile.webp",
     );
 
-    // Manifest integrity gate — all 8 required roles verified (Guide V4)
-    expect(article?.manifest?.publication_approved).toBe(false);
+    // Manifest integrity gate — all 8 required roles verified (Guide V4 published)
+    expect(article?.manifest?.publication_approved).toBe(true);
     expect(article?.manifest?.validator).toBe("pass");
-    expect(article?.manifest?.validated_at).toBe("2026-12-21T15:34:20+00:00");
+    expect(article?.manifest?.validated_at).toBe("2026-12-21T16:15:00+00:00");
     expect(article?.evidenceLabels).toBe(false);
     expect(Object.keys(article?.manifest?.files ?? {}).sort()).toEqual([
       "article",
@@ -89,13 +91,13 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       "visuals",
     ]);
     expect(article?.manifest?.files.article.sha256).toBe(
-      "338a9db1ec2b5b350646e5e57f1221049b911ed9309d85348d35e643762745c4",
+      "3ce3b7826972355dbe6387da8cf0536493ec5494827c243751d3d91f416757ba",
     );
     expect(article?.manifest?.files.data.sha256).toBe(
       "9c5db03154f7e09e963fbf26e02ebd3ad7aef2366fed411d7380a35d80f6dad5",
     );
     expect(article?.manifest?.files.blockers.sha256).toBe(
-      "54fe91a90ee10987ae191fdc06d73f68c03cde659eb81f7c2d4d565ce466172d",
+      "223bd42fec7fb31dfec3ed0ddf80a009087d773a472280390732493ee40bae0f",
     );
     expect(article?.manifest?.files.handoff.sha256).toBe(
       "2b9943c3d7e45ea43e180fa4616b474799d49427b8b39ed423427b590fd05ec0",
@@ -153,26 +155,28 @@ describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () 
       expect(tocIds.has(anchor)).toBe(true);
     }
 
-    // Open blockers in BLOCKERS.md Section A (B1 founder review + B8 V4 staging integration)
+    // All Section A blockers in BLOCKERS.md are resolved for publication
     const openBlockers = (article?.blockers ?? []).filter((b) => !b.resolved);
     const resolvedBlockers = (article?.blockers ?? []).filter((b) => b.resolved);
-    expect(openBlockers.map((b) => b.id)).toEqual(["B1", "B8"]);
+    expect(openBlockers).toHaveLength(0);
     expect(resolvedBlockers.map((b) => b.id)).toEqual([
+      "B1",
       "B2",
       "B3",
       "B4",
       "B5",
       "B6",
       "B7",
+      "B8",
       "B9",
     ]);
 
-    // Validation passes cleanly (0 errors) for review status
+    // Validation passes cleanly (0 errors) for published status
     const validation = validateInsightArticle(article!);
-    expect(validation.valid).toBe(true);
     expect(
       validation.issues.filter((i) => i.severity === "error"),
-    ).toHaveLength(0);
+    ).toEqual([]);
+    expect(validation.valid).toBe(true);
   });
 
   it("fails validation with MANIFEST_HASH_MISMATCH if canonical ARTICLE.md is tampered", () => {
@@ -392,22 +396,22 @@ describe("Evidence Taxonomy, Ranges & Inline Annotation Parser", () => {
 });
 
 describe("Publication Lifecycle & Hardened Preview Access Control", () => {
-  it("excludes review article from public listings, static params, sitemap, and related articles", () => {
-    const unpublished = getAllInsightsIncludingUnpublished();
-    expect(unpublished.some((a) => a.slug === "proactive-ai-agents")).toBe(true);
+  it("includes published articles in public listings, static params, and sitemap", () => {
+    const all = getAllInsightsIncludingUnpublished();
+    expect(all.some((a) => a.slug === "proactive-ai-agents")).toBe(true);
 
     const published = getPublishedInsights();
-    expect(published.some((a) => a.slug === "proactive-ai-agents")).toBe(false);
-    expect(getPublishedInsightSlugs()).not.toContain("proactive-ai-agents");
+    expect(published.some((a) => a.slug === "proactive-ai-agents")).toBe(true);
+    expect(getPublishedInsightSlugs()).toContain("proactive-ai-agents");
 
     const sitemapUrls = sitemap().map((e) => e.url);
     expect(sitemapUrls).toContain("https://www.ashvi.tech/insights");
-    expect(sitemapUrls).not.toContain(
+    expect(sitemapUrls).toContain(
       "https://www.ashvi.tech/insights/proactive-ai-agents",
     );
 
-    const reviewArticle = getInsightBySlug("proactive-ai-agents")!;
-    const related = getRelatedInsights(reviewArticle, 3);
+    const publishedArticle = getInsightBySlug("proactive-ai-agents")!;
+    const related = getRelatedInsights(publishedArticle, 3);
     expect(related.every((r) => r.status === "published")).toBe(true);
   });
 
@@ -627,11 +631,11 @@ ogImage:
     }
   });
 
-  it("integrates approved First Move responsive hero & OG assets for proactive-ai-agents while preserving review safeguards", () => {
+  it("integrates approved responsive hero & OG assets for proactive-ai-agents in published state", () => {
     const article = getInsightBySlug("proactive-ai-agents")!;
-    expect(article.status).toBe("review");
-    expect(article.manifest?.publication_approved).toBe(false);
-    expect(article.manifest?.validated_at).toBe("2026-12-21T15:34:20+00:00");
+    expect(article.status).toBe("published");
+    expect(article.manifest?.publication_approved).toBe(true);
+    expect(article.manifest?.validated_at).toBe("2026-12-21T16:15:00+00:00");
     expect(article.coverImage?.src).toBe(
       "/insights/proactive-ai-agents/hero-16x9.webp",
     );
@@ -644,7 +648,7 @@ ogImage:
       "/insights/proactive-ai-agents/og-1200x630.png",
     );
     expect(article.ogImageAlt).toBe(
-      "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001.",
+      "Proactive AI agents: which one should you use, and for what? AshviTech Insights.",
     );
     expect(article.comparisonV2?.products.map((p) => p.id)).toEqual([
       "dots",

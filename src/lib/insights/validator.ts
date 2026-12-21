@@ -287,8 +287,11 @@ export function validateInsightArticle(
     }
   };
 
+  // Strip fenced code/prompt blocks before scanning for inline source citations
+  // so placeholders like `[30]` inside copyable prompts are not misread as citations.
+  const proseWithoutCodeBlocks = article.content.replace(/```[\s\S]*?```/g, "");
   for (const seg of parseInlineAnnotations(
-    article.content,
+    proseWithoutCodeBlocks,
     article.evidenceStandard,
   )) {
     if (seg.type !== "annotation") continue;

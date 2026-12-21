@@ -14,8 +14,8 @@ Guide v4, 2026-12-21: the article was rewritten as a practical guide (founder di
 | Dek | A practical guide to the new AI assistants that start the work for you, and how to set one up this week. | |
 | Short dek (cards, social) | Which proactive AI agent to trust with what | For the `/insights` listing and the reel's guide card |
 | Author | Apoorv Agrawal, Founder, AshviTech | Founder-approved 2026-12-20 |
-| Published | *(set on publish day)* | |
-| Updated | *(set on publish day; shown under the H1)* | Facts checked 2026-12-21 |
+| Published | 2026-12-21 | |
+| Updated | 2026-12-21 | Facts checked 2026-12-21 |
 | Reading time | About 11 minutes | Prose only; tables, prompts and the optional research notes excluded. Let the site compute it |
 | Tags | AI agents; Proactive AI; Guides | |
 | `lang` | `en-IN` | |
@@ -38,16 +38,16 @@ Guide v4, 2026-12-21: the article was rewritten as a practical guide (founder di
   "dek": "A practical guide to the new AI assistants that start the work for you, and how to set one up this week.",
   "shortDek": "Which proactive AI agent to use, and how to start",
   "author": { "name": "Apoorv Agrawal", "role": "Founder, AshviTech" },
-  "status": "review",
-  "publishedAt": null,
-  "updatedAt": null,
+  "status": "published",
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
   "factsCheckedAt": "2026-12-21",
   "tags": ["AI agents", "Proactive AI", "Guides"],
   "lang": "en-IN",
   "evidenceLabels": false,
   "evidenceStandard": "creative/editorial/evidence-standard.json@1.0",
   "disclosure": "Independent. Not sponsored. No affiliate links. Product names and marks belong to their owners; AshviTech is not affiliated with or endorsed by them.",
-  "ogImage": { "src": "/insights/proactive-ai-agents/og-1200x630.png", "width": 1200, "height": 630, "alt": "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001." },
+  "ogImage": { "src": "/insights/proactive-ai-agents/og-1200x630.png", "width": 1200, "height": 630, "alt": "Proactive AI agents: which one should you use, and for what? AshviTech Insights." },
   "data": "comparison.json"
 }
 ```

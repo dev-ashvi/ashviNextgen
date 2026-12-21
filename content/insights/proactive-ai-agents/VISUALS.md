@@ -8,7 +8,7 @@ visuals:
     height: 900
     visualLanguage: L2
     classification: geometric editorial illustration
-    credit: AshviTech (First Move visual system V1.0)
+    credit: AshviTech
   - id: cover-mobile
     src: /insights/proactive-ai-agents/hero-4x3-mobile.webp
     alt: "A teal circle takes the first step away from a row of stationary blue circles, illustrating proactive AI."
@@ -18,11 +18,11 @@ visuals:
     classification: geometric editorial illustration
   - id: og
     src: /insights/proactive-ai-agents/og-1200x630.png
-    alt: "Proactive AI agents: which one should you use, and for what? AshviTech Insights guide 001."
+    alt: "Proactive AI agents: which one should you use, and for what? AshviTech Insights."
     width: 1200
     height: 630
     visualLanguage: L1
-    classification: typographic share card with the First Move motif
+    classification: typographic share card
 ---
 
 # Visual direction: Insights #001 (rev 2)
