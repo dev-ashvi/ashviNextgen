@@ -128,31 +128,22 @@ When `comparison.json` declares `schema_version: 2`, `ArticleProse` deterministi
 
 ---
 
-## 7. Preview Security & Production Isolation
+## 7. Preview Access & Production Isolation
 
-Access control is enforced server-side (HTTP `404`), never by banners or `noindex` alone:
+Access control is enforced server-side (`canAccessInsightStatus` in `src/lib/insights/access.ts`), keeping previews simple and reusable for every future Insights article while hard-isolating production:
 
-1. **Production (`VERCEL_ENV === "production"`):**
-   - Preview authorization is **hard-disabled** regardless of environment variables.
-   - `POST /api/insights/preview` and `GET /api/insights/preview` always return `404`.
-   - Unpublished article slugs (`/insights/<unpublished>`) always return `404`, are excluded from `generateStaticParams()`, `/insights`, `/sitemap.xml`, related articles, and emit zero JSON-LD.
-   - Never configure `INSIGHTS_PREVIEW_SECRET` or `INSIGHTS_STAGING_PREVIEW_ENABLED` in production.
-2. **Protected Vercel Preview (Preferred for Staging):**
-   - Enable Vercel Preview Deployment Protection (team/password auth at Vercel edge) and set `INSIGHTS_STAGING_PREVIEW_ENABLED="true"` **in Preview scope only**.
-   - Authorized reviewers access `/insights/proactive-ai-agents` directly behind Vercel's edge gate without sharing static URL secrets.
-3. **Short-Lived POST-Only Preview Authorization (Alternative for non-Vercel / local production builds):**
-   - **GET `?secret=...` is permanently removed** (returns HTTP `405 Method Not Allowed`) so secrets never leak into browser history, server logs, `Referer` headers, analytics, or shared links.
-   - Exchange via `POST /api/insights/preview` with `{ "token": "...", "slug": "proactive-ai-agents" }` or `Authorization: Bearer <token>`.
-   - Issues a 1-hour (`Max-Age=3600`) HMAC-signed expiry cookie (`<expUnix>.<hmac>`) with `HttpOnly`, `SameSite=Strict`, `Secure` (HTTPS), `Path=/insights` alongside Next.js `draftMode()`.
-   - Logout via `DELETE /api/insights/preview` or `GET /api/insights/preview?exit=1`.
-4. **Anti-Caching & Anti-Indexing (`src/middleware.ts`):**
-   - Every preview request to `/insights/*` and `/api/insights/*` receives:
+1. **Production (`VERCEL_ENV === "production"` or non-preview production builds):**
+   - Only `status: "published"` articles are accessible.
+   - Unpublished article slugs (`draft`, `review`, `placeholder`, `archived`) always return HTTP `404`, are excluded from `generateStaticParams()`, `/insights`, `/sitemap.xml`, related articles, and emit zero JSON-LD.
+2. **Vercel Preview (`VERCEL_ENV === "preview"`) & Local Development (`NODE_ENV === "development"`):**
+   - `draft` and `review` articles are directly accessible at `/insights/<slug>` with **no authentication, secret tokens, environment variables, or preview session activation**.
+   - Unpublished articles remain excluded from the public `/insights` listing and `/sitemap.xml`, render with `<meta name="robots" content="noindex, nofollow">`, and show a non-intrusive preview banner.
+3. **Anti-Caching & Anti-Indexing (`src/middleware.ts`):**
+   - On Vercel Preview (`VERCEL_ENV === "preview"`), every request to `/insights/:path*` receives:
      - `Cache-Control: private, no-store, no-cache, must-revalidate`
      - `CDN-Cache-Control: no-store`
      - `Vercel-CDN-Cache-Control: no-store`
      - `X-Robots-Tag: noindex, nofollow, noarchive`
-     - `Vary: Cookie`
-5. **Unpublished Assets:** Do not place confidential unpublished images in `public/`; placeholder assets have been removed.
 
 ---
 

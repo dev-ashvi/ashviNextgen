@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies, draftMode } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleChangelog } from "@/components/insights/ArticleChangelog";
@@ -10,11 +9,7 @@ import { RelatedArticles } from "@/components/insights/RelatedArticles";
 import { ShareBar } from "@/components/insights/ShareBar";
 import { TableOfContents } from "@/components/insights/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  canAccessInsightStatus,
-  isProtectedVercelPreview,
-  PREVIEW_COOKIE_NAME,
-} from "@/lib/insights/access";
+import { canAccessInsightStatus } from "@/lib/insights/access";
 import {
   getInsightBySlug,
   getPublishedInsightSlugs,
@@ -42,25 +37,11 @@ const UNPUBLISHED_LABELS: Record<Exclude<InsightStatus, "published">, string> = 
 
 /**
  * Only `published` articles are statically pre-rendered at build time.
- * Unpublished slugs execute dynamically on demand and are strictly gated by
- * server-side preview authorization (`canAccessInsightStatus`) — returning 404
- * for unauthorized requests and always 404 in production.
+ * Unpublished (`draft` / `review`) slugs execute dynamically on demand on
+ * Vercel Preview and local dev, and always return 404 in production.
  */
 export function generateStaticParams() {
   return getPublishedInsightSlugs().map((slug) => ({ slug }));
-}
-
-async function authorizeArticleAccess(status: InsightStatus): Promise<boolean> {
-  if (status === "published") return true;
-  if (process.env.NODE_ENV === "development") return true;
-  if (isProtectedVercelPreview()) return true;
-
-  const { isEnabled: isDraftMode } = await draftMode();
-  if (!isDraftMode) return false;
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get(PREVIEW_COOKIE_NAME)?.value;
-  return canAccessInsightStatus(status, { previewCookieValue: token });
 }
 
 export async function generateMetadata({
@@ -70,8 +51,7 @@ export async function generateMetadata({
   const article = getInsightBySlug(slug);
   if (!article) return {};
 
-  const allowed = await authorizeArticleAccess(article.status);
-  if (!allowed) return {};
+  if (!canAccessInsightStatus(article.status)) return {};
 
   const categoryLabel = INSIGHT_CATEGORIES[article.category].label;
   const baseMeta = buildArticleMetadata({
@@ -120,8 +100,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
   const article = getInsightBySlug(slug);
   if (!article) notFound();
 
-  const allowed = await authorizeArticleAccess(article.status);
-  if (!allowed) notFound();
+  if (!canAccessInsightStatus(article.status)) notFound();
 
   const categoryMeta = INSIGHT_CATEGORIES[article.category];
   const canonicalUrl = absoluteUrl(`/insights/${article.slug}`);
@@ -202,7 +181,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
             ) : null}
           </nav>
 
-          {/* Authorized staging/dev status banner */}
+          {/* Preview/dev status banner */}
           {article.status !== "published" ? (
             <div
               role="status"
@@ -214,18 +193,10 @@ export default async function InsightArticlePage({ params }: PageProps) {
                   {UNPUBLISHED_LABELS[article.status]}
                 </span>
                 <p className="mt-0.5 text-ink/78">
-                  Staging review build only. Noindex, uncached, and inaccessible
-                  in production.
+                  Preview build only. Noindex, uncached, and inaccessible in
+                  production.
                 </p>
               </div>
-              {!isProtectedVercelPreview() ? (
-                <a
-                  href="/api/insights/preview?exit=1"
-                  className="font-mono text-[11px] uppercase tracking-[0.13em] text-signal underline underline-offset-4 hover:text-ink-900"
-                >
-                  Exit preview
-                </a>
-              ) : null}
             </div>
           ) : null}
 

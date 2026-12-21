@@ -7,10 +7,8 @@ import { activeSection, themeForPath } from "@/components/layout/nav/navData";
 import { serializeJsonLd } from "@/components/seo/JsonLd";
 import {
   canAccessInsightStatus,
-  createPreviewCookieToken,
-  isPreviewCookieValid,
-  isProtectedVercelPreview,
-  verifyPreviewAuthorization,
+  isPreviewEnvironment,
+  isProductionDeployment,
 } from "./access";
 import {
   EVIDENCE_CATEGORIES,
@@ -416,68 +414,37 @@ describe("Publication Lifecycle & Hardened Preview Access Control", () => {
     expect(related.every((r) => r.status === "published")).toBe(true);
   });
 
-  it("enforces short-lived signed tokens, rejects expired cookies, and hard-blocks previews in production", () => {
-    const secret = "super-secret-staging-token-2026";
-    const now = Date.now();
-    const validCookie = createPreviewCookieToken(secret, { nowMs: now });
-    const expiredCookie = createPreviewCookieToken(secret, {
-      nowMs: now - 2 * 60 * 60 * 1000, // 2 hours ago (> 1h TTL)
-    });
+  it("allows direct draft/review URL access on preview and dev, while hard-blocking unpublished articles on production", () => {
+    expect(isProductionDeployment("production")).toBe(true);
+    expect(isProductionDeployment("preview")).toBe(false);
+    expect(isPreviewEnvironment({ nodeEnv: "production", vercelEnv: "preview" })).toBe(true);
+    expect(isPreviewEnvironment({ nodeEnv: "development", vercelEnv: undefined })).toBe(true);
+    expect(isPreviewEnvironment({ nodeEnv: "production", vercelEnv: "production" })).toBe(false);
+    expect(isPreviewEnvironment({ nodeEnv: "production", vercelEnv: undefined })).toBe(false);
 
-    expect(verifyPreviewAuthorization(secret, secret, now)).toBe(true);
-    expect(verifyPreviewAuthorization(validCookie, secret, now)).toBe(true);
-    expect(verifyPreviewAuthorization(expiredCookie, secret, now)).toBe(false);
-    expect(verifyPreviewAuthorization("wrong-secret", secret, now)).toBe(false);
-    expect(verifyPreviewAuthorization("short", "short", now)).toBe(false);
+    // Published is accessible everywhere
+    expect(canAccessInsightStatus("published", { nodeEnv: "production", vercelEnv: "production" })).toBe(true);
+    expect(canAccessInsightStatus("published", { nodeEnv: "production", vercelEnv: "preview" })).toBe(true);
 
-    expect(isPreviewCookieValid(validCookie, secret, now)).toBe(true);
-    expect(isPreviewCookieValid(expiredCookie, secret, now)).toBe(false);
-    expect(isPreviewCookieValid("tampered.cookie", secret, now)).toBe(false);
+    // Draft and review are directly accessible on Vercel Preview and local dev (no auth/tokens)
+    expect(canAccessInsightStatus("draft", { nodeEnv: "production", vercelEnv: "preview" })).toBe(true);
+    expect(canAccessInsightStatus("review", { nodeEnv: "production", vercelEnv: "preview" })).toBe(true);
+    expect(canAccessInsightStatus("draft", { nodeEnv: "development", vercelEnv: undefined })).toBe(true);
+    expect(canAccessInsightStatus("review", { nodeEnv: "development", vercelEnv: undefined })).toBe(true);
 
-    // Production deployment (`VERCEL_ENV === "production"`) ALWAYS denies unpublished previews
-    expect(
-      canAccessInsightStatus("review", {
-        nodeEnv: "production",
-        vercelEnv: "production",
-        previewCookieValue: validCookie,
-        envSecret: secret,
-        stagingPreviewEnabled: "true",
-        nowMs: now,
-      }),
-    ).toBe(false);
+    // Unpublished articles are ALWAYS denied (404) on Vercel Production and non-preview production builds
+    for (const status of ["draft", "review", "placeholder", "archived"] as const) {
+      expect(
+        canAccessInsightStatus(status, { nodeEnv: "production", vercelEnv: "production" }),
+      ).toBe(false);
+      expect(
+        canAccessInsightStatus(status, { nodeEnv: "production", vercelEnv: undefined }),
+      ).toBe(false);
+    }
 
-    // Protected Vercel Preview allows review access when explicitly enabled
-    expect(isProtectedVercelPreview("preview", "true")).toBe(true);
-    expect(isProtectedVercelPreview("production", "true")).toBe(false);
-
-    // Non-production server with valid short-lived cookie allows review, denies missing/expired
-    expect(
-      canAccessInsightStatus("review", {
-        nodeEnv: "production",
-        vercelEnv: "preview",
-        previewCookieValue: validCookie,
-        envSecret: secret,
-        nowMs: now,
-      }),
-    ).toBe(true);
-    expect(
-      canAccessInsightStatus("review", {
-        nodeEnv: "production",
-        vercelEnv: "preview",
-        previewCookieValue: expiredCookie,
-        envSecret: secret,
-        nowMs: now,
-      }),
-    ).toBe(false);
-    expect(
-      canAccessInsightStatus("review", {
-        nodeEnv: "production",
-        vercelEnv: "preview",
-        previewCookieValue: undefined,
-        envSecret: secret,
-        nowMs: now,
-      }),
-    ).toBe(false);
+    // Placeholder and archived are never directly exposed even on preview
+    expect(canAccessInsightStatus("placeholder", { nodeEnv: "production", vercelEnv: "preview" })).toBe(false);
+    expect(canAccessInsightStatus("archived", { nodeEnv: "production", vercelEnv: "preview" })).toBe(false);
   });
 });
 
