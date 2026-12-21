@@ -13,7 +13,10 @@ import type {
 
 const STRENGTH_LABELS: Record<EvidenceStrengthLevel, string> = {
   high: "High — corroborated across primary & independent evidence",
+  strong: "Strong — multiple independent evaluations agree",
   moderate: "Moderate — grounded in primary documentation & field reports",
+  limited: "Limited — narrow or single-test evidence base",
+  insufficient: "Insufficient — no independent evaluation found",
   emerging: "Emerging — rapidly evolving systems with partial independent testing",
   preliminary: "Preliminary — directional synthesis awaiting deeper verification",
 };

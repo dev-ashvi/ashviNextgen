@@ -17,7 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Strictly published insights only — drafts, placeholders, review, and archived routes excluded.
   const insightRoutes: MetadataRoute.Sitemap = getPublishedInsights().map((item) => ({
     url: `${base}/insights/${item.slug}`,
-    lastModified: new Date(item.updatedAt ?? item.publishedAt),
+    lastModified: new Date(
+      item.updatedAt ?? item.publishedAt ?? item.factsCheckedAt ?? Date.now(),
+    ),
     changeFrequency: "monthly",
     priority: 0.8,
   }));

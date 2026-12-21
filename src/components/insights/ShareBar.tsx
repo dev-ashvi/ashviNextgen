@@ -25,15 +25,18 @@ export function ShareBar({ title, url }: ShareBarProps) {
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Share article">
+    <div
+      className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap"
+      aria-label="Share article"
+    >
       <button
         type="button"
         onClick={onCopy}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-paper-line bg-ashvi-white px-3.5 text-[13px] font-medium text-ink/80 transition-colors hover:border-ink-900/25 hover:text-ink-900"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-paper-line bg-ashvi-white px-3.5 text-[13px] font-medium text-ink/80 transition-colors hover:border-ink-900/25 hover:text-ink-900"
       >
         {copied ? (
           <>
-            <Check className="h-3.5 w-3.5 text-tide-deep" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
             <span>Link copied</span>
           </>
         ) : (

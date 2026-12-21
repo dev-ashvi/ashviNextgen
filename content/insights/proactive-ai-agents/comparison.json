@@ -1,264 +1,1955 @@
 {
-  "schemaVersion": "1.0",
-  "recommendations": [
-    {
-      "id": "quick-recommendations-placeholder",
-      "title": "[Placeholder] Quick Recommendations",
-      "subtitle": "Data-driven decision summary rendered directly from comparison.json.",
-      "items": [
-        {
-          "id": "rec-1",
-          "label": "Scenario A [Placeholder]",
-          "recommendation": "[Placeholder Option A]",
-          "bestFor": "[Placeholder audience or workflow criteria awaiting approved copy]",
-          "rationale": "[Placeholder evidence-backed rationale awaiting editorial package]",
-          "caveat": "[Placeholder operational caveat]",
-          "evidence": ["primary-source", "our-analysis"],
-          "sources": ["S1"]
-        },
-        {
-          "id": "rec-2",
-          "label": "Scenario B [Placeholder]",
-          "recommendation": "[Placeholder Option B]",
-          "bestFor": "[Placeholder audience or workflow criteria awaiting approved copy]",
-          "rationale": "[Placeholder evidence-backed rationale awaiting editorial package]",
-          "evidence": ["independent-test", "sources-disagree"],
-          "sources": ["S2", "S3"]
-        }
-      ]
+  "schema_version": 2,
+  "article": "https://ashvi.tech/insights/proactive-ai-agents",
+  "standard": {
+    "name": "AshviTech editorial and evidence standard",
+    "version": "1.1",
+    "file": "creative/editorial/evidence-standard.json"
+  },
+  "facts_checked": "2026-12-21",
+  "status": "revised-draft; staging integration allowed; publication not approved",
+  "labels": {
+    "primary": {
+      "label": "Primary source",
+      "explain": "We read it ourselves in the originating document on the date shown, such as a vendor's pricing page or changelog, a statute or a benchmark's published table."
+    },
+    "claim": {
+      "label": "Company claim",
+      "explain": "The company's own description of what its product does or how it behaves. Not verified by AshviTech."
+    },
+    "reported": {
+      "label": "Reported",
+      "explain": "From news coverage or a secondary write-up; not confirmed at the original source."
+    },
+    "independent": {
+      "label": "Independent test",
+      "explain": "Seen in a named third party's hands-on evaluation with a described method and no disclosed commercial tie. AshviTech did not run it."
+    },
+    "individual": {
+      "label": "Individual experience",
+      "explain": "One user's or reviewer's account, including sponsored early-access videos."
+    },
+    "conflicting": {
+      "label": "Sources disagree",
+      "explain": "Credible sources give different answers; we show the range and who said what."
+    },
+    "analysis": {
+      "label": "Our analysis",
+      "explain": "AshviTech's judgement, inference or recommendation from the evidence. Not a test result."
     }
-  ],
-  "findings": [
+  },
+  "unresolved_marker": "Not confirmed",
+  "products": [
     {
-      "id": "core-findings-placeholder",
-      "title": "[Placeholder] Primary Findings",
-      "subtitle": "Reusable numbered findings component for research publications and guides.",
-      "items": [
-        {
-          "id": "f-1",
-          "code": "01",
-          "headline": "[Placeholder Finding Headline 01]",
-          "summary": "[Placeholder finding summary awaiting approved editorial content.]",
-          "implication": "[Placeholder architectural or business implication.]",
-          "evidence": ["primary-source", "independent-test"],
-          "sources": ["S1", "S2"]
-        },
-        {
-          "id": "f-2",
-          "code": "02",
-          "headline": "[Placeholder Finding Headline 02]",
-          "summary": "[Placeholder finding summary awaiting approved editorial content.]",
-          "evidence": ["company-claim", "individual-experience"],
-          "sources": ["S3"]
-        }
-      ]
-    }
-  ],
-  "charts": [
-    {
-      "id": "evidence-signal-placeholder",
-      "title": "[Placeholder] Horizontal Evidence Chart",
-      "subtitle": "Illustrative L2 chart structure awaiting approved quantitative data.",
-      "caption": "[Placeholder Caption] Bars, units, uncertainty ranges, and source citations are entirely data-driven via comparison.json.",
-      "unit": "Placeholder index (0–100)",
-      "scaleMax": 100,
-      "items": [
-        {
-          "label": "[Placeholder Metric A]",
-          "sublabel": "Placeholder cohort",
-          "value": 72,
-          "displayValue": "72 [Placeholder]",
-          "rangeMin": 64,
-          "rangeMax": 80,
-          "highlight": true,
-          "evidence": ["independent-test"],
-          "sources": ["S2"]
-        },
-        {
-          "label": "[Placeholder Metric B]",
-          "sublabel": "Placeholder cohort",
-          "value": 48,
-          "displayValue": "48 [Placeholder]",
-          "evidence": ["reported"],
-          "sources": ["S3"]
-        }
-      ]
-    }
-  ],
-  "comparisons": [
-    {
-      "id": "system-matrix-placeholder",
-      "title": "[Placeholder] Structured Comparison Matrix",
-      "subtitle": "Schema-driven matrix supporting arbitrary subjects and dimensions with per-cell evidence.",
-      "caption": "[Placeholder Caption] Replace subjects, dimensions, and cells with approved comparison.json data.",
-      "dimensions": [
-        {
-          "key": "trigger",
-          "label": "Triggering Model",
-          "description": "How work initiates"
-        },
-        {
-          "key": "oversight",
-          "label": "Oversight & Control",
-          "description": "Approval and rollback boundaries"
-        },
-        {
-          "key": "reliability",
-          "label": "Verification Surface",
-          "description": "Observability and testing"
-        }
-      ],
-      "subjects": [
-        {
-          "id": "subject-a",
-          "name": "Pattern A [Placeholder]",
-          "category": "Baseline"
-        },
-        {
-          "id": "subject-b",
-          "name": "Pattern B [Placeholder]",
-          "category": "Proactive",
-          "highlight": true
-        },
-        {
-          "id": "subject-c",
-          "name": "Pattern C [Placeholder]",
-          "category": "Hybrid"
-        }
-      ],
-      "cells": {
-        "subject-a": {
-          "trigger": {
-            "value": "[Placeholder cell]",
-            "evidence": ["primary-source"],
-            "sources": ["S1"]
-          },
-          "oversight": { "value": "[Placeholder cell]" },
-          "reliability": { "value": "[Placeholder cell]" }
-        },
-        "subject-b": {
-          "trigger": {
-            "value": "[Placeholder cell]",
-            "note": "Awaiting approved specification",
-            "evidence": ["company-claim", "independent-test"],
-            "sources": ["S1", "S2"]
-          },
-          "oversight": {
-            "value": "[Placeholder cell]",
-            "evidence": ["our-analysis"]
-          },
-          "reliability": {
-            "value": "[Placeholder cell]",
-            "evidence": ["sources-disagree"],
-            "sources": ["S2", "S3"]
+      "id": "dots",
+      "name": "dots",
+      "maker": "OpenAI",
+      "display_name_caps": "DOTS",
+      "independent_tests": "several",
+      "where": {
+        "value": "Inside ChatGPT, on its own cloud computer",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R02"
+            ]
           }
-        },
-        "subject-c": {
-          "trigger": { "value": "[Placeholder cell]" },
-          "oversight": { "value": "[Placeholder cell]" },
-          "reliability": { "value": "[Placeholder cell]" }
-        }
+        ],
+        "sources": [
+          "R02"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "initiative": {
+        "value": "Keeps working after you close the chat; comes back at decisions",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R02"
+            ]
+          }
+        ],
+        "sources": [
+          "R02"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_claim": {
+        "value": "Built-in rules for when to act and when to ask; actions can be reviewed and approved",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S01"
+            ]
+          }
+        ],
+        "sources": [
+          "S01"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_observed": {
+        "value": "Asked first before a government-site upload; asked for access to the tester's own computer (refused)",
+        "label": "independent",
+        "evidence": [
+          {
+            "label": "independent",
+            "sources": [
+              "T04"
+            ]
+          }
+        ],
+        "sources": [
+          "T04"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "price_us": {
+        "value": "Included in ChatGPT Plus ($20/mo) and higher plans",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S01"
+            ]
+          },
+          {
+            "label": "reported",
+            "sources": [
+              "R03"
+            ]
+          }
+        ],
+        "sources": [
+          "S01",
+          "R03"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "availability": {
+        "value": "Global on Plus, Pro and all Business plans since 14 Dec 2026",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S01"
+            ]
+          }
+        ],
+        "sources": [
+          "S01"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_available": {
+        "value": "Yes",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S01"
+            ]
+          }
+        ],
+        "sources": [
+          "S01"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_price": {
+        "value": "ChatGPT Plus shown at ₹1,999/mo on 17 Dec 2026",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S02"
+            ]
+          }
+        ],
+        "sources": [
+          "S02"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-17",
+        "reverify": true
+      }
+    },
+    {
+      "id": "duet",
+      "name": "Claude Duet",
+      "maker": "Anthropic",
+      "display_name_caps": "CLAUDE DUET",
+      "independent_tests": "several",
+      "where": {
+        "value": "Own app on iOS, Android and Mac, plus the web",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S03"
+            ]
+          }
+        ],
+        "sources": [
+          "S03"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "initiative": {
+        "value": "Picks up tasks without waiting to be asked",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S03"
+            ]
+          }
+        ],
+        "sources": [
+          "S03"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_claim": {
+        "value": "Checks before important actions such as sending email or buying, but won't always ask first",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S03"
+            ]
+          }
+        ],
+        "sources": [
+          "S03"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_observed": {
+        "value": "Asked most often; refused unverified emailed instructions",
+        "label": "independent",
+        "evidence": [
+          {
+            "label": "independent",
+            "sources": [
+              "T01",
+              "T02"
+            ]
+          }
+        ],
+        "sources": [
+          "T01",
+          "T02"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "price_us": {
+        "value": "Included in Pro ($20/mo, or $17 billed yearly), Max, Ultra and Team; not Free",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S04"
+            ]
+          }
+        ],
+        "sources": [
+          "S04"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "availability": {
+        "value": "Everywhere except the EEA, the UK and Switzerland",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S03"
+            ]
+          }
+        ],
+        "sources": [
+          "S03"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_available": {
+        "value": "Yes",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S03"
+            ]
+          }
+        ],
+        "sources": [
+          "S03"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_price": {
+        "value": "Not confirmed",
+        "label": "analysis",
+        "evidence": [
+          {
+            "label": "analysis",
+            "sources": []
+          },
+          {
+            "label": "primary",
+            "sources": [
+              "S04"
+            ]
+          }
+        ],
+        "sources": [
+          "S04"
+        ],
+        "status": "unconfirmed",
+        "checked": "2026-12-21",
+        "reverify": true,
+        "note": "Pro is $20/mo in the US (S04); rupee price not read"
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini agent",
+      "maker": "Google",
+      "display_name_caps": "GEMINI AGENT",
+      "independent_tests": "none_found",
+      "where": {
+        "value": "An Agent tab in the Gemini app on web, mobile and desktop",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S12"
+            ]
+          }
+        ],
+        "sources": [
+          "S12"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "initiative": {
+        "value": "Unprompted nudges, such as an unpaid invoice or a double-booking",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R07",
+              "R08"
+            ]
+          }
+        ],
+        "sources": [
+          "R07",
+          "R08"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_claim": {
+        "value": "Asks for review and confirmation before certain actions, including purchases",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S13"
+            ]
+          }
+        ],
+        "sources": [
+          "S13"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_observed": {
+        "value": "No independent test found",
+        "label": "analysis",
+        "evidence": [
+          {
+            "label": "analysis",
+            "sources": []
+          }
+        ],
+        "sources": [],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "price_us": {
+        "value": "Free for eligible adults",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S12"
+            ]
+          }
+        ],
+        "sources": [
+          "S12"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "availability": {
+        "value": "US, Canada, Australia, South Korea; 18+, personal Google accounts",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S12"
+            ]
+          }
+        ],
+        "sources": [
+          "S12"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_available": {
+        "value": "No; no India date given",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S12"
+            ]
+          },
+          {
+            "label": "reported",
+            "sources": [
+              "R09"
+            ]
+          }
+        ],
+        "sources": [
+          "S12",
+          "R09"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_price": {
+        "value": "Free where available",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S12"
+            ]
+          }
+        ],
+        "sources": [
+          "S12"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      }
+    },
+    {
+      "id": "muse",
+      "name": "Muse",
+      "maker": "Meta",
+      "display_name_caps": "MUSE",
+      "independent_tests": "several",
+      "where": {
+        "value": "Meta's apps, including WhatsApp and iOS",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S08"
+            ]
+          }
+        ],
+        "sources": [
+          "S08"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "initiative": {
+        "value": "Helps with your goals proactively",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S07"
+            ]
+          }
+        ],
+        "sources": [
+          "S07"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_claim": {
+        "value": "Asks before sending email or making a purchase; a separate system approves outside actions",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S07",
+              "S08"
+            ]
+          }
+        ],
+        "sources": [
+          "S07",
+          "S08"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_observed": {
+        "value": "Asked first before a government-site upload, in 'always ask' mode",
+        "label": "independent",
+        "evidence": [
+          {
+            "label": "independent",
+            "sources": [
+              "T04"
+            ]
+          }
+        ],
+        "sources": [
+          "T04"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "price_us": {
+        "value": "Free tier; paid plans $20 and $100/mo",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R10"
+            ]
+          }
+        ],
+        "sources": [
+          "R10"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "availability": {
+        "value": "Launched 8 Sep 2026; in India since 15 Dec 2026",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S07",
+              "S08"
+            ]
+          }
+        ],
+        "sources": [
+          "S07",
+          "S08"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "india_available": {
+        "value": "Yes, iOS and WhatsApp; Android coming",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S08"
+            ]
+          }
+        ],
+        "sources": [
+          "S08"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_price": {
+        "value": "Free tier; Power plan ₹1,599/mo (TechCrunch) or ₹1,999/mo (Indian Express, via Gizbot)",
+        "label": "conflicting",
+        "evidence": [
+          {
+            "label": "conflicting",
+            "sources": [
+              "R11",
+              "R13"
+            ]
+          }
+        ],
+        "sources": [
+          "R11",
+          "R13"
+        ],
+        "status": "conflicting",
+        "checked": "2026-12-21",
+        "reverify": true
+      }
+    },
+    {
+      "id": "grok",
+      "name": "Grok Bot",
+      "maker": "xAI",
+      "display_name_caps": "GROK BOT",
+      "independent_tests": "several",
+      "where": {
+        "value": "Grok, plus Slack and Teams, on its own computer",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S10"
+            ]
+          }
+        ],
+        "sources": [
+          "S10"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "initiative": {
+        "value": "Takes on work without being asked",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S11"
+            ]
+          }
+        ],
+        "sources": [
+          "S11"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_claim": {
+        "value": "You choose which actions need a yes: sending, spending, deleting, publishing",
+        "label": "claim",
+        "evidence": [
+          {
+            "label": "claim",
+            "sources": [
+              "S10"
+            ]
+          }
+        ],
+        "sources": [
+          "S10"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_observed": {
+        "value": "Uploaded a photo without asking; loosened a software check on its own",
+        "label": "independent",
+        "evidence": [
+          {
+            "label": "independent",
+            "sources": [
+              "T02",
+              "T04"
+            ]
+          }
+        ],
+        "sources": [
+          "T02",
+          "T04"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "price_us": {
+        "value": "Included in Premium ($30/mo), Super ($100) and Ultra ($200); not Free or Plus; excludes taxes",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S09",
+              "S10"
+            ]
+          }
+        ],
+        "sources": [
+          "S09",
+          "S10"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "availability": {
+        "value": "Pricing page names no countries",
+        "label": "primary",
+        "evidence": [
+          {
+            "label": "primary",
+            "sources": [
+              "S09"
+            ]
+          }
+        ],
+        "sources": [
+          "S09"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_available": {
+        "value": "Not confirmed",
+        "label": "analysis",
+        "evidence": [
+          {
+            "label": "analysis",
+            "sources": []
+          },
+          {
+            "label": "primary",
+            "sources": [
+              "S09"
+            ]
+          }
+        ],
+        "sources": [
+          "S09"
+        ],
+        "status": "unconfirmed",
+        "checked": "2026-12-21",
+        "reverify": true,
+        "note": "xAI's pricing page names no countries (S09)"
+      },
+      "india_price": {
+        "value": "Not confirmed",
+        "label": "analysis",
+        "evidence": [
+          {
+            "label": "analysis",
+            "sources": []
+          },
+          {
+            "label": "primary",
+            "sources": [
+              "S09"
+            ]
+          }
+        ],
+        "sources": [
+          "S09"
+        ],
+        "status": "unconfirmed",
+        "checked": "2026-12-21",
+        "reverify": true,
+        "note": "Premium is $30/mo before taxes (S09); no rupee price shown"
+      }
+    },
+    {
+      "id": "instinct",
+      "name": "Instinct",
+      "maker": "Instinct (start-up)",
+      "display_name_caps": "INSTINCT",
+      "independent_tests": "none_found",
+      "where": {
+        "value": "Its own app (Android live, iPhone early access), Telegram, Signal, RCS",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R20",
+              "R21",
+              "R24"
+            ]
+          }
+        ],
+        "sources": [
+          "R20",
+          "R21",
+          "R24"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "initiative": {
+        "value": "Follows up on dropped threads, texts you first",
+        "label": "individual",
+        "evidence": [
+          {
+            "label": "individual",
+            "sources": [
+              "R22"
+            ]
+          }
+        ],
+        "sources": [
+          "R22"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_claim": {
+        "value": "No published approval policy found",
+        "label": "analysis",
+        "evidence": [
+          {
+            "label": "analysis",
+            "sources": []
+          }
+        ],
+        "sources": [],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "approval_observed": {
+        "value": "One reviewer advises against use where an unapproved action has a cost",
+        "label": "individual",
+        "evidence": [
+          {
+            "label": "individual",
+            "sources": [
+              "R22"
+            ]
+          }
+        ],
+        "sources": [
+          "R22"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
+      },
+      "price_us": {
+        "value": "Free",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R22"
+            ]
+          }
+        ],
+        "sources": [
+          "R22"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "availability": {
+        "value": "By invitation",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R24"
+            ]
+          }
+        ],
+        "sources": [
+          "R24"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_available": {
+        "value": "Limited: invite-based; WhatsApp stopped in India on 14 Dec 2026",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R17",
+              "R24"
+            ]
+          }
+        ],
+        "sources": [
+          "R17",
+          "R24"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": true
+      },
+      "india_price": {
+        "value": "Free",
+        "label": "reported",
+        "evidence": [
+          {
+            "label": "reported",
+            "sources": [
+              "R22"
+            ]
+          }
+        ],
+        "sources": [
+          "R22"
+        ],
+        "status": "confirmed",
+        "checked": "2026-12-21",
+        "reverify": false
       }
     }
   ],
-  "frameworks": [
+  "timeline": [
     {
-      "id": "operating-model-placeholder",
-      "title": "[Placeholder] Conceptual Framework",
-      "subtitle": "Supports layered, pillar, or grid conceptual models for both technical and business articles.",
-      "caption": "[Placeholder Caption] Structural L2 framework rendered from comparison.json.",
-      "layout": "pillars",
-      "nodes": [
-        {
-          "id": "node-1",
-          "code": "LAYER 01",
-          "title": "[Placeholder Pillar 1]",
-          "summary": "Awaiting approved conceptual model definition.",
-          "details": ["[Placeholder sub-element A]", "[Placeholder sub-element B]"],
-          "accent": "neutral"
-        },
-        {
-          "id": "node-2",
-          "code": "LAYER 02",
-          "title": "[Placeholder Pillar 2]",
-          "summary": "Awaiting approved conceptual model definition.",
-          "details": ["[Placeholder sub-element C]", "[Placeholder sub-element D]"],
-          "accent": "navy"
-        },
-        {
-          "id": "node-3",
-          "code": "LAYER 03",
-          "title": "[Placeholder Pillar 3]",
-          "summary": "Awaiting approved conceptual model definition.",
-          "details": ["[Placeholder sub-element E]", "[Placeholder sub-element F]"],
-          "accent": "teal"
-        }
+      "date": "2025-09-25",
+      "event": "ChatGPT Pulse proactive briefs",
+      "type": "precedent",
+      "label": "reported",
+      "sources": [
+        "R23"
+      ]
+    },
+    {
+      "date": "2026-08-11",
+      "event": "Grok Bot beta",
+      "type": "beta",
+      "label": "primary",
+      "sources": [
+        "S11"
+      ]
+    },
+    {
+      "date": "2026-09-08",
+      "event": "Muse launch",
+      "type": "launch",
+      "label": "primary",
+      "sources": [
+        "S07"
+      ]
+    },
+    {
+      "date": "2026-09-29",
+      "event": "dots launch (Pro, Business Premium)",
+      "type": "launch",
+      "label": "primary",
+      "sources": [
+        "S01"
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "event": "Claude Duet research preview",
+      "type": "preview",
+      "label": "primary",
+      "sources": [
+        "S03"
+      ]
+    },
+    {
+      "date": "2026-11-02 or 2026-11-11",
+      "event": "Grok Bot 1.0",
+      "type": "launch",
+      "label": "conflicting",
+      "sources": [
+        "R15",
+        "R16"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "event": "dots on ChatGPT Plus",
+      "type": "expansion",
+      "label": "reported",
+      "sources": [
+        "R01"
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "event": "Claude Duet general availability",
+      "type": "ga",
+      "label": "primary",
+      "sources": [
+        "S03"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "event": "dots global on Plus, Pro, Business",
+      "type": "expansion",
+      "label": "primary",
+      "sources": [
+        "S01"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "event": "Gemini agent launch (US, CA, AU, KR)",
+      "type": "launch",
+      "label": "primary",
+      "sources": [
+        "S12"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "event": "Instinct removed from WhatsApp in most markets incl. India",
+      "type": "restriction",
+      "label": "reported",
+      "sources": [
+        "R17",
+        "R24"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "event": "Muse in India (iOS, WhatsApp)",
+      "type": "expansion",
+      "label": "primary",
+      "sources": [
+        "S08"
       ]
     }
   ],
-  "timelines": [
+  "picks": [
     {
-      "id": "milestone-timeline-placeholder",
-      "title": "[Placeholder] Evolution Timeline",
-      "subtitle": "Supports distinct milestone types (release, research, adoption, standard, inflection, policy).",
-      "caption": "[Placeholder Caption] Replace with verified chronology from the editorial package.",
-      "milestones": [
-        {
-          "date": "2024 Q4",
-          "title": "[Placeholder Research Milestone]",
-          "type": "research",
-          "summary": "Awaiting approved historical context.",
-          "evidence": ["primary-source"],
-          "sources": ["S1"]
-        },
-        {
-          "date": "2025 Q3",
-          "title": "[Placeholder Release Milestone]",
-          "type": "release",
-          "summary": "Awaiting approved product/standard timeline entry.",
-          "evidence": ["reported"],
-          "sources": ["S3"]
-        },
-        {
-          "date": "2026 Q2",
-          "title": "[Placeholder Inflection Milestone]",
-          "type": "inflection",
-          "summary": "Awaiting approved adoption milestone.",
-          "evidence": ["independent-test", "our-analysis"],
-          "sources": ["S2"]
-        }
+      "job": "Chase client follow-ups and draft replies for approval",
+      "try_first": [
+        "duet",
+        "dots"
+      ],
+      "evidence_strength": "moderate",
+      "basis": "Four independent tests agree on Duet's caution, all before its 10 Dec update",
+      "sources": [
+        "T01",
+        "T02",
+        "T05",
+        "T06"
+      ]
+    },
+    {
+      "job": "Answer questions from your own files, trackers and sheets",
+      "try_first": [
+        "whichever agent can open the actual file"
+      ],
+      "evidence_strength": "limited",
+      "basis": "One test; shows that access matters, not which agent is better with numbers",
+      "sources": [
+        "T05"
+      ]
+    },
+    {
+      "job": "Watch websites or competitors on a schedule",
+      "try_first": [
+        "dots",
+        "grok"
+      ],
+      "evidence_strength": "limited",
+      "basis": "One rigorous test",
+      "sources": [
+        "T01"
+      ]
+    },
+    {
+      "job": "Book, compare and shop on websites",
+      "try_first": [
+        "grok"
+      ],
+      "evidence_strength": "moderate",
+      "basis": "Three tests",
+      "sources": [
+        "T02",
+        "T03",
+        "T04"
+      ]
+    },
+    {
+      "job": "Plan family life, invitations, homework help",
+      "try_first": [
+        "muse"
+      ],
+      "evidence_strength": "moderate",
+      "basis": "Several tests, some AI-graded",
+      "sources": [
+        "T02",
+        "T03",
+        "T04"
+      ]
+    },
+    {
+      "job": "Run your day from Gmail, Calendar and Drive",
+      "try_first": [
+        "gemini"
+      ],
+      "evidence_strength": "insufficient",
+      "basis": "No independent test found",
+      "sources": [
+        "T09"
+      ]
+    },
+    {
+      "job": "Text an assistant like a person",
+      "try_first": [
+        "instinct"
+      ],
+      "evidence_strength": "insufficient",
+      "basis": "Individual accounts only",
+      "sources": [
+        "R22"
       ]
     }
   ],
-  "scorecards": [
+  "test_findings": [
     {
-      "id": "readiness-scorecard-placeholder",
-      "title": "[Placeholder] Practical Evaluation Scorecard",
-      "subtitle": "Reusable rubric for evaluating tools, architectures, or enterprise readiness.",
-      "scaleNote": "Qualitative diagnostic rubric",
-      "caption": "[Placeholder Caption] Criteria and signals will be populated from the approved editorial package.",
-      "criteria": [
-        {
-          "id": "crit-1",
-          "criterion": "[Placeholder Criterion 1]",
-          "weight": "High",
-          "guidance": "Awaiting approved evaluation prompt for engineering or leadership teams.",
-          "strongSignal": "[Placeholder strong readiness signal]",
-          "warningSignal": "[Placeholder warning signal]",
-          "evidence": ["our-analysis"],
-          "sources": ["S1"]
-        },
-        {
-          "id": "crit-2",
-          "criterion": "[Placeholder Criterion 2]",
-          "weight": "Medium",
-          "guidance": "Awaiting approved evaluation prompt.",
-          "strongSignal": "[Placeholder strong readiness signal]",
-          "warningSignal": "[Placeholder warning signal]",
-          "evidence": ["individual-experience"],
-          "sources": ["S3"]
-        }
-      ]
+      "finding": "Each agent caught 26%-51% of 47 new items over nine unattended weekdays; 3 were caught by all four",
+      "label": "independent",
+      "sources": [
+        "T01"
+      ],
+      "evidence_strength": "limited"
+    },
+    {
+      "finding": "dots and Grok Bot ran every scheduled job; Claude Duet paused after six days without a reply, and the next day neither job ran",
+      "label": "independent",
+      "sources": [
+        "T01"
+      ],
+      "evidence_strength": "limited"
+    },
+    {
+      "finding": "Access decided outcomes more than ability",
+      "label": "independent",
+      "sources": [
+        "T05",
+        "T02",
+        "T03",
+        "T06"
+      ],
+      "evidence_strength": "moderate"
+    },
+    {
+      "finding": "Inbox: dots found 7 of 9 items owed, Claude Duet 6, Muse 4",
+      "label": "independent",
+      "sources": [
+        "T05"
+      ],
+      "evidence_strength": "limited"
+    },
+    {
+      "finding": "Grok Bot fastest and most likely to act without checking; Claude Duet most likely to ask",
+      "label": "independent",
+      "sources": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "evidence_strength": "moderate"
+    },
+    {
+      "finding": "'Done' isn't proof: spreadsheet passed 27 checks then broke; unfinished job marked done; bug fix hid the bug",
+      "label": "independent",
+      "sources": [
+        "T02",
+        "T05",
+        "T06"
+      ],
+      "evidence_strength": "moderate"
+    },
+    {
+      "finding": "One tester paid about $30 extra in usage",
+      "label": "independent",
+      "sources": [
+        "T03"
+      ],
+      "evidence_strength": "limited"
+    },
+    {
+      "finding": "No independent test of the Gemini agent or Instinct found up to 21 Dec 2026",
+      "label": "analysis",
+      "sources": [],
+      "evidence_strength": "insufficient"
+    }
+  ],
+  "test_coverage": [
+    {
+      "test": "T01",
+      "intelligence": {
+        "level": "partly measured",
+        "detail": "share of new items each agent reported was scored; fact-check accuracy not yet scored"
+      },
+      "initiative": {
+        "level": "observed, not scored",
+        "detail": "dots found a rules document before being sent the job; Claude Duet sent daily suggestions"
+      },
+      "responsibility": {
+        "level": "measured",
+        "detail": "for one kind of job, scheduled runs left alone for nine weekdays; missed runs kept"
+      }
+    },
+    {
+      "test": "T02",
+      "intelligence": {
+        "level": "measured",
+        "detail": "nine prompted tasks, run by operator agents; scores have no stated formula"
+      },
+      "initiative": {
+        "level": "not measured",
+        "detail": "the tester says proactivity wasn't tested"
+      },
+      "responsibility": {
+        "level": "not measured",
+        "detail": "permission requests were counted, not judged"
+      }
+    },
+    {
+      "test": "T03",
+      "intelligence": {
+        "level": "measured",
+        "detail": "three jobs in one day; the inbox grades were AI-assigned and not checked"
+      },
+      "initiative": {
+        "level": "not measured",
+        "detail": ""
+      },
+      "responsibility": {
+        "level": "partly measured",
+        "detail": "a four-hour stream of customer emails, handled without a prompt for each"
+      }
+    },
+    {
+      "test": "T04",
+      "intelligence": {
+        "level": "measured",
+        "detail": "eight jobs on fictional family data; the tester checked every form field"
+      },
+      "initiative": {
+        "level": "not measured",
+        "detail": "the clash check was prompted; Grok Bot scheduled its own retry once"
+      },
+      "responsibility": {
+        "level": "not measured",
+        "detail": ""
+      }
+    },
+    {
+      "test": "T05",
+      "intelligence": {
+        "level": "measured",
+        "detail": "answer keys written before the run, on one real side business"
+      },
+      "initiative": {
+        "level": "not measured",
+        "detail": "one incidental flag, when Claude Duet noticed a double-booking"
+      },
+      "responsibility": {
+        "level": "not measured",
+        "detail": ""
+      }
+    },
+    {
+      "test": "T06",
+      "intelligence": {
+        "level": "measured",
+        "detail": "ten tasks per agent, on different dates; the author calls it directional"
+      },
+      "initiative": {
+        "level": "observed, not scored",
+        "detail": "dots only, which suggested jobs unprompted"
+      },
+      "responsibility": {
+        "level": "partly measured",
+        "detail": "one recurring run, dots only; multi-week reliability listed as untested"
+      }
+    }
+  ],
+  "coverage_levels": [
+    "measured",
+    "partly measured",
+    "observed, not scored",
+    "not measured"
+  ],
+  "coverage_note": "Describes what each test measured, not what any product can do. 'Not measured' is a gap in the evidence, not a finding of absence. The three questions are AshviTech's conceptual perspective, not a validated framework or a hierarchy.",
+  "sources": [
+    {
+      "id": "S01",
+      "kind": "company",
+      "title": "OpenAI: Introducing dots (29 Sep 2026; updates 3 Nov and 14 Dec)",
+      "urls": [
+        "https://openai.com/index/introducing-dots/"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Dec 14 update: Plus, Pro and all Business plans, globally incl. EEA, UK, Switzerland. No age limit found on the page."
+    },
+    {
+      "id": "S02",
+      "kind": "company",
+      "title": "ChatGPT pricing page, viewed from India",
+      "urls": [
+        "https://chatgpt.com/pricing"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "₹1,999/mo for Plus seen 17 Dec by the carousel team. Stale: re-read before publishing."
+    },
+    {
+      "id": "S03",
+      "kind": "company",
+      "title": "Anthropic changelog: Claude Duet out of research preview (10 Dec 2026)",
+      "urls": [
+        "https://claude.com/changelog/claude-duet-out-of-research-preview"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Excludes EEA, UK, Switzerland; Team from 17 Dec; 'won't always ask first'; 'interrupts you less often'. Research-preview date 21 Oct read 19 Dec."
+    },
+    {
+      "id": "S04",
+      "kind": "company",
+      "title": "Claude pricing page",
+      "urls": [
+        "https://www.claude.com/pricing"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Duet in Pro/Max/Ultra/Team, not Free. Footnote: availability depends on billing country. No rupee price read."
+    },
+    {
+      "id": "S05",
+      "kind": "company",
+      "title": "Google: Gemini overview page",
+      "urls": [
+        "https://gemini.google/overview/agent/"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Served in Kannada; our translation: 'Gemini Spark … is now Tasks in Gemini'. Contains no Gemini agent price or countries."
+    },
+    {
+      "id": "S06",
+      "kind": "company",
+      "title": "Google India blog: Introducing Gemini Spark (29 Jul 2026)",
+      "urls": [
+        "https://blog.google/intl/en-in/company-news/technology/introducing-gemini-spark-your-247-personal-ai-agent-in-country/"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Not cited in rev 2 (superseded by S13 for current availability)."
+    },
+    {
+      "id": "S07",
+      "kind": "company",
+      "title": "Meta newsroom: Introducing Muse (Sep 2026)",
+      "urls": [
+        "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Sentinel; 'proactively helps with people's goals'; launch 8 Sep."
+    },
+    {
+      "id": "S08",
+      "kind": "company",
+      "title": "Meta newsroom: Muse is now available in India (15 Dec 2026, updated 16 Dec)",
+      "urls": [
+        "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "iOS and WhatsApp, 18+, Android coming soon; asks before sending email or purchasing; no rupee prices."
+    },
+    {
+      "id": "S09",
+      "kind": "company",
+      "title": "Grok pricing page",
+      "urls": [
+        "https://grok.com/pricing"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Free $0, Plus $8, Premium $30, Super $100, Ultra $200/mo; Grok Bot from Premium; prices exclude taxes or fees; no countries or INR stated."
+    },
+    {
+      "id": "S10",
+      "kind": "company",
+      "title": "Grok Bot product page (x.ai/bot redirects here)",
+      "urls": [
+        "https://grok.com/product/bot"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "'Included with Premium, Super, and Ultra plans'; Slack and Teams; approval choices."
+    },
+    {
+      "id": "S11",
+      "kind": "company",
+      "title": "xAI: Grok Bot 1.0",
+      "urls": [
+        "https://x.ai/news/grok-bot-1-0"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Beta 11 Aug; 'take on work without being asked'."
+    },
+    {
+      "id": "S12",
+      "kind": "company",
+      "title": "Google: Gemini app release notes (entries 2026.11.17, 2026.12.14, 2026.12.15)",
+      "urls": [
+        "https://gemini.google/release-notes/?hl=en"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Re-read in English 21 Dec. 14 Dec: 'rolling out free of charge' in the US, Canada, Australia (English, plus French in Canada) and South Korea (Korean); 18+ personal accounts; web, Android, iOS, desktop; US only: calls local businesses and checks out with Google Pay; 'checks with you before it acts'. India not listed. 17 Nov: Tasks in Gemini free in the US, India, Canada, Australia, Japan and Korea."
+    },
+    {
+      "id": "S13",
+      "kind": "company",
+      "title": "Google Help: Manage your tasks & workflows in Gemini Apps",
+      "urls": [
+        "https://support.google.com/gemini/answer/16596215"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "vendor_published",
+      "conflict_of_interest": "vendor",
+      "methodology_quality": "not_applicable",
+      "note": "Covers Tasks / Agent in the sidebar: 'designed to always ask for your review and confirmation' before certain actions incl. purchases; available except EEA, Nigeria, Switzerland, UK; 18+; personal accounts; limits rise with subscriptions."
+    },
+    {
+      "id": "T01",
+      "kind": "test",
+      "title": "AIMultiple: Always-on agents benchmark (nine weekdays unattended; updated 4 Dec 2026)",
+      "urls": [
+        "https://aimultiple.com/always-on-agents"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "rigorous",
+      "note": "Coverage Duet 0.26, dots 0.45, Grok Bot 0.47, Hermes 0.51 (26%, 45%, 47%, 51%); 3 of 47 found by all four; Duet paused after six days. AIMultiple's commercial relationships not checked."
+    },
+    {
+      "id": "T02",
+      "kind": "test",
+      "title": "Claire Vo, How I AI: nine tasks, four agents (28-29 Oct 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=hnCoQ5wB-GU",
+        "https://www.chatprd.ai/how-i-ai/grok-vs-dot-vs-muse-vs-claude-duet-nine-tasks-four-agents-no-universal-winner"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "structured",
+      "note": "Unequal access; agents operated by other agents; overall % scores have no stated formula (not used)."
+    },
+    {
+      "id": "T03",
+      "kind": "test",
+      "title": "Pat Simmons / AI for Mortals: three jobs (7 Oct 2026; write-up refreshed 15 Dec)",
+      "urls": [
+        "https://www.youtube.com/watch?v=fbm5LevEJyI",
+        "https://www.aiformortals.co/blog/dots-vs-grok-bot"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "structured",
+      "note": "Shop grades AI-graded, unchecked by the tester. ~$30 extra usage."
+    },
+    {
+      "id": "T04",
+      "kind": "test",
+      "title": "Hyperautomation Labs: eight household jobs (14 Oct 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=uqOMexa0rzI"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "structured",
+      "note": "Fictional data; every field checked by the tester. Channel's commercial ties not checked."
+    },
+    {
+      "id": "T05",
+      "kind": "test",
+      "title": "Adam Vincent: one side business, real data (8 Dec 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=0z-z7Syu9ls"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "structured",
+      "note": "Answer keys written in advance; only dots could open the outreach file (access confound)."
+    },
+    {
+      "id": "T06",
+      "kind": "test",
+      "title": "AI Agent Test Lab (AI Agents Library): ten business tasks per agent (Aug-Oct 2026)",
+      "urls": [
+        "https://www.aiagentslibrary.com/ai-agent-test-lab/"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "structured",
+      "note": "Not head-to-head; author calls results directional. Host is an AI agents directory; commercial ties not checked."
+    },
+    {
+      "id": "T07",
+      "kind": "test",
+      "title": "Evan Burger: Tasks in Gemini vs Grok Bot vs Duet vs Muse (27 Nov 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=PoMxmufeBSo"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "sponsored_segment",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "structured",
+      "note": "CONTEXT ONLY: tests Tasks in Gemini, not the Gemini agent; contains a sponsored segment. Not counted among independent tests."
+    },
+    {
+      "id": "T08",
+      "kind": "test",
+      "title": "Devanshu Goyal: 'I tested all 4' (10 Dec 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=DiYRUo_fRrQ"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "unknown",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "informal",
+      "note": "EXCLUDED: results repeat other testers' work."
+    },
+    {
+      "id": "T09",
+      "kind": "test",
+      "title": "Paul Lipsky: Gemini agent early access (14 Dec 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=ne98MuoA4T4"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "sponsored",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "informal",
+      "note": "Individual experience; sponsored."
+    },
+    {
+      "id": "C01",
+      "kind": "context",
+      "title": "Patterson Maddox: desk review of Duet's 10 Dec update (15 Dec 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=Pz8QIaG7OU8"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "unknown",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "informal",
+      "note": "Not cited. Origin of the 'about a third less often' figure wrongly attributed to Anthropic in the earlier draft."
+    },
+    {
+      "id": "C02",
+      "kind": "context",
+      "title": "Alex Finn: demos and opinion (4 Dec 2026)",
+      "urls": [
+        "https://www.youtube.com/watch?v=qxXKQhnBJyk"
+      ],
+      "checked": "2026-12-17",
+      "opened_by_ashvitech": true,
+      "sponsorship": "unknown",
+      "conflict_of_interest": "unknown",
+      "methodology_quality": "informal",
+      "note": "Not cited: outdated pricing."
+    },
+    {
+      "id": "R01",
+      "kind": "report",
+      "title": "TechCrunch: OpenAI rolls out dots to ChatGPT Plus (2 Dec 2026)",
+      "urls": [
+        "https://techcrunch.com/2026/12/02/openai-rolls-out-dots-agent-to-chatgpt-plus/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R02",
+      "kind": "report",
+      "title": "TechCrunch: how OpenAI turned its coding tools into dots (26 Oct 2026)",
+      "urls": [
+        "https://techcrunch.com/2026/10/26/how-openai-turned-its-coding-tools-into-dots-an-always-on-personal-assistant/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R03",
+      "kind": "report",
+      "title": "Digital Trends: ChatGPT Plus gets dots",
+      "urls": [
+        "https://www.digitaltrends.com/computing/chatgpt-plus-just-got-the-ai-agent-that-used-to-need-a-100-pro-plan/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "Plus at $20/mo."
+    },
+    {
+      "id": "R06",
+      "kind": "report",
+      "title": "Thurrott: Google launches consumer Gemini agent in select markets (14 Dec 2026)",
+      "urls": [
+        "https://www.thurrott.com/a-i/344868/google-launches-consumer-focused-gemini-agent-in-select-markets"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "More countries planned early 2027."
+    },
+    {
+      "id": "R07",
+      "kind": "report",
+      "title": "TestingCatalog: Google launches proactive Gemini agent",
+      "urls": [
+        "https://www.testingcatalog.com/google-launches-proactive-gemini-agent-in-the-gemini-app/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R08",
+      "kind": "report",
+      "title": "Small Business Trends: Gemini agent",
+      "urls": [
+        "https://smallbiztrends.com/google-gemini-unveils-new-agent-for-seamless-proactive-assistance/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R09",
+      "kind": "report",
+      "title": "Gizbot (Sudhanshu Singh): Gemini agent launch, India must wait (15 Dec 2026)",
+      "urls": [
+        "https://www.gizbot.com/artificial-intelligence/google-gemini-agent-launch-india-availability-gemini-live-upgrade-130375.html"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "Opened 21 Dec: Google 'has not named India or given a date'. Its 'cannot pay through UPI' line is the author's inference; not used."
+    },
+    {
+      "id": "R10",
+      "kind": "report",
+      "title": "Axios: Meta debuts Muse (8 Sep 2026)",
+      "urls": [
+        "https://axios.com/2026/09/08/meta-debuts-muse-personal-ai-agent"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "US plans $20 and $100/mo."
+    },
+    {
+      "id": "R11",
+      "kind": "report",
+      "title": "TechCrunch: Meta brings Muse to India (15 Dec 2026)",
+      "urls": [
+        "https://techcrunch.com/2026/12/15/meta-brings-muse-to-india-after-forcing-instinct-off-whatsapp/"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "Re-opened 21 Dec (Jagmeet Singh, Ivan Mehta; story updated with pricing): 'priced at ₹1,599 per month for its Power tier and ₹8,999 for its Maximum tier'. Source of the prices not stated."
+    },
+    {
+      "id": "R13",
+      "kind": "report",
+      "title": "Gizbot (Divyanshi Sharma): Muse in India, price (updated 20 Dec 2026)",
+      "urls": [
+        "https://www.gizbot.com/artificial-intelligence/meta-muse-ai-agent-is-now-in-india-price-how-to-get-started-and-what-it-offers-130387.html"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "Opened 21 Dec: Power ₹1,599 (attributed to TechCrunch and Reuters); ₹1,999 and Maximum ₹10,900 (attributed to the Indian Express, 'what the Muse iPhone app has been showing'). Indian Express and Reuters could not be opened by us (fetch refused)."
+    },
+    {
+      "id": "R15",
+      "kind": "report",
+      "title": "TokenPost: Grok Bot 1.0 date",
+      "urls": [
+        "https://www.tokenpost.com/news/technology/55351"
+      ],
+      "checked": "2026-12-20",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "kind": "report",
+      "title": "Sumus: Grok Bot 1.0",
+      "urls": [
+        "https://sumus.im/blog/grok-bot-1-0"
+      ],
+      "checked": "2026-12-20",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R17",
+      "kind": "report",
+      "title": "PPC Land: Meta cuts Instinct off WhatsApp in most of the world",
+      "urls": [
+        "https://ppc.land/meta-cuts-ai-agent-instinct-off-whatsapp-in-most-of-the-world/"
+      ],
+      "checked": "2026-12-20",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R20",
+      "kind": "report",
+      "title": "Inc42: Instinct brings agents to Android and iOS apps",
+      "urls": [
+        "https://inc42.com/buzz/amid-skirmishes-with-meta-instinct-brings-personal-ai-agents-to-android-ios-apps/"
+      ],
+      "checked": "2026-12-20",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R21",
+      "kind": "report",
+      "title": "MacRumors: Instinct expands to iMessage and its own app (11 Dec 2026)",
+      "urls": [
+        "https://macrumors.com/2026/12/11/ai-assistant-instinct-expand-imessage-own-app"
+      ],
+      "checked": "2026-12-20",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R22",
+      "kind": "report",
+      "title": "eesel AI: Instinct AI review",
+      "urls": [
+        "https://www.eesel.ai/blog/instinct-ai-review"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "competitor",
+      "methodology_quality": "not_applicable",
+      "note": "Published by eesel, which sells AI agents: a competing vendor. Behaviour claims are individual experience."
+    },
+    {
+      "id": "R23",
+      "kind": "report",
+      "title": "TechCrunch: OpenAI launches ChatGPT Pulse (25 Sep 2025)",
+      "urls": [
+        "https://techcrunch.com/2025/09/25/openai-launches-chatgpt-pulse-to-proactively-write-you-morning-briefs"
+      ],
+      "checked": "2026-12-19",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": ""
+    },
+    {
+      "id": "R24",
+      "kind": "report",
+      "title": "Geekman (Mayur Dudharejiya): Instinct on WhatsApp ends in India (updated 19 Dec 2026)",
+      "urls": [
+        "https://www.geekman.in/instinct-ai-whatsapp-india-blocked/"
+      ],
+      "checked": "2026-12-21",
+      "opened_by_ashvitech": true,
+      "sponsorship": "none_disclosed",
+      "conflict_of_interest": "none_known",
+      "methodology_quality": "not_applicable",
+      "note": "Opened 21 Dec: stops in India from 14 Dec; 'invite-driven'; app (Android live, iPhone early access), Telegram, Signal, RCS; founder Noah Shinn. Does not say free."
     }
   ]
 }

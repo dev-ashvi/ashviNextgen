@@ -1,13 +1,17 @@
 import React from "react";
 import Link from "next/link";
 import { marked, type Token, type Tokens } from "marked";
-import { parseInlineAnnotations } from "@/lib/insights/evidence";
+import {
+  parseInlineAnnotations,
+  type EvidenceStandard,
+} from "@/lib/insights/evidence";
 import {
   isExternalHref,
   sanitizeAssetPath,
   sanitizeHref,
 } from "@/lib/insights/sanitize";
 import type {
+  ComparisonV2Data,
   InsightReference,
   StructuredBlocksRegistry,
 } from "@/lib/insights/types";
@@ -15,20 +19,35 @@ import {
   createHeadingIdAllocator,
   stripMarkdownText,
 } from "@/lib/insights/utils";
+import { ClaimVsObservedV2 } from "./ClaimVsObservedV2";
 import { ComparisonMatrix } from "./ComparisonMatrix";
 import { ComparisonTable } from "./ComparisonTable";
 import { ConceptualFramework } from "./ConceptualFramework";
+import { EditorialTimelineV2 } from "./EditorialTimelineV2";
 import { EvidenceAnnotation } from "./EvidenceAnnotation";
+import { EvidenceCoverageDiagram } from "./EvidenceCoverageDiagram";
+import { EvidenceKeyBox } from "./EvidenceKeyBox";
 import { HorizontalEvidenceChart } from "./HorizontalEvidenceChart";
+import { IndiaStatusStripV2 } from "./IndiaStatusStripV2";
 import { MilestoneTimeline } from "./MilestoneTimeline";
+import {
+  ObservationalScorecard,
+  type ObservationalMeasure,
+} from "./ObservationalScorecard";
 import { PracticalScorecard } from "./PracticalScorecard";
+import { ProductComparisonV2 } from "./ProductComparisonV2";
+import { QuickPicksV2 } from "./QuickPicksV2";
 import { QuickRecommendations } from "./QuickRecommendations";
 import { ResearchFindings } from "./ResearchFindings";
+import { SingleTestChartV2 } from "./SingleTestChartV2";
+import { SourceRegisterV2 } from "./SourceRegisterV2";
 
 type ArticleProseProps = {
   markdown: string;
   blocks: StructuredBlocksRegistry;
   references?: InsightReference[];
+  comparisonV2?: ComparisonV2Data;
+  evidenceStandard?: EvidenceStandard;
 };
 
 const CALLOUT_KINDS: Record<
@@ -37,9 +56,9 @@ const CALLOUT_KINDS: Record<
 > = {
   FINDING: {
     label: "Key Finding",
-    border: "border-l-tide",
-    bg: "bg-tide/[0.06]",
-    badge: "text-tide-deep",
+    border: "border-l-signal",
+    bg: "bg-signal/[0.04]",
+    badge: "text-signal",
   },
   INSIGHT: {
     label: "Editorial Note",
@@ -55,21 +74,38 @@ const CALLOUT_KINDS: Record<
   },
   PLACEHOLDER: {
     label: "Placeholder",
-    border: "border-l-tide",
+    border: "border-l-signal",
     bg: "bg-ashvi-white",
-    badge: "text-tide-deep",
+    badge: "text-signal",
   },
 };
 
 const BLOCK_EMBED_RE =
   /<!--\s*(?:block:(recommendations|comparison|findings|chart|timeline|framework|scorecard|table):([a-z0-9_-]+)|table:([a-z0-9_-]+))\s*-->/i;
 
+const EXPLICIT_ANCHOR_SUFFIX_RE = /\s*\{#[A-Za-z0-9_-]+\}\s*$/;
+
+function stripAnchorFromHeadingTokens(tokens: Token[] | undefined): Token[] {
+  if (!tokens?.length) return [];
+  const copy = tokens.map((t) => ({ ...t }));
+  const last = copy[copy.length - 1];
+  if (last && last.type === "text") {
+    const t = last as Tokens.Text;
+    t.text = t.text.replace(EXPLICIT_ANCHOR_SUFFIX_RE, "");
+    if (t.tokens?.length) {
+      t.tokens = stripAnchorFromHeadingTokens(t.tokens);
+    }
+  }
+  return copy;
+}
+
 function renderAnnotatedText(
   text: string,
   refMap: Record<string, InsightReference>,
+  evidenceStandard: EvidenceStandard | undefined,
   keyPrefix: string,
 ): React.ReactNode {
-  const segments = parseInlineAnnotations(text);
+  const segments = parseInlineAnnotations(text, evidenceStandard);
   if (segments.length === 1 && segments[0].type === "text") {
     return text;
   }
@@ -79,17 +115,19 @@ function renderAnnotatedText(
     if (seg.type === "text") {
       return <React.Fragment key={key}>{seg.text}</React.Fragment>;
     }
-    const validSources = seg.sourceIds.filter((id) => Boolean(refMap[id]));
-    if (!validSources.length && !seg.evidenceIds.length) {
+    const validPairs = seg.pairs.filter(
+      (p) => Boolean(p.category) || p.sourceIds.some((id) => Boolean(refMap[id])),
+    );
+    if (!validPairs.length) {
       return <React.Fragment key={key}>{seg.raw}</React.Fragment>;
     }
     return (
       <EvidenceAnnotation
         key={key}
         variant="inline"
-        sourceIds={validSources}
-        evidenceIds={seg.evidenceIds}
+        pairs={validPairs}
         references={refMap}
+        evidenceStandard={evidenceStandard}
       />
     );
   });
@@ -98,6 +136,7 @@ function renderAnnotatedText(
 function renderInline(
   tokens: Token[] | undefined,
   refMap: Record<string, InsightReference>,
+  evidenceStandard: EvidenceStandard | undefined,
   keyPrefix: string,
 ): React.ReactNode {
   if (!tokens?.length) return null;
@@ -110,13 +149,13 @@ function renderInline(
         if (t.tokens?.length) {
           return (
             <React.Fragment key={key}>
-              {renderInline(t.tokens, refMap, key)}
+              {renderInline(t.tokens, refMap, evidenceStandard, key)}
             </React.Fragment>
           );
         }
         return (
           <React.Fragment key={key}>
-            {renderAnnotatedText(t.text, refMap, key)}
+            {renderAnnotatedText(t.text, refMap, evidenceStandard, key)}
           </React.Fragment>
         );
       }
@@ -124,7 +163,7 @@ function renderInline(
         const t = token as Tokens.Strong;
         return (
           <strong key={key} className="font-semibold text-ink-900">
-            {renderInline(t.tokens, refMap, key)}
+            {renderInline(t.tokens, refMap, evidenceStandard, key)}
           </strong>
         );
       }
@@ -132,7 +171,7 @@ function renderInline(
         const t = token as Tokens.Em;
         return (
           <em key={key} className="italic">
-            {renderInline(t.tokens, refMap, key)}
+            {renderInline(t.tokens, refMap, evidenceStandard, key)}
           </em>
         );
       }
@@ -140,7 +179,7 @@ function renderInline(
         const t = token as Tokens.Del;
         return (
           <del key={key} className="text-mute line-through">
-            {renderInline(t.tokens, refMap, key)}
+            {renderInline(t.tokens, refMap, evidenceStandard, key)}
           </del>
         );
       }
@@ -161,10 +200,9 @@ function renderInline(
         const t = token as Tokens.Link;
         const safeHref = sanitizeHref(t.href);
         if (!safeHref) {
-          // Strip unsafe link protocol (e.g. javascript:, data:) to plain text
           return (
             <span key={key} className="text-ink/80">
-              {renderInline(t.tokens, refMap, key)}
+              {renderInline(t.tokens, refMap, evidenceStandard, key)}
             </span>
           );
         }
@@ -175,9 +213,9 @@ function renderInline(
               href={safeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-tide"
+              className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-ink-900"
             >
-              {renderInline(t.tokens, refMap, key)}
+              {renderInline(t.tokens, refMap, evidenceStandard, key)}
             </a>
           );
         }
@@ -186,9 +224,9 @@ function renderInline(
             <a
               key={key}
               href={safeHref}
-              className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-tide"
+              className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-ink-900"
             >
-              {renderInline(t.tokens, refMap, key)}
+              {renderInline(t.tokens, refMap, evidenceStandard, key)}
             </a>
           );
         }
@@ -196,9 +234,9 @@ function renderInline(
           <Link
             key={key}
             href={safeHref}
-            className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-tide"
+            className="font-medium text-signal underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-ink-900"
           >
-            {renderInline(t.tokens, refMap, key)}
+            {renderInline(t.tokens, refMap, evidenceStandard, key)}
           </Link>
         );
       }
@@ -219,7 +257,6 @@ function renderInline(
         );
       }
       case "html":
-        // Never render raw inline HTML from Markdown
         return null;
       default:
         return "raw" in token ? (
@@ -253,21 +290,38 @@ function parseCallout(token: Tokens.Blockquote): {
   return { kind, title, bodyTokens };
 }
 
+function isEvidenceKeyBlockquote(token: Tokens.Blockquote): boolean {
+  const first = token.tokens[0];
+  if (!first || first.type !== "paragraph") return false;
+  return /^\*\*How to read this guide\./i.test((first as Tokens.Paragraph).text);
+}
+
 /**
  * Pure React Server Component Markdown renderer for AshviTech Insights.
  * - Sanitizes all URLs and image paths against strict allowlists.
  * - Strips arbitrary raw HTML; parses only schema-driven block embed directives.
- * - Renders inline evidence disclosures and source citations separately or combined.
+ * - Strips explicit `{#id}` anchors from visible heading text while assigning
+ *   exact stable HTML IDs.
+ * - When `comparisonV2` is provided, deterministically mounts K3–K14 components
+ *   directly from `comparison.json` and `evidence-standard.json` without duplicating
+ *   or editing `ARTICLE.md`.
  */
 export function ArticleProse({
   markdown,
   blocks,
   references = [],
+  comparisonV2,
+  evidenceStandard,
 }: ArticleProseProps) {
   const tokens = marked.lexer(markdown, { gfm: true });
   const allocHeadingId = createHeadingIdAllocator();
   const refMap: Record<string, InsightReference> = {};
   for (const ref of references) refMap[ref.id] = ref;
+
+  // Track active section anchor so v2 structured data components mount in place
+  let currentSection = "";
+  let threeQuestionsTableIndex = 0;
+  let renderedSourceRegister = false;
 
   const renderBlocks = (list: Token[], prefix: string): React.ReactNode =>
     list.map((token, idx) => {
@@ -341,9 +395,19 @@ export function ArticleProse({
 
         case "heading": {
           const t = token as Tokens.Heading;
-          const clean = stripMarkdownText(t.text);
           const id =
-            t.depth === 2 || t.depth === 3 ? allocHeadingId(clean) : undefined;
+            t.depth === 2 || t.depth === 3
+              ? allocHeadingId(t.text).id
+              : undefined;
+
+          if (id) {
+            currentSection = id;
+            if (id === "three-questions") {
+              threeQuestionsTableIndex = 0;
+            }
+          }
+
+          const displayTokens = stripAnchorFromHeadingTokens(t.tokens);
 
           if (t.depth === 2) {
             return (
@@ -352,7 +416,7 @@ export function ArticleProse({
                 id={id}
                 className="scroll-anchor mt-14 mb-5 font-serif text-[clamp(1.6rem,1.25rem+1.1vw,2.15rem)] font-medium leading-[1.18] tracking-[-0.022em] text-ink-900 [font-variation-settings:'opsz'_48] first:mt-0"
               >
-                {renderInline(t.tokens, refMap, key)}
+                {renderInline(displayTokens, refMap, evidenceStandard, key)}
               </h2>
             );
           }
@@ -363,7 +427,7 @@ export function ArticleProse({
                 id={id}
                 className="scroll-anchor mt-10 mb-3.5 font-serif text-[clamp(1.25rem,1.1rem+0.55vw,1.5rem)] font-medium leading-[1.25] tracking-[-0.015em] text-ink-900"
               >
-                {renderInline(t.tokens, refMap, key)}
+                {renderInline(displayTokens, refMap, evidenceStandard, key)}
               </h3>
             );
           }
@@ -372,7 +436,7 @@ export function ArticleProse({
               key={key}
               className="mt-8 mb-3 font-sans text-[15.5px] font-semibold tracking-[-0.01em] text-ink-900"
             >
-              {renderInline(t.tokens, refMap, key)}
+              {renderInline(displayTokens, refMap, evidenceStandard, key)}
             </h4>
           );
         }
@@ -404,18 +468,58 @@ export function ArticleProse({
             );
           }
 
+          // K14 — Editorial closing pull quote at end of #start-safely
+          if (
+            comparisonV2 &&
+            currentSection === "start-safely" &&
+            t.text.startsWith("AI isn't only learning how to do the work.")
+          ) {
+            return (
+              <blockquote
+                key={key}
+                className="my-10 border-y border-paper-line py-7 font-serif text-[clamp(1.25rem,1.08rem+0.55vw,1.55rem)] italic leading-[1.45] tracking-[-0.014em] text-ink-900"
+              >
+                {renderInline(t.tokens, refMap, evidenceStandard, key)}
+              </blockquote>
+            );
+          }
+
+          // Mount K13 SourceRegisterV2 right after the source register lead-in paragraph
+          if (
+            comparisonV2 &&
+            currentSection === "sources" &&
+            !renderedSourceRegister &&
+            /source register/i.test(t.text)
+          ) {
+            renderedSourceRegister = true;
+            return (
+              <React.Fragment key={key}>
+                <p className="my-5 text-[17px] leading-[1.78] text-ink/84 sm:text-[17.5px]">
+                  {renderInline(t.tokens, refMap, evidenceStandard, key)}
+                </p>
+                <SourceRegisterV2 references={references} />
+              </React.Fragment>
+            );
+          }
+
           return (
             <p
               key={key}
-              className="my-5 text-[17px] leading-[1.78] text-ink/82 sm:text-[17.5px]"
+              className="my-5 text-[17px] leading-[1.78] text-ink/84 sm:text-[17.5px]"
             >
-              {renderInline(t.tokens, refMap, key)}
+              {renderInline(t.tokens, refMap, evidenceStandard, key)}
             </p>
           );
         }
 
         case "blockquote": {
           const t = token as Tokens.Blockquote;
+
+          // K3 — Evidence Key Box rendered dynamically from evidence-standard.json
+          if (comparisonV2 && evidenceStandard && isEvidenceKeyBlockquote(t)) {
+            return <EvidenceKeyBox key={key} standard={evidenceStandard} />;
+          }
+
           const callout = parseCallout(t);
           if (callout) {
             const style = CALLOUT_KINDS[callout.kind];
@@ -440,7 +544,7 @@ export function ArticleProse({
           return (
             <blockquote
               key={key}
-              className="my-9 border-l-2 border-tide pl-6 font-serif text-[1.2rem] italic leading-[1.55] text-ink-900 sm:text-[1.3rem] [&>p]:my-2 [&>p]:font-serif [&>p]:text-inherit [&>p]:leading-inherit"
+              className="my-9 border-l-2 border-signal pl-6 font-serif text-[1.2rem] italic leading-[1.55] text-ink-900 sm:text-[1.3rem] [&>p]:my-2 [&>p]:font-serif [&>p]:text-inherit [&>p]:leading-inherit"
             >
               {renderBlocks(t.tokens, `${key}-bq`)}
             </blockquote>
@@ -450,12 +554,17 @@ export function ArticleProse({
         case "list": {
           const t = token as Tokens.List;
           const ListTag = t.ordered ? "ol" : "ul";
-          return (
+
+          // K11 — Verdict callout styling for #what-the-evidence-tells-us
+          const isVerdictList =
+            Boolean(comparisonV2) &&
+            currentSection === "what-the-evidence-tells-us";
+
+          const listElement = (
             <ListTag
-              key={key}
-              className={`my-6 space-y-2.5 pl-6 text-[17px] leading-[1.75] text-ink/82 sm:text-[17.5px] ${
+              className={`my-6 space-y-2.5 pl-6 text-[17px] leading-[1.75] text-ink/84 sm:text-[17.5px] ${
                 t.ordered
-                  ? "list-decimal marker:font-mono marker:text-[13px] marker:text-tide-deep"
+                  ? "list-decimal marker:font-mono marker:text-[13px] marker:text-signal"
                   : "list-disc marker:text-tide"
               }`}
             >
@@ -470,11 +579,13 @@ export function ArticleProse({
                             ? renderInline(
                                 st.tokens,
                                 refMap,
+                                evidenceStandard,
                                 `${key}-li-${iIdx}-${sIdx}`,
                               )
                             : renderAnnotatedText(
                                 st.text,
                                 refMap,
+                                evidenceStandard,
                                 `${key}-li-${iIdx}-${sIdx}`,
                               )}
                         </React.Fragment>
@@ -487,6 +598,7 @@ export function ArticleProse({
                           {renderInline(
                             sp.tokens,
                             refMap,
+                            evidenceStandard,
                             `${key}-li-${iIdx}-${sIdx}`,
                           )}
                         </React.Fragment>
@@ -502,10 +614,153 @@ export function ArticleProse({
               ))}
             </ListTag>
           );
+
+          if (isVerdictList) {
+            return (
+              <aside
+                key={key}
+                aria-label="What the evidence tells us"
+                className="my-7 rounded-xl border border-paper-line border-l-[3px] border-l-signal bg-ashvi-white px-5 py-4 sm:px-7 sm:py-5 [&>ul]:my-1"
+              >
+                {listElement}
+              </aside>
+            );
+          }
+
+          // K8 — Mount single-test AIMultiple coverage chart immediately after the ordered findings list in #tests
+          if (comparisonV2 && currentSection === "tests" && t.ordered) {
+            return (
+              <React.Fragment key={key}>
+                {listElement}
+                <SingleTestChartV2
+                  source={refMap["T01"]}
+                  references={refMap}
+                  evidenceStandard={evidenceStandard}
+                />
+              </React.Fragment>
+            );
+          }
+
+          return <React.Fragment key={key}>{listElement}</React.Fragment>;
         }
 
         case "table": {
           const t = token as Tokens.Table;
+
+          if (comparisonV2) {
+            // K4 — Quick Picks
+            if (currentSection === "quick-picks" && comparisonV2.picks.length) {
+              return (
+                <QuickPicksV2
+                  key={key}
+                  picks={comparisonV2.picks}
+                  products={comparisonV2.products}
+                  references={refMap}
+                  evidenceStandard={evidenceStandard}
+                />
+              );
+            }
+
+            // K6 — Evidence Coverage Diagram (second table inside #three-questions)
+            if (currentSection === "three-questions") {
+              threeQuestionsTableIndex += 1;
+              if (
+                threeQuestionsTableIndex === 2 &&
+                comparisonV2.test_coverage.length
+              ) {
+                const fallbackColumns = t.header.map((c) =>
+                  stripMarkdownText(c.text),
+                );
+                const fallbackRows = t.rows.map((r) =>
+                  r.map((c) => stripMarkdownText(c.text)),
+                );
+                return (
+                  <React.Fragment key={key}>
+                    <EvidenceCoverageDiagram
+                      rows={comparisonV2.test_coverage}
+                      coverageNote={comparisonV2.coverage_note ?? ""}
+                      references={refMap}
+                    />
+                    <details className="my-4 rounded-xl border border-paper-line bg-ashvi-white px-5 py-3.5">
+                      <summary className="cursor-pointer font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-signal">
+                        View full text table of test coverage (T01–T06)
+                      </summary>
+                      <ComparisonTable
+                        table={{
+                          id: "coverage-text-table",
+                          columns: fallbackColumns,
+                          rows: fallbackRows,
+                        }}
+                      />
+                    </details>
+                  </React.Fragment>
+                );
+              }
+            }
+
+            // K9 — Timeline
+            if (currentSection === "why-now" && comparisonV2.timeline.length) {
+              return (
+                <EditorialTimelineV2
+                  key={key}
+                  items={comparisonV2.timeline}
+                  references={refMap}
+                  evidenceStandard={evidenceStandard}
+                />
+              );
+            }
+
+            // K5 — Product comparison
+            if (currentSection === "compare" && comparisonV2.products.length) {
+              return (
+                <ProductComparisonV2
+                  key={key}
+                  products={comparisonV2.products}
+                  unresolvedMarker={comparisonV2.unresolved_marker}
+                  references={refMap}
+                  evidenceStandard={evidenceStandard}
+                />
+              );
+            }
+
+            // K7 — Claim vs Observed
+            if (currentSection === "approval" && comparisonV2.products.length) {
+              return (
+                <ClaimVsObservedV2
+                  key={key}
+                  products={comparisonV2.products}
+                  references={refMap}
+                  evidenceStandard={evidenceStandard}
+                />
+              );
+            }
+
+            // K10 — India status strip
+            if (currentSection === "india" && comparisonV2.products.length) {
+              return (
+                <IndiaStatusStripV2
+                  key={key}
+                  products={comparisonV2.products}
+                  unresolvedMarker={comparisonV2.unresolved_marker}
+                  references={refMap}
+                  evidenceStandard={evidenceStandard}
+                />
+              );
+            }
+
+            // K12 — Seven-measure observational scorecard
+            if (currentSection === "start-safely") {
+              const measures: ObservationalMeasure[] = t.rows.map((row) => ({
+                measure: stripMarkdownText(row[0]?.text ?? ""),
+                whatToCount: stripMarkdownText(row[1]?.text ?? ""),
+                whatItTellsYou: stripMarkdownText(row[2]?.text ?? ""),
+              }));
+              return (
+                <ObservationalScorecard key={key} measures={measures} />
+              );
+            }
+          }
+
           const columns = t.header.map((cell) => stripMarkdownText(cell.text));
           const rows = t.rows.map((row) =>
             row.map((cell) => stripMarkdownText(cell.text)),

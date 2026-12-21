@@ -1,18 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { marked, type Token, type Tokens } from "marked";
-import { parseInlineAnnotations } from "./evidence";
+import { sha256Lf } from "./adapter";
+import {
+  isEvidenceCategoryActive,
+  parseInlineAnnotations,
+} from "./evidence";
 import {
   DEFAULT_INSIGHTS_DIR,
   getAllInsightSlugs,
   getInsightBySlug,
 } from "./loader";
 import { isValidSlug, sanitizeAssetPath, sanitizeHref } from "./sanitize";
-import {
-  INSIGHT_CATEGORIES,
-  INSIGHTS_SCHEMA_VERSION,
-  type InsightArticle,
-} from "./types";
+import { INSIGHT_CATEGORIES, type InsightArticle } from "./types";
 
 export type ValidationSeverity = "error" | "warning";
 
@@ -61,7 +61,10 @@ function walkTokens(tokens: Token[], visitor: (token: Token) => void) {
 
 export function validateInsightArticle(
   article: InsightArticle,
-  { publicRoot = path.join(process.cwd(), "public") }: { publicRoot?: string } = {},
+  {
+    insightsRoot = DEFAULT_INSIGHTS_DIR,
+    publicRoot = path.join(process.cwd(), "public"),
+  }: { insightsRoot?: string; publicRoot?: string } = {},
 ): ArticleValidationResult {
   const issues: ValidationIssue[] = [];
   const isPublished = article.status === "published";
@@ -75,16 +78,47 @@ export function validateInsightArticle(
     issues.push({ slug: article.slug, code, severity, message });
   };
 
-  // 1. Slug & Schema version
+  // 1. Slug & Manifest SHA-256 integrity (always hard error if manifest tampered!)
   if (!isValidSlug(article.slug)) {
     push("INVALID_SLUG", "error", `Slug "${article.slug}" is not URL-safe.`);
   }
-  if (article.schemaVersion !== INSIGHTS_SCHEMA_VERSION) {
-    push(
-      "UNSUPPORTED_SCHEMA",
-      publishSeverity,
-      `Schema version "${article.schemaVersion}" does not match expected "${INSIGHTS_SCHEMA_VERSION}".`,
-    );
+
+  if (article.manifest) {
+    if (article.manifest.validator !== "pass") {
+      push(
+        "MANIFEST_VALIDATOR_FAIL",
+        "error",
+        `publish-manifest.json validator="${article.manifest.validator}" (expected "pass").`,
+      );
+    }
+    if (isPublished && article.manifest.publication_approved !== true) {
+      push(
+        "PUBLICATION_NOT_APPROVED",
+        "error",
+        "Article cannot be published while publish-manifest.json has publication_approved: false.",
+      );
+    }
+
+    const dirPath = path.join(insightsRoot, article.slug);
+    for (const [role, entry] of Object.entries(article.manifest.files ?? {})) {
+      const target = path.join(dirPath, entry.name);
+      if (!fs.existsSync(target)) {
+        push(
+          "MANIFEST_FILE_MISSING",
+          "error",
+          `Manifest file "${entry.name}" (${role}) is missing.`,
+        );
+        continue;
+      }
+      const digest = sha256Lf(fs.readFileSync(target, "utf8"));
+      if (digest !== entry.sha256) {
+        push(
+          "MANIFEST_HASH_MISMATCH",
+          "error",
+          `SHA-256 mismatch for "${entry.name}" (${role}). Do not hand-edit editorial bundle files; re-issue from editorial.`,
+        );
+      }
+    }
   }
 
   // 2. Required metadata
@@ -105,11 +139,11 @@ export function validateInsightArticle(
       `Unknown category "${String(article.category)}".`,
     );
   }
-  if (!ISO_DATE_RE.test(article.publishedAt)) {
+  if (isPublished && (!article.publishedAt || !ISO_DATE_RE.test(article.publishedAt))) {
     push(
       "INVALID_DATE",
-      publishSeverity,
-      `Invalid publishedAt date "${article.publishedAt}" (expected YYYY-MM-DD).`,
+      "error",
+      `Published article requires a valid ISO publishedAt date (got "${String(article.publishedAt)}").`,
     );
   }
   if (article.updatedAt && !ISO_DATE_RE.test(article.updatedAt)) {
@@ -122,7 +156,7 @@ export function validateInsightArticle(
   if (!article.author?.name?.trim()) {
     push("MISSING_AUTHOR", publishSeverity, "Author profile name is required.");
   }
-  if (isPublished && !article.disclosure?.sponsorship?.trim()) {
+  if (isPublished && !article.disclosureLine?.trim()) {
     push(
       "MISSING_DISCLOSURE",
       "error",
@@ -136,22 +170,25 @@ export function validateInsightArticle(
     push(
       "UNRESOLVED_BLOCKERS",
       publishSeverity,
-      `${unresolvedBlockers.length} unresolved publication blocker(s) in BLOCKERS.md: ${unresolvedBlockers
-        .map((b) => `"${b.text}"`)
-        .join("; ")}`,
+      `${unresolvedBlockers.length} unresolved publication blocker(s) in BLOCKERS.md.`,
     );
   }
 
   // 4. Placeholder markers cannot ship in published articles
-  if (isPublished && /\[Placeholder\b/i.test(`${article.title}\n${article.excerpt}\n${article.content}`)) {
+  if (
+    isPublished &&
+    /\[(?:Placeholder|publish date)\b/i.test(
+      `${article.title}\n${article.excerpt}\n${article.content}`,
+    )
+  ) {
     push(
       "PLACEHOLDER_TEXT_IN_PUBLISHED",
       "error",
-      "Published article still contains '[Placeholder ...]' copy.",
+      "Published article still contains placeholder text.",
     );
   }
 
-  // 5. Missing visual assets (cover, ogImage, VISUALS.md, Markdown images)
+  // 5. Visual assets check
   if (article.coverImage?.src && !publicAssetExists(publicRoot, article.coverImage.src)) {
     push(
       "MISSING_COVER_ASSET",
@@ -183,7 +220,7 @@ export function validateInsightArticle(
     }
   }
 
-  // 6. Source reference validation & inline evidence check
+  // 6. Source references & active evidence categories (enforces disabled AshviTech experiment!)
   const knownSourceIds = new Set(article.references.map((r) => r.id));
 
   const checkSourceIds = (ids: string[] | undefined, context: string) => {
@@ -192,13 +229,16 @@ export function validateInsightArticle(
         push(
           "INVALID_SOURCE_REF",
           publishSeverity,
-          `Source citation "[${id}]" in ${context} does not exist in SOURCES.md / references.`,
+          `Source citation "[${id}]" in ${context} does not exist in source register.`,
         );
       }
     }
   };
 
-  for (const seg of parseInlineAnnotations(article.content)) {
+  for (const seg of parseInlineAnnotations(
+    article.content,
+    article.evidenceStandard,
+  )) {
     if (seg.type !== "annotation") continue;
     checkSourceIds(seg.sourceIds, "ARTICLE.md");
     for (const unknownEv of seg.unknownEvidenceIds) {
@@ -208,20 +248,57 @@ export function validateInsightArticle(
         `Unknown evidence category "${unknownEv}" in "${seg.raw}".`,
       );
     }
+    for (const inactiveEv of seg.inactiveEvidenceIds) {
+      push(
+        "INACTIVE_EVIDENCE_CATEGORY",
+        "error",
+        `Reserved/inactive evidence category "${inactiveEv}" cannot be used until activated in evidence-standard.json.`,
+      );
+    }
   }
 
-  // Check structured block source references
-  for (const rec of Object.values(article.blocks.recommendations)) {
-    for (const item of rec.items) {
-      checkSourceIds(item.sources, `recommendations:${rec.id}`);
+  // Check comparison.json v2 source references & active labels
+  if (article.comparisonV2) {
+    for (const p of article.comparisonV2.products ?? []) {
+      for (const [fieldKey, field] of Object.entries(p)) {
+        if (
+          field &&
+          typeof field === "object" &&
+          "sources" in field &&
+          Array.isArray(field.sources)
+        ) {
+          checkSourceIds(field.sources, `comparison.json:products.${p.id}.${fieldKey}`);
+          if ("label" in field && typeof field.label === "string") {
+            if (!isEvidenceCategoryActive(field.label, article.evidenceStandard)) {
+              push(
+                "INACTIVE_EVIDENCE_CATEGORY",
+                "error",
+                `Inactive/unknown evidence label "${field.label}" in products.${p.id}.${fieldKey}.`,
+              );
+            }
+          }
+        }
+      }
     }
+    for (const item of article.comparisonV2.timeline ?? []) {
+      checkSourceIds(item.sources, `comparison.json:timeline(${item.date})`);
+    }
+    for (const pick of article.comparisonV2.picks ?? []) {
+      checkSourceIds(pick.sources, `comparison.json:picks`);
+    }
+    for (const f of article.comparisonV2.test_findings ?? []) {
+      checkSourceIds(f.sources, `comparison.json:test_findings`);
+    }
+  }
+
+  // Check v1 structured blocks if present
+  for (const rec of Object.values(article.blocks.recommendations)) {
+    for (const item of rec.items) checkSourceIds(item.sources, `recommendations:${rec.id}`);
   }
   for (const comp of Object.values(article.blocks.comparisons)) {
     for (const row of Object.values(comp.cells)) {
       for (const cell of Object.values(row)) {
-        if (typeof cell !== "string") {
-          checkSourceIds(cell.sources, `comparison:${comp.id}`);
-        }
+        if (typeof cell !== "string") checkSourceIds(cell.sources, `comparison:${comp.id}`);
       }
     }
   }
@@ -242,9 +319,11 @@ export function validateInsightArticle(
   const validAnchors = new Set<string>([
     ...article.toc.map((t) => t.id),
     "references",
+    "sources",
     "methodology",
     "changelog",
     ...article.references.map((r) => `ref-${r.id}`),
+    ...article.references.map((r) => `source-${r.id}`),
   ]);
 
   const tokens = marked.lexer(article.content, { gfm: true });
@@ -289,7 +368,7 @@ export function validateInsightArticle(
     }
   });
 
-  // 8. Structured block embed directives must resolve to real data blocks
+  // 8. Structured block embeds (v1 syntax)
   for (const match of article.content.matchAll(BLOCK_DIRECTIVE_RE)) {
     const kind = match[1]?.toLowerCase() ?? "table";
     const id = match[2] ?? match[3];
@@ -307,7 +386,7 @@ export function validateInsightArticle(
       push(
         "MISSING_DATA_BLOCK",
         publishSeverity,
-        `Block embed "<!-- block:${kind}:${id} -->" was not found in comparison.json / data.json.`,
+        `Block embed "<!-- block:${kind}:${id} -->" was not found in data payload.`,
       );
     }
   }
@@ -352,7 +431,7 @@ export function validateAllInsights({
       });
       continue;
     }
-    results.push(validateInsightArticle(article, { publicRoot }));
+    results.push(validateInsightArticle(article, { insightsRoot, publicRoot }));
   }
 
   return {

@@ -118,10 +118,14 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11.5px] uppercase tracking-[0.13em] text-mute">
                 <span>{featured.author.name}</span>
-                <span aria-hidden="true">·</span>
-                <time dateTime={featured.publishedAt}>
-                  {formatInsightDate(featured.publishedAt)}
-                </time>
+                {featured.publishedAt ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <time dateTime={featured.publishedAt}>
+                      {formatInsightDate(featured.publishedAt)}
+                    </time>
+                  </>
+                ) : null}
                 <span aria-hidden="true">·</span>
                 <span>{featured.readingTimeMinutes} min read</span>
               </div>
@@ -145,7 +149,7 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
             {featured.coverImage ? (
               <Link
                 href={`/insights/${featured.slug}`}
-                className="group block overflow-hidden rounded-2xl border border-paper-line bg-ink-900"
+                className="group block overflow-hidden rounded-2xl border border-paper-line bg-ashvi-white"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- article cover artwork */}
                 <img
@@ -168,12 +172,14 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
             <li key={article.slug} className="py-9 md:py-11">
               <article className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-mute md:flex-col md:items-start md:pt-1.5">
-                  <span className="text-tide-deep">
+                  <span className="text-signal">
                     {INSIGHT_CATEGORIES[article.category].shortLabel}
                   </span>
-                  <time dateTime={article.publishedAt}>
-                    {formatInsightDate(article.publishedAt)}
-                  </time>
+                  {article.publishedAt ? (
+                    <time dateTime={article.publishedAt}>
+                      {formatInsightDate(article.publishedAt)}
+                    </time>
+                  ) : null}
                   <span>{article.readingTimeMinutes} min read</span>
                 </div>
 
@@ -199,7 +205,7 @@ export function InsightsIndexClient({ articles }: InsightsIndexClientProps) {
         </ul>
       ) : !featured ? (
         <div className="py-16 md:py-20">
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-tide-deep">
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-signal">
             {selected === "all"
               ? "Forthcoming Publications"
               : INSIGHT_CATEGORIES[selected].label}

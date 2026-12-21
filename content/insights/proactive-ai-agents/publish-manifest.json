@@ -1,0 +1,25 @@
+{
+  "publication": "insights/proactive-ai-agents",
+  "contract": "creative/editorial/PUBLISHING_CONTRACT.md",
+  "standard_version": "1.1",
+  "facts_checked": "2026-12-21",
+  "validated_at": "2026-12-21T10:36:06+00:00",
+  "validator": "pass",
+  "publication_approved": false,
+  "robots": "noindex,nofollow",
+  "hash": "sha256 of the UTF-8 text with CRLF normalised to LF",
+  "files": {
+    "article": {
+      "name": "ARTICLE.md",
+      "sha256": "f33ec2495523d1c8bf31e140847d624e2b633f0ef3a092f7b12b8061ff35ddcc"
+    },
+    "data": {
+      "name": "comparison.json",
+      "sha256": "d7a5cfbd38a1d2cd05ffd856e398529b34a085c4fdc6792d0f92f36644b70f66"
+    },
+    "standard": {
+      "name": "evidence-standard.json",
+      "sha256": "eef8d16a954fda973e36e8e3b280ff0c5174ccad7d5decf4ecf9ae5fdecab6c8"
+    }
+  }
+}

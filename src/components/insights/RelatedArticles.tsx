@@ -41,7 +41,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
           <div className="mt-10 grid gap-8 border-t border-paper-line pt-8 md:grid-cols-2 lg:grid-cols-3">
             {articles.map((item) => (
               <article key={item.slug} className="flex flex-col">
-                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-tide-deep">
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-signal">
                   {INSIGHT_CATEGORIES[item.category].shortLabel}
                 </p>
                 <h3 className="mt-2.5 font-serif text-[1.3rem] font-medium leading-[1.25] tracking-[-0.015em] text-ink-900">
@@ -56,10 +56,15 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
                   {item.excerpt}
                 </p>
                 <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.13em] text-mute">
-                  <time dateTime={item.publishedAt}>
-                    {formatInsightDate(item.publishedAt)}
-                  </time>{" "}
-                  · {item.readingTimeMinutes} min read
+                  {item.publishedAt ? (
+                    <>
+                      <time dateTime={item.publishedAt}>
+                        {formatInsightDate(item.publishedAt)}
+                      </time>{" "}
+                      ·{" "}
+                    </>
+                  ) : null}
+                  {item.readingTimeMinutes} min read
                 </p>
               </article>
             ))}
@@ -67,7 +72,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
         ) : (
           <div className="mt-8 grid gap-6 border-t border-paper-line pt-8 md:grid-cols-2">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-tide-deep">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-signal">
                 Research &amp; Inquiry
               </p>
               <h3 className="mt-2 font-serif text-[1.3rem] font-medium text-ink-900">
@@ -81,7 +86,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
               </p>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-tide-deep">
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-signal">
                 Venture &amp; Transformation
               </p>
               <h3 className="mt-2 font-serif text-[1.3rem] font-medium text-ink-900">

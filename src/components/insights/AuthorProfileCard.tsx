@@ -47,7 +47,7 @@ export function AuthorProfileCard({ author }: AuthorProfileCardProps) {
             <h2 className="font-serif text-[1.25rem] font-medium tracking-[-0.015em] text-ink-900">
               {author.name}
             </h2>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-tide-deep">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-signal">
               {author.role}
             </span>
           </div>

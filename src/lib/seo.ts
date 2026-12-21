@@ -111,8 +111,8 @@ type ArticleSeoInput = {
   title: string;
   description: string;
   path: string;
-  publishedAt: string;
-  updatedAt?: string;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
   authorName: string;
   section: string;
   tags?: string[];
@@ -156,8 +156,10 @@ export function buildArticleMetadata({
       title: `${title} | ${SITE_NAME}`,
       description,
       url,
-      publishedTime: publishedAt,
-      modifiedTime: updatedAt ?? publishedAt,
+      ...(publishedAt ? { publishedTime: publishedAt } : {}),
+      ...(updatedAt || publishedAt
+        ? { modifiedTime: updatedAt ?? publishedAt ?? undefined }
+        : {}),
       authors: [authorName],
       section,
       tags,
@@ -186,7 +188,10 @@ export function articleJsonLd({
   publishedAt,
   updatedAt,
   authorName,
+  authorRole,
   authorUrl,
+  authorType = "Person",
+  inLanguage = "en-IN",
   section,
   tags,
   image,
@@ -198,7 +203,10 @@ export function articleJsonLd({
   publishedAt: string;
   updatedAt?: string;
   authorName: string;
+  authorRole?: string;
   authorUrl?: string;
+  authorType?: "Person" | "Organization";
+  inLanguage?: string;
   section: string;
   tags?: string[];
   image?: string;
@@ -217,6 +225,7 @@ export function articleJsonLd({
     headline: title,
     description,
     url,
+    inLanguage,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
@@ -228,8 +237,9 @@ export function articleJsonLd({
     wordCount,
     image: [imageUrl],
     author: {
-      "@type": "Organization",
+      "@type": authorType,
       name: authorName,
+      jobTitle: authorType === "Person" ? authorRole : undefined,
       url: authorUrl ? absoluteUrl(authorUrl) : SITE_ORIGIN,
     },
     publisher: {

@@ -15,6 +15,13 @@ const MILESTONE_TYPE_META: Record<
   standard: { label: "Standard", marker: "bg-ink-900/60" },
   inflection: { label: "Inflection", marker: "bg-tide ring-4 ring-tide/20" },
   policy: { label: "Policy", marker: "bg-mute" },
+  precedent: { label: "Precedent", marker: "bg-mute" },
+  beta: { label: "Beta", marker: "bg-ink-900/55" },
+  preview: { label: "Preview", marker: "bg-ink-900/65" },
+  launch: { label: "Launch", marker: "bg-signal" },
+  expansion: { label: "Expansion", marker: "bg-tide" },
+  ga: { label: "General availability", marker: "bg-ink-900" },
+  restriction: { label: "Restriction", marker: "bg-amber-700" },
 };
 
 type MilestoneTimelineProps = {

@@ -328,3 +328,41 @@ body {
     stroke-dashoffset: 0;
   }
 }
+
+/* Insights A4 print stylesheet — clean scorecard & article print without chrome */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  header[role="banner"],
+  footer,
+  .insights-no-print {
+    display: none !important;
+  }
+
+  body,
+  .bg-paper {
+    background: #ffffff !important;
+    color: #021336 !important;
+  }
+
+  article {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .insights-scorecard {
+    break-inside: avoid;
+    border: 1px solid #021336 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  .insights-scorecard table {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 10.5pt !important;
+  }
+}

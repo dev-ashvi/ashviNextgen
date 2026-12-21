@@ -27,6 +27,7 @@ function toSummary(article: InsightArticle): InsightSummary {
     ogImage: article.ogImage,
     featured: article.featured,
     status: article.status,
+    lang: article.lang,
   };
 }
 
@@ -82,8 +83,8 @@ export function getAllInsightsIncludingUnpublished(
   }
 
   return summaries.sort((a, b) => {
-    const da = new Date(a.publishedAt).getTime();
-    const db = new Date(b.publishedAt).getTime();
+    const da = new Date(a.publishedAt ?? a.factsCheckedAt ?? "1970-01-01").getTime();
+    const db = new Date(b.publishedAt ?? b.factsCheckedAt ?? "1970-01-01").getTime();
     return db - da;
   });
 }

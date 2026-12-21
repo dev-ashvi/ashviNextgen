@@ -9,10 +9,13 @@ import {
   canAccessInsightStatus,
   createPreviewCookieToken,
   isPreviewCookieValid,
-  verifyPreviewSecret,
+  isProtectedVercelPreview,
+  verifyPreviewAuthorization,
 } from "./access";
 import {
   EVIDENCE_CATEGORIES,
+  expandSourceIds,
+  formatSourceIdsCompact,
   normalizeEvidenceCategory,
   parseInlineAnnotations,
 } from "./evidence";
@@ -28,6 +31,7 @@ import { isValidSlug, sanitizeAssetPath, sanitizeHref } from "./sanitize";
 import {
   createHeadingIdAllocator,
   estimateReadingTimeMinutes,
+  parseHeadingWithAnchor,
   slugifyHeading,
 } from "./utils";
 import { validateInsightArticle } from "./validator";
@@ -48,46 +52,114 @@ function makeTempPackage(
   };
 }
 
-describe("Canonical Editorial Package Adapter (Schema v1.0)", () => {
-  it("loads proactive-ai-agents directly from ARTICLE.md + METADATA.md + SOURCES.md + comparison.json", () => {
+describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () => {
+  it("loads the unmodified Rev 2.1 bundle with verified SHA-256 hashes, Schema v2 data, and founder metadata", () => {
     expect(getAllInsightSlugs()).toContain("proactive-ai-agents");
 
     const article = getInsightBySlug("proactive-ai-agents");
     expect(article).not.toBeNull();
     expect(article?.packageFormat).toBe("editorial-package");
-    expect(article?.schemaVersion).toBe("1.0");
+    expect(article?.schemaVersion).toBe("2");
+    expect(article?.status).toBe("review");
     expect(article?.category).toBe("guides");
-    expect(article?.status).toBe("placeholder");
-    expect(article?.coverImage?.visualLanguage).toBe("L3");
-    expect(article?.disclosure?.sponsorship).toBeTruthy();
-    expect(article?.methodology?.limitations.length).toBeGreaterThanOrEqual(2);
-    expect(article?.references.map((r) => r.id)).toEqual(["S1", "S2", "S3"]);
-    expect(article?.blockers.length).toBeGreaterThanOrEqual(3);
-    expect(article?.blockers.every((b) => !b.resolved)).toBe(true);
-    expect(article?.changelog.length).toBeGreaterThanOrEqual(1);
+    expect(article?.subtype).toBe("practical-guide");
+    expect(article?.lang).toBe("en-IN");
+    expect(article?.author.name).toBe("Apoorv Agrawal");
+    expect(article?.author.role).toBe("Founder, AshviTech");
+    expect(article?.factsCheckedAt).toBe("2026-12-21");
+    expect(article?.publishedAt).toBeNull();
+    expect(article?.coverImage).toBeUndefined(); // type-only staging treatment; no substitute artwork
 
-    // Structured data-driven blocks
-    expect(Object.keys(article?.blocks.recommendations ?? {})).toContain(
-      "quick-recommendations-placeholder",
+    // Manifest integrity gate
+    expect(article?.manifest?.publication_approved).toBe(false);
+    expect(article?.manifest?.validator).toBe("pass");
+    expect(article?.manifest?.files.article.name).toBe("ARTICLE.md");
+    expect(article?.manifest?.files.data.name).toBe("comparison.json");
+    expect(article?.manifest?.files.standard.name).toBe("evidence-standard.json");
+
+    // Schema v2 structured data
+    expect(article?.comparisonV2?.products).toHaveLength(6);
+    expect(article?.comparisonV2?.timeline).toHaveLength(12);
+    expect(article?.comparisonV2?.picks).toHaveLength(7);
+    expect(article?.comparisonV2?.test_coverage).toHaveLength(6);
+    expect(article?.references).toHaveLength(
+      Object.keys(article?.comparisonV2?.sources ?? {}).length,
     );
-    expect(Object.keys(article?.blocks.comparisons ?? {})).toContain(
-      "system-matrix-placeholder",
+    expect(article?.references.length).toBeGreaterThanOrEqual(40);
+
+    // Evidence standard: 7 active categories, AshviTech experiment disabled
+    const activeCats = (article?.evidenceStandard?.categories ?? []).filter(
+      (c) => c.active,
     );
-    expect(Object.keys(article?.blocks.findings ?? {})).toContain(
-      "core-findings-placeholder",
+    const inactiveCats = (article?.evidenceStandard?.categories ?? []).filter(
+      (c) => !c.active,
     );
-    expect(Object.keys(article?.blocks.charts ?? {})).toContain(
-      "evidence-signal-placeholder",
+    expect(activeCats).toHaveLength(7);
+    expect(inactiveCats.map((c) => c.label)).toEqual(["AshviTech experiment"]);
+
+    // Guaranteed stable anchors from METADATA.md
+    const tocIds = new Set((article?.toc ?? []).map((t) => t.id));
+    for (const anchor of [
+      "summary",
+      "quick-picks",
+      "what-it-means",
+      "three-questions",
+      "why-now",
+      "compare",
+      "products",
+      "tests",
+      "what-the-evidence-tells-us",
+      "approval",
+      "when-to-use-each",
+      "india",
+      "limitations",
+      "start-safely",
+      "sources",
+      "changelog",
+    ]) {
+      expect(tocIds.has(anchor)).toBe(true);
+    }
+
+    // Open blockers in BLOCKERS.md Section A must remain unresolved
+    const openBlockers = (article?.blockers ?? []).filter((b) => !b.resolved);
+    expect(openBlockers.length).toBeGreaterThanOrEqual(7);
+
+    // Validation passes cleanly (0 errors) for review status
+    const validation = validateInsightArticle(article!);
+    expect(validation.valid).toBe(true);
+    expect(
+      validation.issues.filter((i) => i.severity === "error"),
+    ).toHaveLength(0);
+  });
+
+  it("fails validation with MANIFEST_HASH_MISMATCH if canonical ARTICLE.md is tampered", () => {
+    const srcDir = path.join(
+      process.cwd(),
+      "content",
+      "insights",
+      "proactive-ai-agents",
     );
-    expect(Object.keys(article?.blocks.timelines ?? {})).toContain(
-      "milestone-timeline-placeholder",
-    );
-    expect(Object.keys(article?.blocks.frameworks ?? {})).toContain(
-      "operating-model-placeholder",
-    );
-    expect(Object.keys(article?.blocks.scorecards ?? {})).toContain(
-      "readiness-scorecard-placeholder",
-    );
+    const files: Record<string, string> = {};
+    for (const name of fs.readdirSync(srcDir)) {
+      const full = path.join(srcDir, name);
+      if (fs.statSync(full).isFile()) {
+        files[name] = fs.readFileSync(full, "utf8");
+      }
+    }
+    // Tamper with ARTICLE.md
+    files["ARTICLE.md"] = `${files["ARTICLE.md"]}\nTampered line.\n`;
+
+    const tmp = makeTempPackage("proactive-ai-agents", files);
+    try {
+      const loaded = getInsightBySlug("proactive-ai-agents", tmp.root)!;
+      const result = validateInsightArticle(loaded, { insightsRoot: tmp.root });
+      expect(result.valid).toBe(false);
+      expect(result.issues.some((i) => i.code === "MANIFEST_HASH_MISMATCH")).toBe(
+        true,
+      );
+    } finally {
+      tmp.cleanup();
+    }
   });
 
   it("maps Technical Research cleanly as a subtype of Research", () => {
@@ -112,8 +184,8 @@ publishedAt: "2026-12-21"
   });
 });
 
-describe("Evidence Taxonomy & Inline Annotation Parser", () => {
-  it("registers all 7 required evidence categories plus AshviTech experiment", () => {
+describe("Evidence Taxonomy, Ranges & Inline Annotation Parser", () => {
+  it("registers all 7 required evidence categories plus disabled AshviTech experiment", () => {
     const required = [
       "primary-source",
       "company-claim",
@@ -134,53 +206,87 @@ describe("Evidence Taxonomy & Inline Annotation Parser", () => {
     );
   });
 
-  it("supports multiple sources and multiple evidence classifications on the same claim", () => {
+  it("expands en-dash and hyphen source ranges (T01–T06) and formats compactly", () => {
+    expect(expandSourceIds("T01–T06")).toEqual([
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+    ]);
+    expect(expandSourceIds("S01, S03, S08, S09, S12")).toEqual([
+      "S01",
+      "S03",
+      "S08",
+      "S09",
+      "S12",
+    ]);
+    expect(formatSourceIdsCompact(["T01", "T02", "T03", "T04", "T05", "T06"])).toBe(
+      "T01–T06",
+    );
+  });
+
+  it("parses Claude's inline [Label · IDs; Label · IDs] syntax and flags inactive AshviTech experiment", () => {
+    const article = getInsightBySlug("proactive-ai-agents")!;
+    const std = article.evidenceStandard;
+
     const segments = parseInlineAnnotations(
-      "Observed latency varied [S1, S2 | company-claim, independent-test, sources-disagree] and reflects design trade-offs {ev:our-analysis}.",
+      "Three are confirmed available [Primary source · S01, S03, S08, S09, S12; Reported · R24] and tested [Independent test · T01–T06]. [Our analysis]",
+      std,
     );
     const annotations = segments.filter((s) => s.type === "annotation");
-    expect(annotations).toHaveLength(2);
+    expect(annotations).toHaveLength(3);
 
     const first = annotations[0];
     if (first.type === "annotation") {
-      expect(first.sourceIds).toEqual(["S1", "S2"]);
-      expect(first.evidenceIds).toEqual([
-        "company-claim",
-        "independent-test",
-        "sources-disagree",
-      ]);
-      expect(first.unknownEvidenceIds).toEqual([]);
+      expect(first.pairs).toHaveLength(2);
+      expect(first.pairs[0].category).toBe("primary-source");
+      expect(first.pairs[0].sourceIds).toEqual(["S01", "S03", "S08", "S09", "S12"]);
+      expect(first.pairs[1].category).toBe("reported");
+      expect(first.pairs[1].sourceIds).toEqual(["R24"]);
     }
 
     const second = annotations[1];
     if (second.type === "annotation") {
-      expect(second.sourceIds).toEqual([]);
-      expect(second.evidenceIds).toEqual(["our-analysis"]);
+      expect(second.sourceIds).toEqual(["T01", "T02", "T03", "T04", "T05", "T06"]);
+      expect(second.evidenceIds).toEqual(["independent-test"]);
+    }
+
+    // Inactive category must be flagged
+    const inactiveSegs = parseInlineAnnotations(
+      "First-party test [AshviTech experiment · T01].",
+      std,
+    );
+    const inactiveAnn = inactiveSegs.find((s) => s.type === "annotation");
+    expect(inactiveAnn?.type).toBe("annotation");
+    if (inactiveAnn?.type === "annotation") {
+      expect(inactiveAnn.inactiveEvidenceIds).toEqual(["AshviTech experiment"]);
     }
   });
 
-  it("merges adjacent source citations and evidence tags into one claim annotation", () => {
+  it("retains backward compatibility with Schema v1.0 [S1 | label] and {ev:label}", () => {
     const segments = parseInlineAnnotations(
-      "Verified against docs [S1, S2] {ev:primary-source, ashvitech-experiment}.",
+      "Observed latency varied [S1, S2 | company-claim, independent-test, sources-disagree] and reflects trade-offs {ev:our-analysis}.",
     );
     const annotations = segments.filter((s) => s.type === "annotation");
-    expect(annotations).toHaveLength(1);
+    expect(annotations).toHaveLength(2);
     if (annotations[0].type === "annotation") {
       expect(annotations[0].sourceIds).toEqual(["S1", "S2"]);
       expect(annotations[0].evidenceIds).toEqual([
-        "primary-source",
-        "ashvitech-experiment",
+        "company-claim",
+        "independent-test",
+        "sources-disagree",
       ]);
     }
   });
 });
 
-describe("Publication Lifecycle & Protected Access Control", () => {
-  it("excludes unpublished states from public listings, static params, sitemap, and related articles", () => {
+describe("Publication Lifecycle & Hardened Preview Access Control", () => {
+  it("excludes review article from public listings, static params, sitemap, and related articles", () => {
     const unpublished = getAllInsightsIncludingUnpublished();
     expect(unpublished.some((a) => a.slug === "proactive-ai-agents")).toBe(true);
 
-    // Since proactive-ai-agents is currently `placeholder`, it must NOT leak publicly
     const published = getPublishedInsights();
     expect(published.some((a) => a.slug === "proactive-ai-agents")).toBe(false);
     expect(getPublishedInsightSlugs()).not.toContain("proactive-ai-agents");
@@ -191,65 +297,73 @@ describe("Publication Lifecycle & Protected Access Control", () => {
       "https://www.ashvi.tech/insights/proactive-ai-agents",
     );
 
-    const placeholderArticle = getInsightBySlug("proactive-ai-agents")!;
-    const related = getRelatedInsights(placeholderArticle, 3);
+    const reviewArticle = getInsightBySlug("proactive-ai-agents")!;
+    const related = getRelatedInsights(reviewArticle, 3);
     expect(related.every((r) => r.status === "published")).toBe(true);
   });
 
-  it("enforces server-side preview authentication for unpublished states in production", () => {
+  it("enforces short-lived signed tokens, rejects expired cookies, and hard-blocks previews in production", () => {
     const secret = "super-secret-staging-token-2026";
-    const validCookie = createPreviewCookieToken(secret);
+    const now = Date.now();
+    const validCookie = createPreviewCookieToken(secret, { nowMs: now });
+    const expiredCookie = createPreviewCookieToken(secret, {
+      nowMs: now - 2 * 60 * 60 * 1000, // 2 hours ago (> 1h TTL)
+    });
 
-    expect(verifyPreviewSecret(secret, secret)).toBe(true);
-    expect(verifyPreviewSecret("wrong-secret", secret)).toBe(false);
-    expect(verifyPreviewSecret("short", "short")).toBe(false);
-    expect(isPreviewCookieValid(validCookie, secret)).toBe(true);
-    expect(isPreviewCookieValid("tampered-cookie", secret)).toBe(false);
+    expect(verifyPreviewAuthorization(secret, secret, now)).toBe(true);
+    expect(verifyPreviewAuthorization(validCookie, secret, now)).toBe(true);
+    expect(verifyPreviewAuthorization(expiredCookie, secret, now)).toBe(false);
+    expect(verifyPreviewAuthorization("wrong-secret", secret, now)).toBe(false);
+    expect(verifyPreviewAuthorization("short", "short", now)).toBe(false);
 
-    // Published is always publicly accessible
+    expect(isPreviewCookieValid(validCookie, secret, now)).toBe(true);
+    expect(isPreviewCookieValid(expiredCookie, secret, now)).toBe(false);
+    expect(isPreviewCookieValid("tampered.cookie", secret, now)).toBe(false);
+
+    // Production deployment (`VERCEL_ENV === "production"`) ALWAYS denies unpublished previews
     expect(
-      canAccessInsightStatus("published", { nodeEnv: "production" }),
+      canAccessInsightStatus("review", {
+        nodeEnv: "production",
+        vercelEnv: "production",
+        previewCookieValue: validCookie,
+        envSecret: secret,
+        stagingPreviewEnabled: "true",
+        nowMs: now,
+      }),
+    ).toBe(false);
+
+    // Protected Vercel Preview allows review access when explicitly enabled
+    expect(isProtectedVercelPreview("preview", "true")).toBe(true);
+    expect(isProtectedVercelPreview("production", "true")).toBe(false);
+
+    // Non-production server with valid short-lived cookie allows review, denies missing/expired
+    expect(
+      canAccessInsightStatus("review", {
+        nodeEnv: "production",
+        vercelEnv: "preview",
+        previewCookieValue: validCookie,
+        envSecret: secret,
+        nowMs: now,
+      }),
     ).toBe(true);
-
-    // Unpublished states are DENIED in production without valid cookie
-    for (const status of [
-      "placeholder",
-      "draft",
-      "review",
-      "archived",
-    ] as const) {
-      expect(
-        canAccessInsightStatus(status, {
-          nodeEnv: "production",
-          previewCookieValue: undefined,
-          envSecret: secret,
-        }),
-      ).toBe(false);
-
-      expect(
-        canAccessInsightStatus(status, {
-          nodeEnv: "production",
-          previewCookieValue: "invalid",
-          envSecret: secret,
-        }),
-      ).toBe(false);
-
-      // Allowed ONLY with valid HMAC cookie
-      expect(
-        canAccessInsightStatus(status, {
-          nodeEnv: "production",
-          previewCookieValue: validCookie,
-          envSecret: secret,
-        }),
-      ).toBe(true);
-
-      // Allowed in local development
-      expect(
-        canAccessInsightStatus(status, {
-          nodeEnv: "development",
-        }),
-      ).toBe(true);
-    }
+    expect(
+      canAccessInsightStatus("review", {
+        nodeEnv: "production",
+        vercelEnv: "preview",
+        previewCookieValue: expiredCookie,
+        envSecret: secret,
+        nowMs: now,
+      }),
+    ).toBe(false);
+    expect(
+      canAccessInsightStatus("review", {
+        nodeEnv: "production",
+        vercelEnv: "preview",
+        previewCookieValue: undefined,
+        envSecret: secret,
+        nowMs: now,
+      }),
+    ).toBe(false);
   });
 });
 
@@ -265,7 +379,7 @@ describe("Security Hardening & Build-Time Validation", () => {
     expect(sanitizeHref("/insights/proactive-ai-agents")).toBe(
       "/insights/proactive-ai-agents",
     );
-    expect(sanitizeHref("#methodology")).toBe("#methodology");
+    expect(sanitizeHref("#when-to-use-each")).toBe("#when-to-use-each");
     expect(sanitizeHref("javascript:alert(1)")).toBeNull();
     expect(sanitizeHref("java\tscript:alert(1)")).toBeNull();
     expect(sanitizeHref("data:text/html,<script>alert(1)</script>")).toBeNull();
@@ -275,7 +389,9 @@ describe("Security Hardening & Build-Time Validation", () => {
     expect(sanitizeAssetPath("/insights/proactive-ai-agents/cover.webp")).toBe(
       "/insights/proactive-ai-agents/cover.webp",
     );
-    expect(sanitizeAssetPath("data:image/svg+xml,<svg onload=alert(1)>")).toBeNull();
+    expect(
+      sanitizeAssetPath("data:image/svg+xml,<svg onload=alert(1)>"),
+    ).toBeNull();
     expect(sanitizeAssetPath("/../secret.png")).toBeNull();
     expect(sanitizeAssetPath("//cdn.evil.com/x.png")).toBeNull();
 
@@ -303,7 +419,7 @@ coverImage:
   src: "/insights/broken-published/missing-cover.webp"
   alt: "Missing cover"
 ---`,
-      "ARTICLE.md": `## Introduction
+      "ARTICLE.md": `## Introduction {#intro}
 
 Claims referencing unknown source [S99 | primary-source] and unknown tag {ev:made-up-tag}.
 Broken [internal link](#does-not-exist) and unsafe [XSS link](javascript:alert(1)).
@@ -349,18 +465,27 @@ visuals:
     }
   });
 
-  it("validates navigation, heading IDs, and reading time cleanly", () => {
+  it("parses explicit {#id} heading anchors, preserves navigation, and excludes tables/tags from reading time", () => {
     expect(activeSection("/insights")).toBe("/insights");
     expect(activeSection("/insights/proactive-ai-agents")).toBe("/insights");
     expect(themeForPath("/insights")).toBe("light");
     expect(themeForPath("/insights/proactive-ai-agents")).toBe("light");
 
+    expect(parseHeadingWithAnchor("8. Which one for what {#when-to-use-each}")).toEqual({
+      text: "8. Which one for what",
+      explicitId: "when-to-use-each",
+    });
+
     expect(slugifyHeading("Methodology & Sources")).toBe(
       "methodology-and-sources",
     );
     const alloc = createHeadingIdAllocator();
-    expect(alloc("Overview")).toBe("overview");
-    expect(alloc("Overview")).toBe("overview-2");
-    expect(estimateReadingTimeMinutes("short note")).toBe(1);
+    expect(alloc("Overview").id).toBe("overview");
+    expect(alloc("Overview").id).toBe("overview-2");
+    expect(alloc("Ignored Title {#custom-anchor}")).toEqual({
+      id: "custom-anchor",
+      text: "Ignored Title",
+    });
+    expect(estimateReadingTimeMinutes("short note [Primary source · S01]")).toBe(1);
   });
 });

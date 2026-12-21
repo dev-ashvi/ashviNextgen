@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "insights:sync": "node scripts/sync-insights-bundle.mjs",
     "insights:validate": "node scripts/validate-insights.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

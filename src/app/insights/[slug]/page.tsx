@@ -12,6 +12,7 @@ import { TableOfContents } from "@/components/insights/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   canAccessInsightStatus,
+  isProtectedVercelPreview,
   PREVIEW_COOKIE_NAME,
 } from "@/lib/insights/access";
 import {
@@ -43,23 +44,20 @@ const UNPUBLISHED_LABELS: Record<Exclude<InsightStatus, "published">, string> = 
  * Only `published` articles are statically pre-rendered at build time.
  * Unpublished slugs execute dynamically on demand and are strictly gated by
  * server-side preview authorization (`canAccessInsightStatus`) — returning 404
- * for unauthorized requests in production.
+ * for unauthorized requests and always 404 in production.
  */
 export function generateStaticParams() {
   return getPublishedInsightSlugs().map((slug) => ({ slug }));
 }
 
 async function authorizeArticleAccess(status: InsightStatus): Promise<boolean> {
-  // Fast path: published articles never read draftMode or cookies, preserving SSG.
   if (status === "published") return true;
   if (process.env.NODE_ENV === "development") return true;
+  if (isProtectedVercelPreview()) return true;
 
-  // draftMode() is statically safe in Next.js 15; when disabled, return false
-  // immediately (HTTP 404) without triggering DYNAMIC_SERVER_USAGE.
   const { isEnabled: isDraftMode } = await draftMode();
   if (!isDraftMode) return false;
 
-  // Defense-in-depth: also verify the constant-time HMAC preview cookie.
   const cookieStore = await cookies();
   const token = cookieStore.get(PREVIEW_COOKIE_NAME)?.value;
   return canAccessInsightStatus(status, { previewCookieValue: token });
@@ -77,11 +75,11 @@ export async function generateMetadata({
 
   const categoryLabel = INSIGHT_CATEGORIES[article.category].label;
   const baseMeta = buildArticleMetadata({
-    title: article.title,
+    title: article.seoTitle ?? article.title,
     description: article.excerpt,
     path: `/insights/${article.slug}`,
-    publishedAt: article.publishedAt,
-    updatedAt: article.updatedAt,
+    publishedAt: article.publishedAt ?? undefined,
+    updatedAt: article.updatedAt ?? undefined,
     authorName: article.author.name,
     section: categoryLabel,
     tags: article.tags,
@@ -99,6 +97,24 @@ export async function generateMetadata({
   return baseMeta;
 }
 
+/**
+ * Concept C type-only hero headline treatment (approved temporary staging
+ * treatment until original hero artwork is supplied separately).
+ * Splits on `: ` so the hinge clause renders in Newsreader Italic.
+ */
+function HeroTitle({ title }: { title: string }) {
+  const idx = title.indexOf(": ");
+  if (idx === -1) return <>{title}</>;
+  const lead = title.slice(0, idx + 1);
+  const hinge = title.slice(idx + 2);
+  return (
+    <>
+      <span>{lead} </span>
+      <em className="font-normal italic text-ink-900">{hinge}</em>
+    </>
+  );
+}
+
 export default async function InsightArticlePage({ params }: PageProps) {
   const { slug } = await params;
   const article = getInsightBySlug(slug);
@@ -112,26 +128,30 @@ export default async function InsightArticlePage({ params }: PageProps) {
   const related = getRelatedInsights(article, 3);
   const wordCount = countWords(article.content);
   const isUnpublished = article.status !== "published";
-  const isDimensionalCover = article.coverImage?.visualLanguage === "L3";
+  const isV2Package = Boolean(article.comparisonV2);
 
+  // Build TOC without duplicating #sources or #changelog already inside ARTICLE.md
+  const existingIds = new Set(article.toc.map((t) => t.id));
   const tocItems = [...article.toc];
-  if (article.methodology || article.disclosure) {
-    tocItems.push({
-      id: "methodology",
-      text: "Methodology & Disclosure",
-      level: 2,
-    });
-  }
-  if (article.references.length > 0) {
-    tocItems.push({ id: "references", text: "References", level: 2 });
-  }
-  if (article.changelog.length > 0) {
-    tocItems.push({ id: "changelog", text: "Changelog", level: 2 });
+  if (!isV2Package) {
+    if ((article.methodology || article.disclosure) && !existingIds.has("methodology")) {
+      tocItems.push({
+        id: "methodology",
+        text: "Methodology & Disclosure",
+        level: 2,
+      });
+    }
+    if (article.references.length > 0 && !existingIds.has("references")) {
+      tocItems.push({ id: "references", text: "References", level: 2 });
+    }
+    if (article.changelog.length > 0 && !existingIds.has("changelog")) {
+      tocItems.push({ id: "changelog", text: "Changelog", level: 2 });
+    }
   }
 
   return (
-    <div className="bg-paper text-ink">
-      {!isUnpublished ? (
+    <div lang={article.lang ?? "en-IN"} className="bg-paper text-ink">
+      {!isUnpublished && article.publishedAt ? (
         <JsonLd
           data={[
             articleJsonLd({
@@ -139,9 +159,12 @@ export default async function InsightArticlePage({ params }: PageProps) {
               description: article.excerpt,
               path: `/insights/${article.slug}`,
               publishedAt: article.publishedAt,
-              updatedAt: article.updatedAt,
+              updatedAt: article.updatedAt ?? undefined,
               authorName: article.author.name,
+              authorRole: article.author.role,
               authorUrl: article.author.url,
+              authorType: "Person",
+              inLanguage: article.lang ?? "en-IN",
               section: categoryMeta.label,
               tags: article.tags,
               image: article.ogImage,
@@ -156,12 +179,12 @@ export default async function InsightArticlePage({ params }: PageProps) {
         />
       ) : null}
 
-      <article className="pt-[calc(84px+2.5rem)] pb-20 md:pt-[calc(84px+4rem)] md:pb-28">
+      <article className="pt-[calc(84px+1.75rem)] pb-20 md:pt-[calc(84px+3rem)] md:pb-28">
         <div className="shell">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 font-mono text-[11.5px] uppercase tracking-[0.15em] text-mute"
+            className="insights-no-print flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-mute"
           >
             <Link
               href="/insights"
@@ -170,7 +193,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
               Insights
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="text-tide-deep">{categoryMeta.label}</span>
+            <span className="font-medium text-signal">{categoryMeta.label}</span>
             {article.subtype ? (
               <>
                 <span aria-hidden="true">/</span>
@@ -179,61 +202,85 @@ export default async function InsightArticlePage({ params }: PageProps) {
             ) : null}
           </nav>
 
-          {/* Authorized staging/dev status indicator (never used as access control) */}
+          {/* Authorized staging/dev status banner */}
           {article.status !== "published" ? (
             <div
               role="status"
-              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink-900/15 bg-ashvi-white px-5 py-3.5 text-[13.5px] text-ink"
+              className="insights-no-print mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-paper-line bg-ashvi-white px-5 py-3 text-[13px] text-ink"
             >
               <div>
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-tide-deep">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.15em] text-signal">
                   {UNPUBLISHED_LABELS[article.status]}
                 </span>
-                <p className="mt-0.5 text-ink/75">
-                  Authorized preview only. This route returns HTTP 404 publicly
-                  and is excluded from listings, sitemaps, and search indexing.
+                <p className="mt-0.5 text-ink/78">
+                  Staging review build only. Noindex, uncached, and inaccessible
+                  in production.
                 </p>
               </div>
-              <a
-                href="/api/insights/preview?exit=1"
-                className="font-mono text-[11px] uppercase tracking-[0.13em] text-signal underline underline-offset-4 hover:text-ink-900"
-              >
-                Exit preview
-              </a>
+              {!isProtectedVercelPreview() ? (
+                <a
+                  href="/api/insights/preview?exit=1"
+                  className="font-mono text-[11px] uppercase tracking-[0.13em] text-signal underline underline-offset-4 hover:text-ink-900"
+                >
+                  Exit preview
+                </a>
+              ) : null}
             </div>
           ) : null}
 
-          {/* Article Header (L1 Editorial Typography) */}
-          <header className="mt-8 max-w-[48rem]">
-            <h1 className="font-serif text-[clamp(2.1rem,1.25rem+2.8vw,3.45rem)] font-medium leading-[1.08] tracking-[-0.028em] text-ink-900 [font-variation-settings:'opsz'_72]">
-              {article.title}
+          {/* K1 — Paper-theme Editorial Hero (Concept C type-only staging treatment when coverImage absent) */}
+          <header className="mt-7 max-w-[49rem] border-b border-paper-line pb-7 md:mt-9 md:pb-8">
+            <h1 className="font-serif text-[clamp(2rem,1.2rem+2.7vw,3.35rem)] font-medium leading-[1.09] tracking-[-0.026em] text-ink-900 [font-variation-settings:'opsz'_72]">
+              <HeroTitle title={article.title} />
             </h1>
 
             {article.subtitle ? (
-              <p className="mt-5 font-serif text-[clamp(1.2rem,1.02rem+0.55vw,1.5rem)] leading-[1.42] text-ink/75">
+              <p className="mt-4 max-w-[44rem] font-serif text-[clamp(1.12rem,0.98rem+0.48vw,1.38rem)] leading-[1.48] text-ink/78">
                 {article.subtitle}
               </p>
             ) : null}
 
             {/* Metadata & Share Row */}
-            <div className="mt-8 flex flex-col gap-5 border-y border-paper-line py-5 sm:flex-row sm:items-center sm:justify-between">
-              <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px]">
+            <div className="mt-6 flex flex-col gap-4 border-t border-paper-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13.5px]">
                 <div>
                   <dt className="sr-only">Author</dt>
                   <dd className="font-medium text-ink-900">
-                    {article.author.name}
+                    By {article.author.name}
+                    {article.author.role ? (
+                      <span className="font-normal text-mute">
+                        , {article.author.role}
+                      </span>
+                    ) : null}
                   </dd>
                 </div>
-                <div>
-                  <dt className="sr-only">Published</dt>
-                  <dd className="text-mute">
-                    Published{" "}
-                    <time dateTime={article.publishedAt}>
-                      {formatInsightDate(article.publishedAt)}
-                    </time>
-                  </dd>
-                </div>
-                {article.updatedAt && article.updatedAt !== article.publishedAt ? (
+
+                {article.factsCheckedAt ? (
+                  <div>
+                    <dt className="sr-only">Facts checked</dt>
+                    <dd className="text-mute">
+                      Facts checked{" "}
+                      <time dateTime={article.factsCheckedAt}>
+                        {formatInsightDate(article.factsCheckedAt)}
+                      </time>
+                    </dd>
+                  </div>
+                ) : null}
+
+                {article.publishedAt ? (
+                  <div>
+                    <dt className="sr-only">Published</dt>
+                    <dd className="text-mute">
+                      Published{" "}
+                      <time dateTime={article.publishedAt}>
+                        {formatInsightDate(article.publishedAt)}
+                      </time>
+                    </dd>
+                  </div>
+                ) : null}
+
+                {article.updatedAt &&
+                article.updatedAt !== article.publishedAt ? (
                   <div>
                     <dt className="sr-only">Last updated</dt>
                     <dd className="text-mute">
@@ -244,28 +291,31 @@ export default async function InsightArticlePage({ params }: PageProps) {
                     </dd>
                   </div>
                 ) : null}
+
                 <div>
                   <dt className="sr-only">Reading time</dt>
-                  <dd className="font-mono text-[12px] uppercase tracking-[0.12em] text-tide-deep">
+                  <dd className="font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-signal">
                     {article.readingTimeMinutes} min read
                   </dd>
                 </div>
               </dl>
 
-              <ShareBar title={article.title} url={canonicalUrl} />
+              <div className="insights-no-print">
+                <ShareBar title={article.title} url={canonicalUrl} />
+              </div>
             </div>
+
+            {article.disclosureLine ? (
+              <p className="mt-3.5 font-mono text-[11.5px] tracking-[0.02em] text-mute">
+                {article.disclosureLine}
+              </p>
+            ) : null}
           </header>
 
-          {/* Cover Artwork (supports L3 dimensional framing as well as L1/L2) */}
+          {/* Optional Cover Artwork (Paper container throughout — no Deep Navy frame on L3) */}
           {article.coverImage ? (
-            <figure className="mt-10 md:mt-12">
-              <div
-                className={
-                  isDimensionalCover
-                    ? "overflow-hidden rounded-2xl border border-ink-900/20 bg-ink-900 shadow-[0_24px_60px_-32px_rgba(2,19,54,0.55)]"
-                    : "overflow-hidden rounded-2xl border border-paper-line bg-ashvi-white"
-                }
-              >
+            <figure className="mt-9 md:mt-11">
+              <div className="overflow-hidden rounded-2xl border border-paper-line bg-ashvi-white">
                 {/* eslint-disable-next-line @next/next/no-img-element -- article cover artwork */}
                 <img
                   src={article.coverImage.src}
@@ -290,21 +340,23 @@ export default async function InsightArticlePage({ params }: PageProps) {
           ) : null}
 
           {/* Reading Body + Sticky TOC Rail */}
-          <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
-            <div className="min-w-0 max-w-[44rem]">
+          <div className="mt-9 grid items-start gap-10 lg:mt-11 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-14">
+            <div className="min-w-0 max-w-[46rem]">
               {/* Mobile / Tablet Collapsible TOC */}
-              <TableOfContents items={tocItems} variant="mobile" />
+              <div className="insights-no-print">
+                <TableOfContents items={tocItems} variant="mobile" />
+              </div>
 
-              {/* Optional Key Findings Callout Summary */}
+              {/* Optional Key Findings Callout Summary (for v1 articles) */}
               {article.keyFindings.length > 0 ? (
                 <aside
                   aria-label="Key findings"
-                  className="mb-10 rounded-xl border border-paper-line border-l-[3px] border-l-tide bg-ashvi-white px-6 py-6 sm:px-7"
+                  className="mb-10 rounded-xl border border-paper-line border-l-[3px] border-l-signal bg-ashvi-white px-6 py-6 sm:px-7"
                 >
-                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-tide-deep">
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-signal">
                     Key Findings
                   </p>
-                  <ul className="mt-3.5 list-disc space-y-2.5 pl-5 text-[15.5px] leading-[1.65] text-ink/82 marker:text-tide">
+                  <ul className="mt-3.5 list-disc space-y-2.5 pl-5 text-[15.5px] leading-[1.65] text-ink/84 marker:text-tide">
                     {article.keyFindings.map((finding, idx) => (
                       <li key={idx}>{finding}</li>
                     ))}
@@ -312,23 +364,25 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 </aside>
               ) : null}
 
-              {/* Markdown Editorial Body + Structured L2 Components */}
+              {/* Markdown Editorial Body + Structured Paper-Theme Components */}
               <ArticleProse
                 markdown={article.content}
                 blocks={article.blocks}
                 references={article.references}
+                comparisonV2={article.comparisonV2}
+                evidenceStandard={article.evidenceStandard}
               />
 
               {/* Tags */}
               {article.tags.length > 0 ? (
-                <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-paper-line pt-7">
+                <div className="insights-no-print mt-12 flex flex-wrap items-center gap-2 border-t border-paper-line pt-7">
                   <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.15em] text-mute">
                     Topics
                   </span>
                   {article.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-paper-line bg-ashvi-white px-3 py-1 font-mono text-[11px] text-ink/75"
+                      className="rounded-full border border-paper-line bg-ashvi-white px-3 py-1 font-mono text-[11px] text-ink/78"
                     >
                       {tag}
                     </span>
@@ -336,29 +390,37 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 </div>
               ) : null}
 
-              {/* Methodology, Disclosure, Evidence Guide & Numbered Sources */}
-              <MethodologySourcesSection
-                disclosure={article.disclosure}
-                methodology={article.methodology}
-                usedEvidenceCategories={article.usedEvidenceCategories}
-                references={article.references}
-              />
-
-              {/* Transparent Revision Changelog */}
-              <ArticleChangelog entries={article.changelog} />
+              {/* For v1 articles without built-in #sources/#changelog in ARTICLE.md */}
+              {!isV2Package ? (
+                <>
+                  <MethodologySourcesSection
+                    disclosure={article.disclosure}
+                    methodology={article.methodology}
+                    usedEvidenceCategories={article.usedEvidenceCategories}
+                    references={article.references}
+                  />
+                  <ArticleChangelog entries={article.changelog} />
+                </>
+              ) : null}
 
               {/* Author Profile */}
-              <AuthorProfileCard author={article.author} />
+              <div className="insights-no-print">
+                <AuthorProfileCard author={article.author} />
+              </div>
             </div>
 
             {/* Desktop Sticky TOC */}
-            <TableOfContents items={tocItems} variant="desktop" />
+            <div className="insights-no-print">
+              <TableOfContents items={tocItems} variant="desktop" />
+            </div>
           </div>
         </div>
       </article>
 
       {/* Related Insights (published only) */}
-      <RelatedArticles articles={related} />
+      <div className="insights-no-print">
+        <RelatedArticles articles={related} />
+      </div>
     </div>
   );
 }

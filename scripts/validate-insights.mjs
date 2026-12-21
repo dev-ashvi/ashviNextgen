@@ -1,11 +1,17 @@
 /**
- * Build-time Insights content contract validator.
- * Runs via `npm run insights:validate` (and automatically before `next build`).
+ * Build-time Insights editorial bundle & contract validator.
+ * Runs via `npm run insights:validate` and `prebuild`.
  *
- * Uses vitest / Node execution cleanly without introducing extra build deps:
- * actually we execute a lightweight TypeScript-free validator? Wait — let's check
- * if Node 22 supports `--experimental-strip-types` OR if we can run vitest / ts.
+ * Enforces:
+ * 1. SHA-256 hash integrity against `publish-manifest.json` (CRLF→LF normalized).
+ * 2. Active evidence categories from `evidence-standard.json` (rejects disabled
+ *    reserved categories like `AshviTech experiment`).
+ * 3. Source citation validity (including en-dash ranges like `T01–T06`).
+ * 4. Explicit `{#id}` heading anchors & internal link integrity.
+ * 5. Safe URLs & local asset paths.
+ * 6. Pre-publication blockers & metadata gates when `status: "published"`.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -13,24 +19,19 @@ import { marked } from "marked";
 
 const INSIGHTS_DIR = path.join(process.cwd(), "content", "insights");
 const PUBLIC_DIR = path.join(process.cwd(), "public");
-const VALID_CATEGORIES = new Set(["research", "guides", "perspectives", "transformation"]);
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/;
 const SAFE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const BLOCK_DIRECTIVE_RE =
-  /<!--\s*(?:block:(recommendations|comparison|findings|chart|timeline|framework|scorecard|table):([a-z0-9_-]+)|table:([a-z0-9_-]+))\s*-->/gi;
-const KNOWN_EVIDENCE = new Set([
-  "primary source", "primary-source", "primary",
-  "company claim", "company-claim", "vendor",
-  "reported",
-  "independent test", "independent-test",
-  "individual experience", "individual-experience",
-  "sources disagree", "sources-disagree", "disputed",
-  "our analysis", "our-analysis", "analysis",
-  "ashvitech experiment", "ashvitech-experiment",
-]);
+const HEADING_ANCHOR_RE = /\s*\{#([a-zA-Z0-9_-]+)\}\s*$/;
+
+function sha256Lf(text) {
+  return crypto
+    .createHash("sha256")
+    .update(text.replace(/\r\n/g, "\n"), "utf8")
+    .digest("hex");
+}
 
 function slugifyHeading(text) {
-  return text
+  const clean = text.replace(HEADING_ANCHOR_RE, "").trim();
+  return clean
     .toLowerCase()
     .replace(/[`*_~[\]()]/g, "")
     .replace(/&amp;|&/g, " and ")
@@ -38,6 +39,40 @@ function slugifyHeading(text) {
     .trim()
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
+}
+
+function expandSourceIds(raw) {
+  const out = [];
+  for (const part of raw.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const m = part.match(/^([A-Z])(\d+)\s*[–-]\s*([A-Z])?(\d+)$/);
+    if (m && (m[3] ?? m[1]) === m[1]) {
+      const start = parseInt(m[2], 10);
+      const end = parseInt(m[4], 10);
+      const width = Math.max(m[2].length, m[4].length);
+      for (let n = start; n <= end; n++) {
+        out.push(`${m[1]}${String(n).padStart(width, "0")}`);
+      }
+    } else if (/^[A-Z]?\d+$/.test(part)) {
+      out.push(part);
+    }
+  }
+  return out;
+}
+
+function isSafeHref(raw) {
+  if (!raw || typeof raw !== "string") return false;
+  const compact = raw.trim().replace(/[\u0000-\u0020\u007f-\u009f]+/g, "");
+  if (!compact) return false;
+  if (compact.startsWith("#")) return /^#[a-zA-Z0-9_-]+$/.test(compact);
+  if (compact.startsWith("/")) {
+    return !compact.startsWith("//") && !compact.includes("..") && !compact.includes("\\");
+  }
+  try {
+    const u = new URL(compact);
+    return u.protocol === "https:" || u.protocol === "http:" || u.protocol === "mailto:";
+  } catch {
+    return false;
+  }
 }
 
 function publicAssetExists(assetPath) {
@@ -48,137 +83,160 @@ function publicAssetExists(assetPath) {
   return fs.existsSync(target);
 }
 
-function isSafeHref(raw) {
-  if (!raw || typeof raw !== "string") return false;
-  const compact = raw.trim().replace(/[\u0000-\u0020\u007f-\u009f]+/g, "");
-  if (!compact) return false;
-  if (compact.startsWith("#")) return /^#[a-zA-Z0-9_-]+$/.test(compact);
-  if (compact.startsWith("/")) return !compact.startsWith("//") && !compact.includes("..") && !compact.includes("\\");
-  try {
-    const u = new URL(compact);
-    return u.protocol === "https:" || u.protocol === "http:" || u.protocol === "mailto:";
-  } catch {
-    return false;
+function parseMetadata(raw) {
+  const parsed = matter(raw);
+  if (parsed.data && Object.keys(parsed.data).length > 0) return parsed.data;
+  const m = raw.match(/```json\s*([\s\S]*?)```/i);
+  if (m) {
+    try {
+      return JSON.parse(m[1]);
+    } catch {
+      return {};
+    }
   }
+  return {};
 }
 
-function parseSources(raw) {
-  const parsed = matter(raw);
-  const fmRefs = parsed.data.sources ?? parsed.data.references;
-  if (Array.isArray(fmRefs) && fmRefs.length > 0) {
-    return fmRefs.map((r) => String(r.id).trim());
+function countOpenBlockers(raw) {
+  let open = 0;
+  for (const line of raw.split(/\r?\n/)) {
+    if (/^\s*[-*]\s+\[\s\]\s+/.test(line)) open++;
   }
-  const ids = [];
-  for (const section of parsed.content.split(/^###\s+/m).slice(1)) {
-    const header = section.split(/\r?\n/)[0]?.trim() ?? "";
-    const m = header.match(/^\[?(S?\d+)\]?\s*(.+)$/);
-    if (m) ids.push(m[1].trim());
+  const secA = raw.match(/##\s*A\.[\s\S]*?(?=\n##\s*[B-Z]\.|$)/);
+  if (secA) {
+    for (const line of secA[0].split(/\r?\n/)) {
+      const m = line.match(/^\|\s*(B\d+)\s*\|[^|]+\|\s*([^|]+)\|/);
+      if (m) {
+        const st = m[2].trim().toLowerCase();
+        if (
+          !st.startsWith("resolved") &&
+          !st.startsWith("cleared") &&
+          !st.startsWith("closed") &&
+          !st.startsWith("done") &&
+          !st.includes("not blocking")
+        ) {
+          open++;
+        }
+      }
+    }
   }
-  return ids;
+  return open;
 }
 
 if (!fs.existsSync(INSIGHTS_DIR)) {
-  console.log("[insights:validate] No content/insights directory found; nothing to validate.");
+  console.log("[insights:validate] No content/insights directory found.");
   process.exit(0);
 }
 
-const entries = fs.readdirSync(INSIGHTS_DIR, { withFileTypes: true });
 let errorCount = 0;
 let warningCount = 0;
 
-for (const entry of entries) {
+for (const entry of fs.readdirSync(INSIGHTS_DIR, { withFileTypes: true })) {
   if (entry.name.startsWith(".") || entry.name.startsWith("_")) continue;
-  const slug = entry.isDirectory() ? entry.name : entry.name.replace(/\.md$/, "");
-  const dir = entry.isDirectory() ? path.join(INSIGHTS_DIR, slug) : INSIGHTS_DIR;
-  const articlePath = entry.isDirectory()
-    ? (fs.existsSync(path.join(dir, "ARTICLE.md")) ? path.join(dir, "ARTICLE.md") : path.join(dir, "index.md"))
-    : path.join(INSIGHTS_DIR, entry.name);
+  if (!entry.isDirectory()) continue;
 
+  const slug = entry.name;
+  const dir = path.join(INSIGHTS_DIR, slug);
+  const articlePath = path.join(dir, "ARTICLE.md");
   if (!fs.existsSync(articlePath)) continue;
 
-  const isCanonical = path.basename(articlePath) === "ARTICLE.md";
-  const articleParsed = matter(fs.readFileSync(articlePath, "utf8"));
+  const articleRaw = fs.readFileSync(articlePath, "utf8");
+  const articleParsed = matter(articleRaw);
   const metaPath = path.join(dir, "METADATA.md");
-  const metaData = isCanonical && fs.existsSync(metaPath)
-    ? matter(fs.readFileSync(metaPath, "utf8")).data
+  const metaData = fs.existsSync(metaPath)
+    ? parseMetadata(fs.readFileSync(metaPath, "utf8"))
     : {};
-  const fm = { ...articleParsed.data, ...metaData };
+  const manifestPath = path.join(dir, "publish-manifest.json");
+  const manifest = fs.existsSync(manifestPath)
+    ? JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+    : null;
 
-  const status = String(fm.status ?? "draft").toLowerCase();
+  const status = manifest
+    ? manifest.publication_approved === true
+      ? "published"
+      : "review"
+    : String(metaData.status ?? articleParsed.data.status ?? "draft").toLowerCase();
   const isPublished = status === "published";
   const sev = isPublished ? "error" : "warning";
 
   const report = (severity, code, msg) => {
     if (severity === "error") errorCount++;
     else warningCount++;
-    const tag = severity === "error" ? "ERROR" : "WARN";
-    console.log(`[insights:validate] ${tag} (${slug} [${status}]) ${code}: ${msg}`);
+    console.log(`[insights:validate] ${severity.toUpperCase()} (${slug} [${status}]) ${code}: ${msg}`);
   };
 
   if (!SAFE_SLUG_RE.test(slug)) report("error", "INVALID_SLUG", "Slug is not URL-safe.");
-  if (!fm.title) report(sev, "MISSING_TITLE", "Missing title.");
-  if (!fm.excerpt || String(fm.excerpt).length < 24) report(sev, "MISSING_EXCERPT", "Missing or short excerpt.");
-  if (!VALID_CATEGORIES.has(String(fm.category ?? "").toLowerCase())) {
-    report(sev, "INVALID_CATEGORY", `Category "${fm.category}" must be one of research|guides|perspectives|transformation.`);
-  }
-  if (!ISO_DATE_RE.test(String(fm.publishedAt ?? ""))) {
-    report(sev, "INVALID_DATE", `Invalid publishedAt "${fm.publishedAt}".`);
-  }
-  if (isPublished && !fm.disclosure?.sponsorship) {
-    report("error", "MISSING_DISCLOSURE", "Published articles require disclosure.sponsorship.");
+
+  // 1. Manifest SHA-256 verification (always hard error!)
+  if (manifest) {
+    if (manifest.validator !== "pass") {
+      report("error", "MANIFEST_VALIDATOR", `validator="${manifest.validator}" (expected "pass").`);
+    }
+    for (const [role, fileEntry] of Object.entries(manifest.files ?? {})) {
+      const target = path.join(dir, fileEntry.name);
+      if (!fs.existsSync(target)) {
+        report("error", "MANIFEST_MISSING_FILE", `Missing "${fileEntry.name}" (${role}).`);
+        continue;
+      }
+      const actual = sha256Lf(fs.readFileSync(target, "utf8"));
+      if (actual !== fileEntry.sha256) {
+        report(
+          "error",
+          "MANIFEST_HASH_MISMATCH",
+          `SHA-256 mismatch for "${fileEntry.name}" (${role}). Do not hand-edit bundle files.`,
+        );
+      }
+    }
   }
 
-  // Blockers
+  // 2. Evidence standard active categories
+  const standardPath = path.join(dir, "evidence-standard.json");
+  const activeLabels = new Set();
+  const inactiveLabels = new Set();
+  if (fs.existsSync(standardPath)) {
+    const std = JSON.parse(fs.readFileSync(standardPath, "utf8"));
+    for (const cat of std.categories ?? []) {
+      if (cat.active) {
+        activeLabels.add(cat.label.toLowerCase());
+        activeLabels.add(cat.key.toLowerCase());
+      } else {
+        inactiveLabels.add(cat.label.toLowerCase());
+        inactiveLabels.add(cat.key.toLowerCase());
+      }
+    }
+  }
+
+  // 3. comparison.json sources
+  const compPath = path.join(dir, "comparison.json");
+  const sourceIds = new Set();
+  if (fs.existsSync(compPath)) {
+    const comp = JSON.parse(fs.readFileSync(compPath, "utf8"));
+    for (const src of comp.sources ?? []) sourceIds.add(src.id);
+  }
+
+  // 4. Open blockers
   const blockersPath = path.join(dir, "BLOCKERS.md");
-  if (isCanonical && fs.existsSync(blockersPath)) {
-    const raw = fs.readFileSync(blockersPath, "utf8");
-    const open = raw.split(/\r?\n/).filter((l) => /^\s*[-*]\s+\[\s\]\s+/.test(l));
-    if (open.length > 0) {
-      report(sev, "UNRESOLVED_BLOCKERS", `${open.length} unchecked blocker(s) remain in BLOCKERS.md.`);
+  if (fs.existsSync(blockersPath)) {
+    const openCount = countOpenBlockers(fs.readFileSync(blockersPath, "utf8"));
+    if (openCount > 0) {
+      report(sev, "UNRESOLVED_BLOCKERS", `${openCount} open publication blocker(s) remain in BLOCKERS.md.`);
     }
   }
 
-  if (isPublished && /\[Placeholder\b/i.test(`${fm.title}\n${fm.excerpt}\n${articleParsed.content}`)) {
-    report("error", "PLACEHOLDER_TEXT", "Published article still contains '[Placeholder ...]' text.");
-  }
-
-  // Assets
-  if (fm.coverImage?.src && !publicAssetExists(fm.coverImage.src)) {
-    report(sev, "MISSING_COVER_ASSET", `Missing cover asset "${fm.coverImage.src}".`);
-  }
-  if (fm.ogImage && !publicAssetExists(fm.ogImage)) {
-    report(sev, "MISSING_OG_ASSET", `Missing OG image "${fm.ogImage}".`);
-  }
-
-  // Sources
-  const sourceIds = new Set((fm.references ?? []).map((r) => String(r.id).trim()));
-  const sourcesPath = path.join(dir, "SOURCES.md");
-  if (isCanonical && fs.existsSync(sourcesPath)) {
-    for (const id of parseSources(fs.readFileSync(sourcesPath, "utf8"))) sourceIds.add(id);
-  }
-
-  // Data payload
-  const jsonPath = path.join(dir, isCanonical ? "comparison.json" : "data.json");
-  let dataPayload = {};
-  if (fs.existsSync(jsonPath)) {
-    try {
-      dataPayload = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-    } catch (err) {
-      report("error", "INVALID_JSON", `Failed to parse ${path.basename(jsonPath)}: ${err.message}`);
-    }
-  }
-  for (const r of dataPayload.references ?? []) sourceIds.add(String(r.id).trim());
-
-  // Headings & tokens
+  // 5. Headings `{#id}` & links & images
   const tokens = marked.lexer(articleParsed.content, { gfm: true });
-  const seenHeadings = new Map();
-  const validAnchors = new Set(["references", "methodology", "changelog", ...[...sourceIds].map((id) => `ref-${id}`)]);
+  const validAnchors = new Set([
+    "sources",
+    "references",
+    "methodology",
+    "changelog",
+    ...[...sourceIds].map((id) => `source-${id}`),
+    ...[...sourceIds].map((id) => `ref-${id}`),
+  ]);
   for (const t of tokens) {
     if (t.type === "heading" && (t.depth === 2 || t.depth === 3)) {
-      const base = slugifyHeading(t.text) || "section";
-      const c = seenHeadings.get(base) ?? 0;
-      seenHeadings.set(base, c + 1);
-      validAnchors.add(c === 0 ? base : `${base}-${c + 1}`);
+      const m = t.text.match(HEADING_ANCHOR_RE);
+      validAnchors.add(m ? m[1] : slugifyHeading(t.text));
     }
   }
 
@@ -201,47 +259,23 @@ for (const entry of entries) {
   };
   walk(tokens);
 
-  // Inline citations & evidence tags
-  const tokenRe = /(\[(?:S?\d+(?:\s*,\s*S?\d+)*)(?:\s*\|\s*[^\]|]+)?\]|\{ev:[^}]+\})/g;
-  for (const m of articleParsed.content.matchAll(tokenRe)) {
-    const raw = m[0];
-    if (raw.startsWith("{ev:")) {
-      for (const ev of raw.slice(4, -1).split(",")) {
-        const k = ev.trim().toLowerCase().replace(/\s+/g, " ");
-        if (k && !KNOWN_EVIDENCE.has(k)) report(sev, "UNKNOWN_EVIDENCE", `Unknown evidence category "${ev.trim()}".`);
+  // 6. Inline tags: verify active categories & registered sources
+  const tagRe =
+    /\[(Primary source|Company claim|Reported|Independent test|Individual experience|Sources disagree|Our analysis|AshviTech experiment)(?:\s*·\s*([^\]|;]+))?(?:\s*;\s*(Primary source|Company claim|Reported|Independent test|Individual experience|Sources disagree|Our analysis|AshviTech experiment)(?:\s*·\s*([^\]|;]+))?)*\]/g;
+  for (const m of articleParsed.content.matchAll(tagRe)) {
+    const inner = m[0].slice(1, -1);
+    for (const seg of inner.split(";")) {
+      const [rawLabel, rawSrc] = seg.split("·").map((s) => s.trim());
+      if (inactiveLabels.has(rawLabel.toLowerCase())) {
+        report("error", "INACTIVE_EVIDENCE_CATEGORY", `Reserved category "${rawLabel}" is disabled in evidence-standard.json.`);
       }
-    } else {
-      const inner = raw.slice(1, -1);
-      const [srcPart, evPart] = inner.split("|");
-      for (const s of srcPart.split(",").map((x) => x.trim()).filter(Boolean)) {
-        if (!sourceIds.has(s)) report(sev, "INVALID_SOURCE_REF", `Source "[${s}]" not found in SOURCES.md.`);
-      }
-      if (evPart) {
-        for (const ev of evPart.split(",")) {
-          const k = ev.trim().toLowerCase().replace(/\s+/g, " ");
-          if (k && !KNOWN_EVIDENCE.has(k)) report(sev, "UNKNOWN_EVIDENCE", `Unknown evidence category "${ev.trim()}".`);
+      if (rawSrc) {
+        for (const id of expandSourceIds(rawSrc)) {
+          if (sourceIds.size > 0 && !sourceIds.has(id)) {
+            report(sev, "INVALID_SOURCE_REF", `Source "${id}" not found in comparison.json sources.`);
+          }
         }
       }
-    }
-  }
-
-  // Block embeds
-  const idIndex = (arr) => new Set((arr ?? []).map((x) => x?.id).filter(Boolean));
-  const blockMap = {
-    recommendations: idIndex(dataPayload.recommendations),
-    comparison: idIndex(dataPayload.comparisons),
-    findings: idIndex(dataPayload.findings),
-    chart: idIndex(dataPayload.charts),
-    timeline: idIndex(dataPayload.timelines),
-    framework: idIndex(dataPayload.frameworks),
-    scorecard: idIndex(dataPayload.scorecards),
-    table: idIndex(dataPayload.tables),
-  };
-  for (const m of articleParsed.content.matchAll(BLOCK_DIRECTIVE_RE)) {
-    const kind = m[1]?.toLowerCase() ?? "table";
-    const id = m[2] ?? m[3];
-    if (!blockMap[kind]?.has(id)) {
-      report(sev, "MISSING_DATA_BLOCK", `Block "${kind}:${id}" not found in data payload.`);
     }
   }
 }

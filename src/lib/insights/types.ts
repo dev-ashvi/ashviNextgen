@@ -1,4 +1,7 @@
-import type { CoreEvidenceCategory } from "./evidence";
+import type {
+  CoreEvidenceCategory,
+  EvidenceStandard,
+} from "./evidence";
 
 export const INSIGHTS_SCHEMA_VERSION = "1.0" as const;
 
@@ -16,6 +19,7 @@ export type InsightCategory =
 export type InsightSubtype =
   | "technical-research"
   | "empirical-study"
+  | "practical-guide"
   | "playbook"
   | "architecture-guide"
   | "founder-essay"
@@ -75,7 +79,6 @@ export const VALID_INSIGHT_STATUSES: InsightStatus[] = [
   "archived",
 ];
 
-/** Visual language tiers from AshviTech's established creative system. */
 export type VisualLanguageTier = "L1" | "L2" | "L3";
 
 export type AuthorProfile = {
@@ -94,7 +97,6 @@ export type InsightCover = {
   credit?: string;
   width?: number;
   height?: number;
-  /** L1 editorial typography, L2 evidence visual, L3 dimensional metaphor */
   visualLanguage?: VisualLanguageTier;
 };
 
@@ -112,26 +114,31 @@ export type VisualAssetManifestEntry = {
 
 export type InsightReference = {
   id: string;
+  kind?: "company" | "official" | "test" | "report" | "context" | string;
   title: string;
   source: string;
   year?: string;
   url?: string;
+  urls?: string[];
   accessedAt?: string;
+  checked?: string;
+  openedByAshviTech?: boolean;
+  sponsorship?: string;
+  conflictOfInterest?: string;
+  methodologyQuality?: string;
   note?: string;
-  /** Optional default evidence classification of the source itself */
   evidenceType?: CoreEvidenceCategory;
 };
 
 export type EvidenceStrengthLevel =
+  | "strong"
   | "high"
   | "moderate"
+  | "limited"
   | "emerging"
-  | "preliminary";
+  | "preliminary"
+  | "insufficient";
 
-/**
- * Epistemic & governance metadata kept strictly separate from inline
- * evidence classifications and source citations.
- */
 export type ArticleDisclosure = {
   sponsorship: string;
   conflictsOfInterest?: string;
@@ -154,11 +161,139 @@ export type ChangelogEntry = {
 };
 
 export type PublicationBlocker = {
+  id?: string;
   text: string;
+  owner?: string;
   resolved: boolean;
 };
 
-/* ---------- Structured Data-Driven Editorial Blocks (Schema v1.0) ---------- */
+export type PublishManifest = {
+  publication: string;
+  contract?: string;
+  standard_version?: string;
+  facts_checked?: string;
+  validated_at?: string;
+  validator: string;
+  publication_approved: boolean;
+  robots?: string;
+  hash?: string;
+  files: Record<string, { name: string; sha256: string }>;
+};
+
+/* ---------- Editorial Comparison Schema v2 (from Claude's bundle) ---------- */
+
+export type EvidencePairV2 = {
+  label: string;
+  sources: string[];
+};
+
+export type ProductFieldV2 = {
+  value: string;
+  label: string;
+  evidence?: EvidencePairV2[];
+  sources: string[];
+  status: "confirmed" | "unconfirmed" | "conflicting" | string;
+  checked?: string;
+  reverify?: boolean;
+  note?: string;
+};
+
+export type ProductV2 = {
+  id: string;
+  name: string;
+  maker: string;
+  display_name_caps?: string;
+  independent_tests?: string;
+  where: ProductFieldV2;
+  initiative: ProductFieldV2;
+  approval_claim: ProductFieldV2;
+  approval_observed: ProductFieldV2;
+  price_us: ProductFieldV2;
+  availability: ProductFieldV2;
+  india_available: ProductFieldV2;
+  india_price: ProductFieldV2;
+};
+
+export type TimelineV2Item = {
+  date: string;
+  event: string;
+  type:
+    | "precedent"
+    | "beta"
+    | "launch"
+    | "preview"
+    | "expansion"
+    | "ga"
+    | "restriction"
+    | string;
+  label: string;
+  sources: string[];
+};
+
+export type PickV2Item = {
+  job: string;
+  try_first: string[];
+  evidence_strength: string;
+  basis: string;
+  sources: string[];
+};
+
+export type TestFindingV2 = {
+  finding: string;
+  label: string;
+  sources: string[];
+  evidence_strength?: string;
+};
+
+export type TestCoverageCellV2 = {
+  level:
+    | "measured"
+    | "partly measured"
+    | "observed, not scored"
+    | "not measured"
+    | string;
+  detail: string;
+};
+
+export type TestCoverageV2Row = {
+  test: string;
+  intelligence: TestCoverageCellV2;
+  initiative: TestCoverageCellV2;
+  responsibility: TestCoverageCellV2;
+};
+
+export type SourceV2Entry = {
+  id: string;
+  kind: "company" | "official" | "test" | "report" | "context" | string;
+  title: string;
+  urls: string[];
+  checked: string;
+  opened_by_ashvitech: boolean;
+  sponsorship: string;
+  conflict_of_interest: string;
+  methodology_quality: string;
+  note?: string;
+};
+
+export type ComparisonV2Data = {
+  schema_version: 2;
+  article?: string;
+  standard?: { name: string; version: string; file?: string };
+  facts_checked?: string;
+  status?: string;
+  labels: Record<string, { label: string; explain: string }>;
+  unresolved_marker?: string;
+  products: ProductV2[];
+  timeline: TimelineV2Item[];
+  picks: PickV2Item[];
+  test_findings: TestFindingV2[];
+  test_coverage: TestCoverageV2Row[];
+  coverage_levels: string[];
+  coverage_note: string;
+  sources: SourceV2Entry[];
+};
+
+/* ---------- Generic Structured Editorial Blocks (Schema v1.0) ---------- */
 
 export type ComparisonTableData = {
   id: string;
@@ -199,9 +334,7 @@ export type ComparisonMatrixBlock = {
   title: string;
   subtitle?: string;
   caption?: string;
-  /** Row labels (dimensions evaluated across subjects) */
   dimensions: { key: string; label: string; description?: string }[];
-  /** Column subjects (tools, architectures, models, operating models) */
   subjects: {
     id: string;
     name: string;
@@ -209,7 +342,6 @@ export type ComparisonMatrixBlock = {
     summary?: string;
     highlight?: boolean;
   }[];
-  /** cells[subjectId][dimensionKey] */
   cells: Record<string, Record<string, ComparisonCell | string>>;
 };
 
@@ -235,7 +367,6 @@ export type EvidenceChartItem = {
   sublabel?: string;
   value: number;
   displayValue: string;
-  /** Optional range/uncertainty interval for transparent evidence display */
   rangeMin?: number;
   rangeMax?: number;
   highlight?: boolean;
@@ -254,6 +385,13 @@ export type HorizontalEvidenceChartBlock = {
 };
 
 export type MilestoneType =
+  | "precedent"
+  | "beta"
+  | "preview"
+  | "launch"
+  | "expansion"
+  | "ga"
+  | "restriction"
   | "release"
   | "research"
   | "adoption"
@@ -349,21 +487,27 @@ export type InsightFrontmatter = {
   schemaVersion?: string;
   slug?: string;
   title: string;
+  seoTitle?: string;
   subtitle?: string;
+  dek?: string;
+  shortDek?: string;
   excerpt: string;
-  category: InsightCategory;
+  description?: string;
+  category?: InsightCategory | string;
   subtype?: InsightSubtype;
   tags?: string[];
+  lang?: string;
   authorId?: string;
   author?: Partial<AuthorProfile> & { name: string };
-  publishedAt: string;
-  updatedAt?: string;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  factsCheckedAt?: string;
   readingTimeMinutes?: number;
   coverImage?: InsightCover;
-  ogImage?: string;
+  ogImage?: string | { width?: number; height?: number; alt?: string; src?: string };
   featured?: boolean;
-  status?: InsightStatus;
-  disclosure?: ArticleDisclosure;
+  status?: InsightStatus | string;
+  disclosure?: ArticleDisclosure | string;
   methodology?: ArticleMethodology;
   keyFindings?: string[];
   references?: InsightReference[];
@@ -375,17 +519,22 @@ export type InsightSummary = {
   schemaVersion: string;
   slug: string;
   title: string;
+  seoTitle?: string;
   subtitle?: string;
+  shortDek?: string;
   excerpt: string;
   category: InsightCategory;
   subtype?: InsightSubtype;
+  lang: string;
   tags: string[];
   author: AuthorProfile;
-  publishedAt: string;
-  updatedAt?: string;
+  publishedAt: string | null;
+  updatedAt?: string | null;
+  factsCheckedAt?: string;
   readingTimeMinutes: number;
   coverImage?: InsightCover;
   ogImage?: string;
+  ogImageAlt?: string;
   featured: boolean;
   status: InsightStatus;
 };
@@ -394,6 +543,7 @@ export type InsightArticle = InsightSummary & {
   packageFormat: "editorial-package" | "legacy-single-file";
   content: string;
   toc: TocItem[];
+  disclosureLine?: string;
   disclosure?: ArticleDisclosure;
   methodology?: ArticleMethodology;
   keyFindings: string[];
@@ -401,10 +551,11 @@ export type InsightArticle = InsightSummary & {
   visuals: VisualAssetManifestEntry[];
   blockers: PublicationBlocker[];
   changelog: ChangelogEntry[];
+  manifest?: PublishManifest;
+  evidenceStandard?: EvidenceStandard;
+  comparisonV2?: ComparisonV2Data;
   blocks: StructuredBlocksRegistry;
-  /** Backwards-compatible alias for `blocks.tables` */
   tables: Record<string, ComparisonTableData>;
   relatedSlugs: string[];
-  /** Categories actually used inline or in structured blocks across the article */
   usedEvidenceCategories: CoreEvidenceCategory[];
 };
