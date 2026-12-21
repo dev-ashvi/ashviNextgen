@@ -233,12 +233,20 @@ export type TimelineV2Item = {
   sources: string[];
 };
 
+export type PickAgentEvidenceV2 = {
+  agent: string;
+  claim: string;
+  evidence_strength: string;
+  sources: string[];
+};
+
 export type PickV2Item = {
   job: string;
   try_first: string[];
   evidence_strength: string;
   basis: string;
   sources: string[];
+  evidence_by_agent?: PickAgentEvidenceV2[];
 };
 
 export type TestFindingChartValueV2 = {

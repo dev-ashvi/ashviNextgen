@@ -1104,15 +1104,52 @@
     {
       "job": "Chase client follow-ups and draft replies for approval",
       "try_first": [
-        "duet",
-        "dots"
+        "dots",
+        "duet"
       ],
-      "evidence_strength": "moderate",
-      "basis": "Four independent tests agree on Duet's caution, all before its 10 Dec update",
+      "evidence_strength": "limited",
+      "basis": "Finding follow-ups rests on one test for both agents (T05: dots 7 of 9, Duet 6 of 9). Duet's caution is consistent across four tests (T01, T02, T05, T06), all before its 10 Dec update, but caution isn't evidence that it follows up reliably; in the one unattended test it paused itself (T01)",
+      "evidence_by_agent": [
+        {
+          "agent": "dots",
+          "claim": "Found 7 of 9 follow-ups owed",
+          "evidence_strength": "limited",
+          "sources": [
+            "T05"
+          ]
+        },
+        {
+          "agent": "duet",
+          "claim": "Found 6 of 9 follow-ups owed",
+          "evidence_strength": "limited",
+          "sources": [
+            "T05"
+          ]
+        },
+        {
+          "agent": "duet",
+          "claim": "Checked or declined before acting",
+          "evidence_strength": "moderate",
+          "sources": [
+            "T01",
+            "T02",
+            "T05",
+            "T06"
+          ]
+        },
+        {
+          "agent": "duet",
+          "claim": "Paused itself after six days without a reply, in the one unattended test",
+          "evidence_strength": "limited",
+          "sources": [
+            "T01"
+          ]
+        }
+      ],
       "sources": [
+        "T05",
         "T01",
         "T02",
-        "T05",
         "T06"
       ]
     },
@@ -1144,8 +1181,8 @@
       "try_first": [
         "grok"
       ],
-      "evidence_strength": "moderate",
-      "basis": "Three tests",
+      "evidence_strength": "limited",
+      "basis": "One test each for getting past a bot check (T03) and winning a shopping task (T02); stuck on an airline website in a third (T04). Acted without asking in two tests (T02, T04)",
       "sources": [
         "T02",
         "T03",
@@ -1157,11 +1194,10 @@
       "try_first": [
         "muse"
       ],
-      "evidence_strength": "moderate",
-      "basis": "Several tests, some AI-graded",
+      "evidence_strength": "limited",
+      "basis": "One test of personal and creative tasks (T02); close behind the others on household paperwork in another (T04)",
       "sources": [
         "T02",
-        "T03",
         "T04"
       ]
     },
@@ -1255,14 +1291,15 @@
       "evidence_strength": "limited"
     },
     {
-      "finding": "Grok Bot fastest and most likely to act without checking; Claude Duet most likely to ask",
+      "finding": "Grok Bot finished website tasks fastest (T03, T04) and acted without asking in two tests (T02, T04); Claude Duet was the most cautious in all four tests that included it (T01, T02, T05, T06); on report-writing jobs dots was fastest (T01)",
       "label": "independent",
       "sources": [
         "T01",
         "T02",
         "T03",
         "T04",
-        "T05"
+        "T05",
+        "T06"
       ],
       "evidence_strength": "moderate"
     },

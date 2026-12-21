@@ -5,6 +5,22 @@
 - **Final publication is NOT approved. Do not deploy to production, and do not make the page public or indexable until the founder approves the rendered page.**
 - Cursor owns all website code. This package holds content and data only.
 
+
+## Rev 2.2 delivery (21 Dec)
+
+- **What changed:**
+  - The summary's agent-behaviour bullet is split into per-agent sub-points, each with its own tags (nested list).
+  - Three quick picks are downgraded to `limited`, with per-agent bases.
+  - The follow-up pick's order is now dots, then Claude Duet.
+  - §6 item 2 and one §8 line are corrected.
+  - Full log: CLAIM_AUDIT.md §F.
+- **Data:**
+  - `picks[0]` has a new **optional** `evidence_by_agent` list (`agent`, `claim`, `evidence_strength`, `sources`). K4 may show it under the row's basis; ignoring it is fine, because `basis` already carries both qualifications.
+  - No other schema change.
+- **Status:** still `review`, `publication_approved: false`. The manifest was regenerated (eight files).
+- **Rev 2.1** is preserved in `_revisions/rev-2.1/`.
+- **Please re-sync:** `npm run insights:sync -- --slug proactive-ai-agents`.
+
 ## 1. Files
 
 | File | Use |

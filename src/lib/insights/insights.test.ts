@@ -52,8 +52,8 @@ function makeTempPackage(
   };
 }
 
-describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () => {
-  it("loads the unmodified Rev 2.1 bundle with verified SHA-256 hashes, Schema v2 data, and founder metadata", () => {
+describe("Revision 2.2 Editorial Package Integration (proactive-ai-agents)", () => {
+  it("loads the unmodified Rev 2.2 bundle with verified SHA-256 hashes, Schema v2 data, and founder metadata", () => {
     expect(getAllInsightSlugs()).toContain("proactive-ai-agents");
 
     const article = getInsightBySlug("proactive-ai-agents");
@@ -73,7 +73,7 @@ describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () 
     // Manifest integrity gate — all 8 required roles verified
     expect(article?.manifest?.publication_approved).toBe(false);
     expect(article?.manifest?.validator).toBe("pass");
-    expect(article?.manifest?.validated_at).toBe("2026-12-21T10:58:26+00:00");
+    expect(article?.manifest?.validated_at).toBe("2026-12-21T12:35:06+00:00");
     expect(Object.keys(article?.manifest?.files ?? {}).sort()).toEqual([
       "article",
       "blockers",
@@ -85,13 +85,16 @@ describe("Revision 2.1 Editorial Package Integration (proactive-ai-agents)", () 
       "visuals",
     ]);
     expect(article?.manifest?.files.article.sha256).toBe(
-      "f33ec2495523d1c8bf31e140847d624e2b633f0ef3a092f7b12b8061ff35ddcc",
+      "277e2366cc5c3cc01b1535116d89995d9cac74d30d1b55c0bf5c2e24f4525b10",
     );
     expect(article?.manifest?.files.data.sha256).toBe(
-      "d1baa3298651ed052b08d084472c5912a42e77802462758314f16f0835e92792",
+      "e3446a80e520a7e88b3b4dfcc35de0e10931131a4fdaa0675286835291e48a9e",
     );
     expect(article?.manifest?.files.blockers.sha256).toBe(
       "5a8b9c7bc7996dbd3d910e31daa72bef4c0373a636033e17fd6201f673422653",
+    );
+    expect(article?.manifest?.files.handoff.sha256).toBe(
+      "b9dee9e417c8d15eea98bdb4636e278d193b2b0e02dedf72ff68d6a2c41fcd2d",
     );
 
     // Schema v2 structured data including K8 chart payload
@@ -656,6 +659,7 @@ ogImage:
     const article = getInsightBySlug("proactive-ai-agents")!;
     expect(article.status).toBe("review");
     expect(article.manifest?.publication_approved).toBe(false);
+    expect(article.manifest?.validated_at).toBe("2026-12-21T12:35:06+00:00");
     expect(article.coverImage).toBeUndefined();
     expect(article.comparisonV2?.products.map((p) => p.id)).toEqual([
       "dots",
@@ -665,5 +669,24 @@ ogImage:
       "grok",
       "instinct",
     ]);
+
+    // Rev 2.2 client follow-up pick: Limited evidence, dots -> duet order,
+    // separate qualifications + unattended-test counter-evidence, and optional
+    // per-agent evidence_by_agent breakdown preserved in canonical data.
+    const followUpPick = article.comparisonV2?.picks[0];
+    expect(followUpPick?.try_first).toEqual(["dots", "duet"]);
+    expect(followUpPick?.evidence_strength).toBe("limited");
+    expect(followUpPick?.basis).toContain("dots 7 of 9");
+    expect(followUpPick?.basis).toContain("Duet 6 of 9");
+    expect(followUpPick?.basis).toContain("paused itself (T01)");
+    expect(followUpPick?.evidence_by_agent).toHaveLength(4);
+    expect(
+      followUpPick?.evidence_by_agent?.some(
+        (item) =>
+          item.agent === "duet" &&
+          item.sources.includes("T01") &&
+          /paused itself/i.test(item.claim),
+      ),
+    ).toBe(true);
   });
 });

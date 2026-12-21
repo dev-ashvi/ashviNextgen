@@ -1,7 +1,7 @@
 ---
 slug: proactive-ai-agents
-status: REVISED DRAFT (rev 2), editorial direction approved 2026-12-21; final publication NOT approved
-standard: creative/editorial/EDITORIAL_STANDARD.md v1.0
+status: REVIEW (rev 2.2, 2026-12-21); staging only; final publication NOT approved
+standard: creative/editorial/EDITORIAL_STANDARD.md v1.1
 facts_checked: 2026-12-21 (fields flagged reverify in comparison.json must be re-read within 48 h of publishing)
 data: comparison.json (wins on any disagreement; the build fails until editorial resolves it)
 ---
@@ -17,7 +17,11 @@ data: comparison.json (wins on any disagreement; the build fails until editorial
 ## The short answer {#summary}
 
 - **There is no best proactive agent, only a best agent for a job.** It is usually the one that can reach the place where that job lives: your inbox, your calendar, your files, your WhatsApp. [Our analysis]
-- **Each agent showed a consistent character across independent tests.** Grok Bot acted fastest and most freely. Claude Duet asked the most. dots tended to ask good questions and catch inconsistencies. Muse was strongest at personal and creative work. [Independent test · T01–T06]
+- **Four of the six agents have been tested independently, and a few behaviours recur across those tests.** No test included all four, and each pattern rests on two to four tests, so read them as tendencies, not fixed characters. [Our analysis · T01–T06]
+  - **Grok Bot acted without asking** in two tests. [Independent test · T02, T04] It was fastest on website tasks [Independent test · T03, T04], but not on report-writing jobs, where dots was fastest. [Independent test · T01]
+  - **Claude Duet was the most cautious.** It asked for permission most often in the one test that counted requests, and it declined to act on things it couldn't verify in three others. [Independent test · T02, T01, T05, T06]
+  - **dots** asked a useful clarifying question in one test and spotted a salesperson changing their story in another. That's two observations, not yet a pattern. [Independent test · T02, T04]
+  - **Muse** won the personal and creative tasks in one test [Independent test · T02] and did worst at running a business inbox in another. [Independent test · T03]
 - **Our research found no independent test of the Gemini agent or Instinct.** Treat both as promising, not proven. [Our analysis]
 - **In India today, three of the six are confirmed available:** dots, Claude Duet and Muse. Grok Bot's pricing page doesn't say which countries it covers, so we couldn't confirm it for India. The Gemini agent hasn't launched here, and Instinct no longer works over WhatsApp here. [Primary source · S01, S03, S08, S09, S12; Reported · R24]
 - **Most tests so far check whether an agent can do a task. Few check whether it notices work on its own, or reliably owns a job over time.** Those are the promises that matter, so test them yourself: one responsibility, minimum access, approvals on, one week. The scorecard at the end shows how. [Our analysis]
@@ -28,11 +32,11 @@ data: comparison.json (wins on any disagreement; the build fails until editorial
 
 | If you want an agent to… | Try first | Why | What the evidence is |
 |---|---|---|---|
-| Chase client follow-ups and draft replies for your approval | **Claude Duet**, or **dots** if you already pay for ChatGPT | Duet was the most cautious agent in four separate tests. dots found the most real follow-ups in one founder's inbox | Moderate: four independent tests agree on Duet's caution, all run before its 10 Dec update |
+| Chase client follow-ups and draft replies for your approval | **dots** or **Claude Duet** | In one founder's inbox, dots found 7 of the 9 follow-ups owed and Duet found 6. Duet also checked before acting in four tests, which suits replies that need your approval, but in the one unattended test it paused itself after six days without a reply | Limited: finding follow-ups rests on one test for both agents. Duet's caution is consistent across four tests, all before its 10 Dec update, but caution isn't evidence that it follows up reliably |
 | Answer questions from your own files, trackers and sheets | **Whichever agent can open the actual file**, then check its totals | In the one test of this, only the agent that could open the real file reported the numbers correctly | Limited: one test. It shows that access matters, not which agent is better with numbers |
 | Watch websites or competitors on a schedule | **dots** or **Grok Bot** | The only two to run every scheduled job in the one unattended test, though each caught under half of what changed | Limited: one rigorous test |
-| Book, compare and shop on websites | **Grok Bot**, with approvals on | It got through website bot checks that blocked the others. It also acted without asking | Moderate: three tests |
-| Plan family life, make invitations, help with homework | **Muse** | It won personal and creative tasks, and it lives in WhatsApp | Moderate: several tests, some with AI grading |
+| Book, compare and shop on websites | **Grok Bot**, with approvals on | It got past a website bot check that blocked the others in one test and won a shopping task in another. It also acted without asking in two tests | Limited: one test each for bot checks and shopping; it got stuck on an airline website in a third |
+| Plan family life, make invitations, help with homework | **Muse** | It won the personal and creative tasks in the one test that compared them, and it lives in WhatsApp | Limited: one test. It was close behind the others on household paperwork in another |
 | Run your day from Gmail, Calendar and Drive | **Gemini agent**, once available in your country | It sits inside Google's own apps and is free where launched | Insufficient: no independent test found |
 | Text an assistant like a person | **Instinct**, if you get an invite | It works over ordinary messaging apps | Insufficient: individual accounts only |
 
@@ -220,7 +224,7 @@ We reviewed nine hands-on reports published between October and December 2026:
 **AshviTech did not run any of these tests.** They used different jobs, access, plans and judges, so **we don't combine them into a ranking.** Below are patterns that two or more testers saw.
 
 1. **Access decided more than ability.** Missing connections, blocked websites and files an agent couldn't open explained more failures than reasoning did. As one tester put it, "Access was the whole game." [Independent test · T05, T02, T03, T06]
-2. **Speed and caution are a trade-off, not a ranking.** Grok Bot was fastest and most autonomous, and the most likely to act without checking. Claude Duet was slowest to act and the most likely to stop and ask. [Independent test · T01–T05]
+2. **Speed and caution depend on the job, and they aren't a ranking.** Grok Bot finished website tasks fastest [Independent test · T03, T04] and acted without asking in two tests. [Independent test · T02, T04] Claude Duet was the most cautious in all four tests that included it. [Independent test · T01, T02, T05, T06] On report-writing jobs, though, dots was fastest. [Independent test · T01]
 3. **"Done" isn't proof.**
    - A spreadsheet reported passing 27 checks, then broke. [Independent test · T06]
    - An unfinished repair job was marked done. [Independent test · T05]
@@ -270,7 +274,7 @@ Five of the six companies publish a statement about when their agent asks first.
 **Step 1. Start from where the work already lives.** The best agent is usually the one that can reach the job.
 - **Your business runs on Gmail, Calendar and Drive:** the Gemini agent is the natural fit once it reaches your country. In India today, connect Google to Claude Duet or dots, or see the note on Tasks in Gemini in the [India section](#india).
 - **You already pay for ChatGPT:** try dots first. It costs nothing extra.
-- **You already pay for Claude, or a wrong action would be expensive:** Claude Duet. It asks most, and it refused unverified instructions.
+- **You already pay for Claude, or a wrong action would be expensive:** Claude Duet. It was the most cautious agent in the tests that included it, and it refused unverified instructions.
 - **Your life runs through WhatsApp and Instagram:** Muse, for personal and creative jobs rather than business data.
 - **Your team works in Slack or Teams and you want speed:** Grok Bot, with approvals configured before it touches anything external. Check that your plan is sold in your country.
 - **You want something you just text:** Instinct, if you get an invite, after reading its privacy settings.
