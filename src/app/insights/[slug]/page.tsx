@@ -9,8 +9,12 @@ import { RelatedArticles } from "@/components/insights/RelatedArticles";
 import { ShareBar } from "@/components/insights/ShareBar";
 import { TableOfContents } from "@/components/insights/TableOfContents";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { canAccessInsightStatus } from "@/lib/insights/access";
 import {
+  canAccessInsightStatus,
+  isPreviewEnvironment,
+} from "@/lib/insights/access";
+import {
+  getAllInsightsIncludingUnpublished,
   getInsightBySlug,
   getPublishedInsightSlugs,
   getRelatedInsights,
@@ -36,12 +40,26 @@ const UNPUBLISHED_LABELS: Record<Exclude<InsightStatus, "published">, string> = 
 };
 
 /**
- * Only `published` articles are statically pre-rendered at build time.
- * Unpublished (`draft` / `review`) slugs execute dynamically on demand on
- * Vercel Preview and local dev, and always return 404 in production.
+ * On Production, ONLY `published` articles are statically pre-rendered (and
+ * unpublished slugs always return HTTP 404).
+ * On Vercel Preview (`VERCEL_ENV === "preview"`), `draft` and `review` slugs
+ * are also pre-rendered so direct preview URLs resolve reliably without
+ * runtime filesystem/env dependencies, while remaining excluded from `/insights`
+ * listings, `/sitemap.xml`, and search indexing (`noindex`).
  */
 export function generateStaticParams() {
-  return getPublishedInsightSlugs().map((slug) => ({ slug }));
+  const slugs = isPreviewEnvironment()
+    ? getAllInsightsIncludingUnpublished()
+        .filter(
+          (article) =>
+            article.status === "published" ||
+            article.status === "draft" ||
+            article.status === "review",
+        )
+        .map((article) => article.slug)
+    : getPublishedInsightSlugs();
+
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({

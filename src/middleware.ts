@@ -9,7 +9,9 @@ import { NextResponse } from "next/server";
  * articles cannot be indexed or cached at the CDN edge.
  */
 export function middleware() {
-  if (process.env.VERCEL_ENV === "preview") {
+  const vercelEnv =
+    process.env.VERCEL_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV;
+  if (vercelEnv === "preview") {
     const response = NextResponse.next();
     response.headers.set(
       "Cache-Control",

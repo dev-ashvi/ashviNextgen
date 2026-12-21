@@ -5,7 +5,8 @@ import type { InsightStatus } from "./types";
  * Production (`VERCEL_ENV === "production"`).
  */
 export function isProductionDeployment(
-  vercelEnv: string | undefined = process.env.VERCEL_ENV,
+  vercelEnv: string | undefined = process.env.VERCEL_ENV ??
+    process.env.NEXT_PUBLIC_VERCEL_ENV,
 ): boolean {
   return vercelEnv === "production";
 }
@@ -15,13 +16,19 @@ export function isProductionDeployment(
  * - Vercel Preview deployments (`VERCEL_ENV === "preview"`)
  * - Local development (`NODE_ENV === "development"`, never production)
  */
-export function isPreviewEnvironment({
-  nodeEnv = process.env.NODE_ENV,
-  vercelEnv = process.env.VERCEL_ENV,
-}: {
-  nodeEnv?: string;
-  vercelEnv?: string;
-} = {}): boolean {
+export function isPreviewEnvironment(
+  options?: {
+    nodeEnv?: string;
+    vercelEnv?: string;
+  },
+): boolean {
+  const nodeEnv =
+    options && "nodeEnv" in options ? options.nodeEnv : process.env.NODE_ENV;
+  const vercelEnv =
+    options && "vercelEnv" in options
+      ? options.vercelEnv
+      : (process.env.VERCEL_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV);
+
   if (isProductionDeployment(vercelEnv)) return false;
   return vercelEnv === "preview" || nodeEnv === "development";
 }
@@ -39,15 +46,18 @@ export function isPreviewEnvironment({
  */
 export function canAccessInsightStatus(
   status: InsightStatus,
-  {
-    nodeEnv = process.env.NODE_ENV,
-    vercelEnv = process.env.VERCEL_ENV,
-  }: {
+  options?: {
     nodeEnv?: string;
     vercelEnv?: string;
-  } = {},
+  },
 ): boolean {
   if (status === "published") return true;
+  const nodeEnv =
+    options && "nodeEnv" in options ? options.nodeEnv : process.env.NODE_ENV;
+  const vercelEnv =
+    options && "vercelEnv" in options
+      ? options.vercelEnv
+      : (process.env.VERCEL_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV);
   if (isProductionDeployment(vercelEnv)) return false;
   if (
     (status === "draft" || status === "review") &&

@@ -57,6 +57,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
+  outputFileTracingIncludes: {
+    "/insights/[slug]": ["./content/insights/**/*"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
   },
