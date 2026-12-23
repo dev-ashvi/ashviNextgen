@@ -194,7 +194,10 @@ export default async function InsightArticlePage({ params }: PageProps) {
               Insights
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="font-medium text-signal">{categoryMeta.label}</span>
+            <span className="font-medium text-signal">
+              {categoryMeta.label}
+              {article.publicationNumber ? ` ${article.publicationNumber}` : null}
+            </span>
             {article.subtype ? (
               <>
                 <span aria-hidden="true">/</span>
@@ -287,16 +290,33 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 <div>
                   <dt className="sr-only">Author</dt>
                   <dd className="font-medium text-ink-900">
-                    By {article.author.name}
-                    {article.author.role ? (
-                      <span className="font-normal text-mute">
-                        , {article.author.role}
-                      </span>
-                    ) : null}
+                    {article.bylineAffiliation ? (
+                      <>
+                        <a
+                          href="#author"
+                          className="underline decoration-signal/35 underline-offset-4 transition-colors hover:text-signal hover:decoration-signal"
+                        >
+                          {article.author.name}
+                        </a>
+                        <span className="font-normal text-mute">
+                          {" "}
+                          · {article.bylineAffiliation}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        By {article.author.name}
+                        {article.author.role ? (
+                          <span className="font-normal text-mute">
+                            , {article.author.role}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
                   </dd>
                 </div>
 
-                {article.factsCheckedAt ? (
+                {article.factsCheckedAt && !article.methodologyAnchor ? (
                   <div>
                     <dt className="sr-only">Facts checked</dt>
                     <dd className="text-mute">
@@ -317,6 +337,11 @@ export default async function InsightArticlePage({ params }: PageProps) {
                         {formatInsightDate(article.publishedAt)}
                       </time>
                     </dd>
+                  </div>
+                ) : article.methodologyAnchor && isUnpublished ? (
+                  <div>
+                    <dt className="sr-only">Published</dt>
+                    <dd className="text-mute">Date set on publication</dd>
                   </div>
                 ) : null}
 
@@ -346,7 +371,16 @@ export default async function InsightArticlePage({ params }: PageProps) {
               </div>
             </div>
 
-            {article.disclosureLine ? (
+            {article.methodologyAnchor ? (
+              <p className="insights-no-print mt-3 text-[13px]">
+                <a
+                  href={`#${article.methodologyAnchor}`}
+                  className="inline-block py-1 text-mute underline decoration-signal/35 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-ink-900"
+                >
+                  Research methodology and disclosures
+                </a>
+              </p>
+            ) : article.disclosureLine ? (
               <p className="mt-3 font-mono text-[11.5px] tracking-[0.02em] text-mute">
                 {article.disclosureLine}
               </p>
@@ -427,6 +461,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 comparisonV2={article.comparisonV2}
                 evidenceStandard={article.evidenceStandard}
                 evidenceLabels={article.evidenceLabels}
+                imageSizes={article.imageSizes}
               />
 
               {/* Tags */}

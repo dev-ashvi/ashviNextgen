@@ -101,7 +101,8 @@ export function extractTocFromTokens(
   for (const token of tokens) {
     if (token.type === "heading" && (token.depth === 2 || token.depth === 3)) {
       const { id, text } = alloc(token.text ?? "");
-      const clean = stripMarkdownText(text);
+      // Keep hyphens inside words ("Switch-Off"), which stripMarkdownText would drop.
+      const clean = stripMarkdownText(text.replace(/(\w)-(?=\w)/g, "$1\u2011")).replace(/\u2011/g, "-");
       if (!clean) continue;
       toc.push({
         id,

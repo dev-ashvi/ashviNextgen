@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560"><rect width="1200" height="560" fill="#F8F9FD"/>
+  <path d="M400 90L400 500" stroke="#003876" stroke-width="2" fill="none" opacity=".16"/><path d="M800 90L800 500" stroke="#003876" stroke-width="2" fill="none" opacity=".16"/>
+  <path d="M70 330L330 330" stroke="#003876" stroke-width="2" fill="none" opacity=".3"/>
+  <path d="M120 330L120 200" stroke="#003876" stroke-width="2" fill="none" opacity=".45"/><circle cx="120" cy="194" r="28" fill="#003876"/><path d="M200 330L200 200" stroke="#003876" stroke-width="2" fill="none" opacity=".45"/><circle cx="200" cy="194" r="28" fill="#003876"/><path d="M280 330L280 200" stroke="#003876" stroke-width="2" fill="none" opacity=".45"/><circle cx="280" cy="194" r="28" fill="#003876"/>
+  <path d="M70 156L330 156" stroke="#021336" stroke-width="6" fill="none" /><circle cx="200" cy="100" r="28" fill="#00CDB8"/>
+  <path d="M470 330L730 330" stroke="#003876" stroke-width="2" fill="none" opacity=".3"/>
+  <path d="M620 70L620 244" stroke="#021336" stroke-width="6" fill="none" /><circle cx="500" cy="302" r="28" fill="#003876"/><circle cx="568" cy="302" r="28" fill="#003876"/><circle cx="690" cy="302" r="28" fill="#00CDB8"/>
+  <path d="M870 220L960 220" stroke="#021336" stroke-width="6" fill="none" /><circle cx="890" cy="220" r="28" fill="#003876"/><circle cx="960" cy="220" r="9" fill="#021336"/>
+  <path d="M960 220L1024 158" stroke="#021336" stroke-width="6" fill="none" /><circle cx="1040" cy="220" r="9" fill="#021336"/><path d="M1040 220L1082 220" stroke="#003876" stroke-width="6" fill="none" opacity=".28"/>
+  <circle cx="1110" cy="220" r="27" fill="none" stroke="#003876" stroke-width="3" stroke-dasharray="8 7"/>
+  
+  <text x="200" y="440" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="56" fill="#021336">The ceiling</text>
+  <text x="200" y="500" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" fill="#003876">what it will do</text>
+  <text x="600" y="440" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="56" fill="#021336">The door</text>
+  <text x="600" y="500" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" fill="#003876">who gets in</text>
+  <text x="1000" y="440" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="56" fill="#021336">The switch</text>
+  <text x="1000" y="500" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" fill="#003876">whether it lasts</text></svg>

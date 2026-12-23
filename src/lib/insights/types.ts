@@ -542,6 +542,14 @@ export type InsightFrontmatter = {
   changelog?: ChangelogEntry[];
   relatedSlugs?: string[];
   evidenceLabels?: boolean;
+  /** Issue number shown beside the category, e.g. "001" → "Research 001". */
+  publicationNumber?: string;
+  /** Shown after the author name in the header ("Name · Affiliation"); the name then links to the author box. */
+  bylineAffiliation?: string;
+  /** Id of the article's own methodology section. When it exists, the header links to it instead of showing the disclosure line. */
+  methodologyAnchor?: string;
+  /** Pixel sizes of in-article images, `{ src: [width, height] }`. Reserves their space so links to later sections land correctly. */
+  imageSizes?: Record<string, [number, number]>;
 };
 
 export type InsightSummary = {
@@ -572,6 +580,14 @@ export type InsightArticle = InsightSummary & {
   packageFormat: "editorial-package" | "legacy-single-file";
   content: string;
   toc: TocItem[];
+  /** Issue number shown beside the category, e.g. "001" → "Research 001". */
+  publicationNumber?: string;
+  /** Shown after the author name in the header ("Name · Affiliation"); the name then links to the author box. */
+  bylineAffiliation?: string;
+  /** Id of the article's own methodology section. When it exists, the header links to it instead of showing the disclosure line. */
+  methodologyAnchor?: string;
+  /** Pixel sizes of in-article images, `{ src: [width, height] }`. Reserves their space so links to later sections land correctly. */
+  imageSizes?: Record<string, [number, number]>;
   disclosureLine?: string;
   disclosure?: ArticleDisclosure;
   methodology?: ArticleMethodology;

@@ -1,0 +1,45 @@
+{
+  "publication": "insights/who-controls-intelligence",
+  "contract": "creative/editorial/PUBLISHING_CONTRACT.md",
+  "standard_version": "1.1",
+  "facts_checked": "2026-12-23",
+  "validated_at": "2026-12-23T05:44:05+00:00",
+  "validator": "pass",
+  "publication_approved": true,
+  "robots": "index,follow",
+  "hash": "sha256 of the UTF-8 text with CRLF normalised to LF",
+  "files": {
+    "article": {
+      "name": "ARTICLE.md",
+      "sha256": "5933790b7d079373c54aebabdddead3f94b080640f6777ca1418d1b71650ad40"
+    },
+    "data": {
+      "name": "comparison.json",
+      "sha256": "e5ba69f9b20ca33134b05a489bf006e3a72765ecfcc35143eb77b4c6e3a70023"
+    },
+    "metadata": {
+      "name": "METADATA.md",
+      "sha256": "273a23b2764e6f728c4da672bfa9813de93c3e0c924ebefc176f856854053fb9"
+    },
+    "sources_register": {
+      "name": "SOURCES.md",
+      "sha256": "96647a36ffb33611a266d28aca0821c88e08864def5957c7261d491071f49409"
+    },
+    "visuals": {
+      "name": "VISUALS.md",
+      "sha256": "8cb998223d2fc6978f580149b3f0d72025e6d8f51c1e021919e5e5495785943f"
+    },
+    "blockers": {
+      "name": "BLOCKERS.md",
+      "sha256": "460df35fad8dc722ff58b5468f60a15e013ec7b5d5dbf1e74fcd2cc651151693"
+    },
+    "handoff": {
+      "name": "CURSOR_HANDOFF.md",
+      "sha256": "bc4b6b98f351deee302d636c03aca82b85b22bdaaedb9574cb13e84fee9f81c0"
+    },
+    "standard": {
+      "name": "evidence-standard.json",
+      "sha256": "eef8d16a954fda973e36e8e3b280ff0c5174ccad7d5decf4ecf9ae5fdecab6c8"
+    }
+  }
+}

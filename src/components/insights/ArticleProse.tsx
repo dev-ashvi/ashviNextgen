@@ -51,6 +51,7 @@ type ArticleProseProps = {
   comparisonV2?: ComparisonV2Data;
   evidenceStandard?: EvidenceStandard;
   evidenceLabels?: boolean;
+  imageSizes?: Record<string, [number, number]>;
 };
 
 const CALLOUT_KINDS: Record<
@@ -322,6 +323,7 @@ export function ArticleProse({
   comparisonV2,
   evidenceStandard,
   evidenceLabels,
+  imageSizes,
 }: ArticleProseProps) {
   const quietEvidence = evidenceLabels === false;
   const tokens = marked.lexer(markdown, { gfm: true });
@@ -489,6 +491,8 @@ export function ArticleProse({
                   <img
                     src={safeSrc}
                     alt={img.text || ""}
+                    width={imageSizes?.[safeSrc]?.[0]}
+                    height={imageSizes?.[safeSrc]?.[1]}
                     loading="lazy"
                     decoding="async"
                     className="block h-auto w-full"

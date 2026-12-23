@@ -16,6 +16,7 @@ export function AuthorProfileCard({ author }: AuthorProfileCardProps) {
 
   return (
     <section
+      id="author"
       aria-label="About the author"
       className="mt-14 border-t border-paper-line pt-10"
     >

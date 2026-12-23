@@ -571,6 +571,34 @@ visuals:
     expect(estimateReadingTimeMinutes("short note [Primary source · S01]")).toBe(1);
   });
 
+  it("keeps the header methodology link only when its section exists", () => {
+    const build = (slug: string, anchor: string) =>
+      makeTempPackage(slug, {
+        "METADATA.md": `---
+title: "Methodology link"
+excerpt: "Header link check."
+category: "research"
+status: "review"
+publicationNumber: "001"
+methodologyAnchor: "${anchor}"
+---`,
+        "ARTICLE.md": "## Scope\n\nText.\n\n## Methodology {#method}\n\nText.\n",
+      });
+    const ok = build("method-link-ok", "method");
+    const dead = build("method-link-dead", "missing");
+    try {
+      const a = getInsightBySlug("method-link-ok", ok.root)!;
+      expect(a.publicationNumber).toBe("001");
+      expect(a.methodologyAnchor).toBe("method");
+      expect(
+        getInsightBySlug("method-link-dead", dead.root)!.methodologyAnchor,
+      ).toBeUndefined();
+    } finally {
+      ok.cleanup();
+      dead.cleanup();
+    }
+  });
+
   it("wires the hero artwork integration slot (16:9 desktop + 4:3 mobileSrc + OG) cleanly and validates missing mobileSrc", () => {
     const tmp = makeTempPackage("hero-slot-ready", {
       "METADATA.md": `---

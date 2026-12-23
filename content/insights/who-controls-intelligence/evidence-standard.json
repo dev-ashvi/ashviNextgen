@@ -1,0 +1,138 @@
+{
+  "standard": "AshviTech editorial and evidence standard",
+  "version": "1.1",
+  "date": "2026-12-21",
+  "doc": "creative/editorial/EDITORIAL_STANDARD.md",
+  "categories": [
+    {
+      "key": "primary",
+      "label": "Primary source",
+      "active": true,
+      "explain": "We read it ourselves in the originating document on the date shown, such as a vendor's pricing page or changelog, a statute or a benchmark's published table.",
+      "allowed_source_kinds": [
+        "company",
+        "official"
+      ],
+      "requires_source": true
+    },
+    {
+      "key": "claim",
+      "label": "Company claim",
+      "active": true,
+      "explain": "The company's own description of what its product does or how it behaves. Not verified by AshviTech.",
+      "allowed_source_kinds": [
+        "company"
+      ],
+      "requires_source": true
+    },
+    {
+      "key": "reported",
+      "label": "Reported",
+      "active": true,
+      "explain": "From news coverage or a secondary write-up; not confirmed at the original source.",
+      "allowed_source_kinds": [
+        "report"
+      ],
+      "requires_source": true
+    },
+    {
+      "key": "independent",
+      "label": "Independent test",
+      "active": true,
+      "explain": "Seen in a named third party's hands-on evaluation with a described method and no disclosed commercial tie. AshviTech did not run it.",
+      "allowed_source_kinds": [
+        "test"
+      ],
+      "requires_source": true
+    },
+    {
+      "key": "individual",
+      "label": "Individual experience",
+      "active": true,
+      "explain": "One user's or reviewer's account, including sponsored early-access videos.",
+      "allowed_source_kinds": [
+        "test",
+        "report",
+        "context"
+      ],
+      "requires_source": true
+    },
+    {
+      "key": "conflicting",
+      "label": "Sources disagree",
+      "active": true,
+      "explain": "Credible sources give different answers; we show the range and who said what.",
+      "allowed_source_kinds": [
+        "company",
+        "official",
+        "test",
+        "report",
+        "context"
+      ],
+      "requires_source": true
+    },
+    {
+      "key": "analysis",
+      "label": "Our analysis",
+      "active": true,
+      "explain": "AshviTech's judgement, inference or recommendation from the evidence. Not a test result.",
+      "allowed_source_kinds": [
+        "company",
+        "official",
+        "test",
+        "report",
+        "context"
+      ],
+      "requires_source": false
+    },
+    {
+      "key": "ashvitech_experiment",
+      "label": "AshviTech experiment",
+      "active": false,
+      "explain": "Research AshviTech designed and ran, with a published method. Reserved: requires founder activation under section 1.1 of the standard.",
+      "allowed_source_kinds": [],
+      "requires_source": true
+    }
+  ],
+  "attributes": {
+    "sponsorship": [
+      "none_disclosed",
+      "sponsored",
+      "sponsored_segment",
+      "vendor_published",
+      "unknown"
+    ],
+    "conflict_of_interest": [
+      "none_known",
+      "vendor",
+      "competitor",
+      "affiliate_or_commercial",
+      "ashvitech_relationship",
+      "unknown"
+    ],
+    "methodology_quality": [
+      "rigorous",
+      "structured",
+      "informal",
+      "not_applicable"
+    ],
+    "evidence_strength": [
+      "strong",
+      "moderate",
+      "limited",
+      "insufficient"
+    ]
+  },
+  "tag_syntax": {
+    "pattern": "\\[(<label>)(?: · <ids>)?(?:; (<label>) · <ids>)*\\]",
+    "ids": "Source IDs from the publication's register, comma-separated; ranges use an en dash (T01–T06)",
+    "example": "[Primary source · S09; Reported · R10]"
+  },
+  "source_kinds": {
+    "company": "The product maker's own page, changelog, help page or announcement",
+    "official": "A statute, regulator, gazette or other official document",
+    "test": "A named third party's hands-on evaluation or test report",
+    "report": "News coverage, reviews and secondary write-ups",
+    "context": "Background material reviewed for context"
+  }
+}

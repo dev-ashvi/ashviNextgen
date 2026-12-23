@@ -1,0 +1,447 @@
+{
+  "schema_version": 2,
+  "article": "https://www.ashvi.tech/insights/who-controls-intelligence",
+  "standard": {
+    "name": "AshviTech editorial and evidence standard",
+    "version": "1.1",
+    "file": "creative/editorial/evidence-standard.json"
+  },
+  "facts_checked": "2026-12-23",
+  "status": "published",
+  "labels": {
+    "primary": {
+      "label": "Primary source",
+      "explain": "We read it ourselves in the originating document on the date shown, such as a vendor's pricing page or changelog, a statute or a benchmark's published table."
+    },
+    "claim": {
+      "label": "Company claim",
+      "explain": "The company's own description of what its product does or how it behaves. Not verified by AshviTech."
+    },
+    "reported": {
+      "label": "Reported",
+      "explain": "From news coverage or a secondary write-up; not confirmed at the original source."
+    },
+    "independent": {
+      "label": "Independent test",
+      "explain": "Seen in a named third party's hands-on evaluation with a described method and no disclosed commercial tie. AshviTech did not run it."
+    },
+    "individual": {
+      "label": "Individual experience",
+      "explain": "One user's or reviewer's account, including sponsored early-access videos."
+    },
+    "conflicting": {
+      "label": "Sources disagree",
+      "explain": "Credible sources give different answers; we show the range and who said what."
+    },
+    "analysis": {
+      "label": "Our analysis",
+      "explain": "AshviTech's judgement, inference or recommendation from the evidence. Not a test result."
+    }
+  },
+  "unresolved_marker": "Not confirmed",
+  "products": [],
+  "timeline": [],
+  "picks": [],
+  "test_findings": [],
+  "test_coverage": [],
+  "coverage_levels": [],
+  "coverage_note": "",
+  "sources": [
+    {
+      "id": "A1",
+      "kind": "company",
+      "title": "Sam McCandlish, Anthropic",
+      "urls": [
+        "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "A2",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "A14",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary (system card)"
+    },
+    {
+      "id": "A8",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary (system card, original)"
+    },
+    {
+      "id": "O1",
+      "kind": "company",
+      "title": "OpenAI",
+      "urls": [
+        "https://openai.com/index/voyager/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "O2",
+      "kind": "company",
+      "title": "OpenAI",
+      "urls": [
+        "https://deploymentsafety.openai.com/gpt-ada"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary (system card)"
+    },
+    {
+      "id": "O10",
+      "kind": "company",
+      "title": "GitHub",
+      "urls": [
+        "https://github.blog/changelog/2026-12-21-gpt-ada-is-now-in-private-preview-for-github-copilot/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "O9",
+      "kind": "company",
+      "title": "OpenAI",
+      "urls": [
+        "https://openai.com/form/voyager/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "O7",
+      "kind": "report",
+      "title": "Traictory",
+      "urls": [
+        "https://traictory.com/news/2026-12-22-openai-voyager-gpt-ada"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Secondary"
+    },
+    {
+      "id": "O4",
+      "kind": "company",
+      "title": "OpenAI",
+      "urls": [
+        "https://openai.com/index/chatgpt-for-academic-researchers/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "T1",
+      "kind": "test",
+      "title": "METR",
+      "urls": [
+        "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent assessment (redacted by Anthropic)"
+    },
+    {
+      "id": "A7",
+      "kind": "company",
+      "title": "Anthropic Institute",
+      "urls": [
+        "https://www.anthropic.com/institute/recursive-self-improvement"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "T9",
+      "kind": "test",
+      "title": "Epoch AI",
+      "urls": [
+        "https://epoch.ai/data-insights/open-closed-eci-gap"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent analysis"
+    },
+    {
+      "id": "R2",
+      "kind": "report",
+      "title": "CNBC",
+      "urls": [
+        "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent reporting"
+    },
+    {
+      "id": "R8",
+      "kind": "report",
+      "title": "DumpClaude",
+      "urls": [
+        "https://dumpclaude.com/live"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Campaign site"
+    },
+    {
+      "id": "R5",
+      "kind": "report",
+      "title": "AJ Chahal, Many Futures",
+      "urls": [
+        "https://manyfutures.substack.com/p/weekly-notes-on-ai-policy-and-safety-d63"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Secondary (quotes original posts)"
+    },
+    {
+      "id": "A3",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/news/risk-report-updates"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "A10",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/news/an-update-on-independent-evaluators"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "A13",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/news/policy-principles-embedded-evaluators"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "R3",
+      "kind": "report",
+      "title": "The Next Web (relays Bloomberg)",
+      "urls": [
+        "https://thenextweb.com/news/anthropic-claude-research-block-antitrust-caffarra-lecun"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Secondary"
+    },
+    {
+      "id": "G1",
+      "kind": "test",
+      "title": "Korinek and Vipra, NBER",
+      "urls": [
+        "https://www.nber.org/papers/w33139"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Research paper"
+    },
+    {
+      "id": "G5",
+      "kind": "test",
+      "title": "Sharp, Bilgin, Gabriel and Hammond",
+      "urls": [
+        "https://arxiv.org/abs/2510.16853"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Research paper (abstract read)"
+    },
+    {
+      "id": "G6",
+      "kind": "test",
+      "title": "Sun, Islam and Wang, AMCIS 2025",
+      "urls": [
+        "https://aisel.aisnet.org/amcis2025/sigadit/sigadit/9"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Conference paper (abstract read)"
+    },
+    {
+      "id": "C1",
+      "kind": "report",
+      "title": "South China Morning Post",
+      "urls": [
+        "https://www.scmp.com/tech/big-tech/article/3378882/anthropics-claude-research-ban-goes-against-spirit-science-chinese-expert"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent reporting"
+    },
+    {
+      "id": "E1",
+      "kind": "company",
+      "title": "European Commission",
+      "urls": [
+        "https://digital-strategy.ec.europa.eu/en/library/eu-action-plan-cybersecurity-and-artificial-intelligence"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "I9",
+      "kind": "report",
+      "title": "CSDR",
+      "urls": [
+        "https://csdronline.com/blind-spot/eighteen-days-of-dark-the-fable-5-embargo-and-indias-ai-hedge/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Think-tank analysis"
+    },
+    {
+      "id": "A12",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/news/redeploying-fable-5"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "A9",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/news/fable-mythos-access"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "I6",
+      "kind": "report",
+      "title": "TechCrunch (Jagmeet Singh)",
+      "urls": [
+        "https://techcrunch.com/2026/06/13/as-anthropic-suspends-access-to-new-models-india-debates-its-ai-future/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent reporting"
+    },
+    {
+      "id": "I16",
+      "kind": "report",
+      "title": "ThePrint",
+      "urls": [
+        "https://theprint.in/india/governance/india-hedges-against-us-curbs-on-frontier-ai-parses-washingtons-access-assurance-carefully/2974519/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent reporting"
+    },
+    {
+      "id": "I14",
+      "kind": "report",
+      "title": "Moneycontrol (Vikas SN, Reshab Shaw, Vaitheeswaran B)",
+      "urls": [
+        "https://www.moneycontrol.com/artificial-intelligence/anthropic-s-ai-research-curbs-could-pose-fresh-challenges-for-india-s-ai-startups-article-14109259.html"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent reporting with interviews"
+    },
+    {
+      "id": "I13",
+      "kind": "report",
+      "title": "Press Information Bureau, Government of India",
+      "urls": [
+        "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2353332&lang=1&reg=3"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Government year-end review"
+    },
+    {
+      "id": "I2",
+      "kind": "report",
+      "title": "The Tribune / ANI",
+      "urls": [
+        "https://www.tribuneindia.com/news/business/govt-identifies-20-indigenous-ai-foundation-model-proposals-under-indiaai-mission-parliament/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Reports a parliamentary reply"
+    },
+    {
+      "id": "I1",
+      "kind": "report",
+      "title": "Analytics India Magazine",
+      "urls": [
+        "https://analyticsindiamag.com/ai-features/indian-llms-2026-scorecard-what-shipped-and-what-stalled"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Independent reporting"
+    },
+    {
+      "id": "O3",
+      "kind": "company",
+      "title": "OpenAI",
+      "urls": [
+        "https://openai.com/index/people-must-remain-in-control-of-the-future/"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    },
+    {
+      "id": "A11",
+      "kind": "company",
+      "title": "Anthropic",
+      "urls": [
+        "https://www.anthropic.com/research/india-brief-economic-index"
+      ],
+      "checked": "2026-12-23",
+      "opened_by_ashvitech": true,
+      "note": "Primary"
+    }
+  ]
+}

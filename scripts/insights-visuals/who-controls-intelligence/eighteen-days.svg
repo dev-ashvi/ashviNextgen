@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="550" viewBox="0 0 1200 550"><rect width="1200" height="550" fill="#F8F9FD"/>
+  <path d="M90 290L223.05 290" stroke="#021336" stroke-width="6" fill="none" /><path d="M1065.7 290L1130 290" stroke="#021336" stroke-width="6" fill="none" />
+  <path d="M223.05 290L1065.7 290" stroke="#003876" stroke-width="3" fill="none" opacity=".35" stroke-dasharray="3 12"/>
+  <circle cx="223.05" cy="290" r="18" fill="#021336"/>
+  <circle cx="843.95" cy="290" r="16" fill="#F8F9FD" stroke="#003876" stroke-width="5"/>
+  <circle cx="1065.7" cy="290" r="18" fill="#00CDB8"/>
+  <path d="M223.05 262L223.05 200" stroke="#003876" stroke-width="2" fill="none" /><path d="M843.95 264L843.95 200" stroke="#003876" stroke-width="2" fill="none" /><path d="M1065.7 318L1065.7 372" stroke="#003876" stroke-width="2" fill="none" />
+  <text x="90" y="122" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="52" fill="#021336">12 June</text>
+  <text x="90" y="174" font-family="Inter, sans-serif" font-size="36" fill="#003876">Both models off</text>
+  <text x="1130" y="122" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="52" fill="#021336">26 June</text>
+  <text x="1130" y="174" text-anchor="end" font-family="Inter, sans-serif" font-size="36" fill="#003876">Some US groups approved</text>
+  <text x="90" y="438" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="96" fill="#021336">18 days</text>
+  <text x="90" y="492" font-family="Inter, sans-serif" font-size="36" fill="#003876">of export controls</text>
+  <text x="1130" y="430" text-anchor="end" font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="52" fill="#021336">1 July</text>
+  <text x="1130" y="482" text-anchor="end" font-family="Inter, sans-serif" font-size="36" fill="#003876">Fable 5 back worldwide</text></svg>

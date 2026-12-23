@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#F8F9FD"/>
+  <text x="64" y="75" font-family="Inter, sans-serif" font-size="23" font-weight="600" fill="#021336">AshviTech <tspan fill="#003876" font-weight="400">/ Insights</tspan></text>
+  <path d="M64 103H1136M64 531H1136" stroke="#003876" opacity=".18"/>
+  <text x="64" y="161" font-family="Inter, sans-serif" font-size="17" letter-spacing="3" fill="#003876">RESEARCH / 001</text>
+  <text font-family="Newsreader, Georgia, serif" font-weight="500" style="font-variation-settings:'opsz' 72" font-size="70" fill="#021336"><tspan x="64" y="262">Who controls</tspan><tspan x="64" y="338">intelligence?</tspan></text>
+  <text font-family="Inter, sans-serif" font-size="27" fill="#021336"><tspan x="64" y="412">What Anthropic and OpenAI</tspan><tspan x="64" y="450">just showed India</tspan></text>
+  <text x="64" y="574" font-family="Inter, sans-serif" font-size="19" fill="#003876">Apoorv Agrawal · AshviTech Research</text>
+  <text x="1136" y="574" text-anchor="end" font-family="Inter, sans-serif" font-size="19" fill="#003876">ashvi.tech/insights</text>
+  <g transform="translate(850 290) scale(.46)">
+  <path d="M-420 330L330 330" stroke="#021336" stroke-width="6" fill="none" />
+  <path d="M400 330L620 330" stroke="#003876" stroke-width="6" fill="none" opacity=".28"/>
+  <path d="M-250 330V-190H270V160" stroke="#021336" stroke-width="6" fill="none"/>
+  <path d="M-250 -10L270 -10" stroke="#003876" stroke-width="5" fill="none" stroke-dasharray="14 12"/>
+  <circle cx="150" cy="-100" r="44" fill="#00CDB8"/>
+  <circle cx="-150" cy="283" r="44" fill="#003876"/><circle cx="-30" cy="283" r="44" fill="#003876"/><circle cx="90" cy="283" r="44" fill="#003876"/>
+  <circle cx="470" cy="283" r="42" fill="none" stroke="#003876" stroke-width="4" stroke-dasharray="10 9"/></g></svg>

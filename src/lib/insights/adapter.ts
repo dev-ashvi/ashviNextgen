@@ -763,6 +763,15 @@ export function loadArticleFromDirectory(
     ogImageAlt,
     featured: Boolean(fm.featured),
     status,
+    publicationNumber: fm.publicationNumber
+      ? String(fm.publicationNumber)
+      : undefined,
+    // Only kept when the section exists, so the header can never hold a dead link.
+    methodologyAnchor: toc.some((t) => t.id === fm.methodologyAnchor)
+      ? fm.methodologyAnchor
+      : undefined,
+    imageSizes: fm.imageSizes,
+    bylineAffiliation: fm.bylineAffiliation,
     disclosureLine,
     disclosure: disclosureObj,
     methodology: fm.methodology,
