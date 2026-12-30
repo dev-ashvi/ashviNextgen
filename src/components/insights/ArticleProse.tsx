@@ -276,6 +276,25 @@ function renderInline(
   });
 }
 
+function parseDetails(
+  token: Tokens.Blockquote,
+): { title: string; bodyTokens: Token[] } | null {
+  const first = token.tokens[0];
+  if (!first || first.type !== "paragraph") return null;
+  const match = (first as Tokens.Paragraph).text.match(
+    /^\[!DETAILS\][ \t]+([^\n]+)(?:\n([\s\S]*))?$/,
+  );
+  if (!match) return null;
+  const rest = match[2]?.trim();
+  return {
+    title: match[1].trim(),
+    bodyTokens: [
+      ...(rest ? marked.lexer(rest, { gfm: true }) : []),
+      ...token.tokens.slice(1),
+    ],
+  };
+}
+
 function parseCallout(token: Tokens.Blockquote): {
   kind: keyof typeof CALLOUT_KINDS;
   title?: string;
@@ -637,6 +656,17 @@ export function ArticleProse({
           if (comparisonV2 && evidenceStandard && isEvidenceKeyBlockquote(t)) {
             if (quietEvidence) return null;
             return <EvidenceKeyBox key={key} standard={evidenceStandard} />;
+          }
+
+          // `> [!DETAILS] Title` becomes a collapsed block, so depth stays available
+          // without crowding the main reading path.
+          const details = parseDetails(t);
+          if (details) {
+            return (
+              <CollapsibleResearchSection key={key} title={details.title} matchHashes={[]}>
+                {renderBlocks(details.bodyTokens, `${key}-details`)}
+              </CollapsibleResearchSection>
+            );
           }
 
           const callout = parseCallout(t);

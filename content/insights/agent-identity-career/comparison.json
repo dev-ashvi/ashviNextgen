@@ -1,0 +1,524 @@
+{
+  "schema_version": 2,
+  "article": "https://www.ashvi.tech/insights/agent-identity-career",
+  "standard": {
+    "name": "AshviTech editorial and evidence standard",
+    "version": "1.1",
+    "file": "creative/editorial/evidence-standard.json"
+  },
+  "facts_checked": "2026-12-30",
+  "status": "published",
+  "labels": {
+    "primary": {
+      "label": "Primary source",
+      "explain": "We read it ourselves in the originating document on the date shown, such as a vendor's pricing page or changelog, a statute or a benchmark's published table."
+    },
+    "claim": {
+      "label": "Company claim",
+      "explain": "The company's own description of what its product does or how it behaves. Not verified by AshviTech."
+    },
+    "reported": {
+      "label": "Reported",
+      "explain": "From news coverage or a secondary write-up; not confirmed at the original source."
+    },
+    "independent": {
+      "label": "Independent test",
+      "explain": "Seen in a named third party's hands-on evaluation with a described method and no disclosed commercial tie. AshviTech did not run it."
+    },
+    "individual": {
+      "label": "Individual experience",
+      "explain": "One user's or reviewer's account, including sponsored early-access videos."
+    },
+    "conflicting": {
+      "label": "Sources disagree",
+      "explain": "Credible sources give different answers; we show the range and who said what."
+    },
+    "analysis": {
+      "label": "Our analysis",
+      "explain": "AshviTech's judgement, inference or recommendation from the evidence. Not a test result."
+    }
+  },
+  "unresolved_marker": "Not confirmed",
+  "products": [],
+  "timeline": [],
+  "picks": [],
+  "test_findings": [],
+  "test_coverage": [],
+  "coverage_levels": [],
+  "coverage_note": "",
+  "sources": [
+    {
+      "id": "S01",
+      "kind": "company",
+      "title": "https://cloudsecurityalliance.org/press-releases/2026/03/24/more-than-two-thirds-of-organizations-cannot-clearly-distinguish-ai-agent-from-human-actions",
+      "urls": [
+        "https://cloudsecurityalliance.org/press-releases/2026/03/24/more-than-two-thirds-of-organizations-cannot-clearly-distinguish-ai-agent-from-human-actions"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S02",
+      "kind": "company",
+      "title": "https://www.rfc-editor.org/rfc/rfc8693",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc8693"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S03",
+      "kind": "company",
+      "title": "https://spiffe.io/",
+      "urls": [
+        "https://spiffe.io/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S04",
+      "kind": "company",
+      "title": "https://www.rfc-editor.org/rfc/rfc9700",
+      "urls": [
+        "https://www.rfc-editor.org/rfc/rfc9700"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S05",
+      "kind": "company",
+      "title": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+      "urls": [
+        "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S06",
+      "kind": "company",
+      "title": "https://a2a-protocol.org/latest/specification/",
+      "urls": [
+        "https://a2a-protocol.org/latest/specification/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S07",
+      "kind": "company",
+      "title": "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift",
+      "urls": [
+        "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S08",
+      "kind": "company",
+      "title": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident",
+      "urls": [
+        "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S09",
+      "kind": "company",
+      "title": "https://www.anthropic.com/news/disrupting-AI-espionage",
+      "urls": [
+        "https://www.anthropic.com/news/disrupting-AI-espionage"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "kind": "company",
+      "title": "https://www.anthropic.com/news/model-context-protocol",
+      "urls": [
+        "https://www.anthropic.com/news/model-context-protocol"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "kind": "company",
+      "title": "https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization",
+      "urls": [
+        "https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "kind": "company",
+      "title": "https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/",
+      "urls": [
+        "https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "kind": "company",
+      "title": "https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents",
+      "urls": [
+        "https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "kind": "company",
+      "title": "https://www.microsoft.com/en-us/security/blog/2025/05/19/microsoft-extends-zero-trust-to-secure-the-agentic-workforce/",
+      "urls": [
+        "https://www.microsoft.com/en-us/security/blog/2025/05/19/microsoft-extends-zero-trust-to-secure-the-agentic-workforce/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "kind": "company",
+      "title": "https://arxiv.org/abs/2510.25819",
+      "urls": [
+        "https://arxiv.org/abs/2510.25819"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "kind": "company",
+      "title": "https://auth0.com/blog/auth0-for-ai-agents-generally-available/",
+      "urls": [
+        "https://auth0.com/blog/auth0-for-ai-agents-generally-available/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S17",
+      "kind": "company",
+      "title": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/",
+      "urls": [
+        "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S18",
+      "kind": "company",
+      "title": "https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure",
+      "urls": [
+        "https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S19",
+      "kind": "company",
+      "title": "https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd",
+      "urls": [
+        "https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S20",
+      "kind": "company",
+      "title": "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-completes-acquisition-of-cyberark-to-secure-the-ai-era",
+      "urls": [
+        "https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-completes-acquisition-of-cyberark-to-secure-the-ai-era"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S21",
+      "kind": "company",
+      "title": "https://www.okta.com/blog/ai/okta-for-ai-agents-general-availability/",
+      "urls": [
+        "https://www.okta.com/blog/ai/okta-for-ai-agents-general-availability/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S22",
+      "kind": "company",
+      "title": "https://blogs.cisco.com/news/cisco-announces-intent-to-acquire-astrix-security",
+      "urls": [
+        "https://blogs.cisco.com/news/cisco-announces-intent-to-acquire-astrix-security"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S23",
+      "kind": "company",
+      "title": "https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/",
+      "urls": [
+        "https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S24",
+      "kind": "company",
+      "title": "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/",
+      "urls": [
+        "https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S25",
+      "kind": "company",
+      "title": "https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id",
+      "urls": [
+        "https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S26",
+      "kind": "company",
+      "title": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html",
+      "urls": [
+        "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S27",
+      "kind": "company",
+      "title": "https://docs.cloud.google.com/iam/docs/agent-identity-overview",
+      "urls": [
+        "https://docs.cloud.google.com/iam/docs/agent-identity-overview"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S28",
+      "kind": "company",
+      "title": "https://jobs.ashbyhq.com/openai/a9a5a979-06a5-49af-95f3-7c537e3105c0",
+      "urls": [
+        "https://jobs.ashbyhq.com/openai/a9a5a979-06a5-49af-95f3-7c537e3105c0"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S29",
+      "kind": "company",
+      "title": "https://www.amazon.jobs/en/jobs/10612220/senior-software-development-engineer-ads-agent-identity-and-authorization-infrastructure",
+      "urls": [
+        "https://www.amazon.jobs/en/jobs/10612220/senior-software-development-engineer-ads-agent-identity-and-authorization-infrastructure"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S30",
+      "kind": "company",
+      "title": "https://job-boards.greenhouse.io/vercel/jobs/6242244004",
+      "urls": [
+        "https://job-boards.greenhouse.io/vercel/jobs/6242244004"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S31",
+      "kind": "company",
+      "title": "https://in.linkedin.com/jobs/view/4498083159",
+      "urls": [
+        "https://in.linkedin.com/jobs/view/4498083159"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S32",
+      "kind": "company",
+      "title": "https://in.linkedin.com/jobs/view/4502926372",
+      "urls": [
+        "https://in.linkedin.com/jobs/view/4502926372"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S33",
+      "kind": "company",
+      "title": "https://uniphore.wd503.myworkdayjobs.com/Uniphore/job/India---Bangalore/Senior-Security-Engineer--Identity---Machine-Access_JR101110",
+      "urls": [
+        "https://uniphore.wd503.myworkdayjobs.com/Uniphore/job/India---Bangalore/Senior-Security-Engineer--Identity---Machine-Access_JR101110"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S34",
+      "kind": "company",
+      "title": "https://tmv.in/article/ai-could-reshape-indias-cybersecurity-jobs-threaten-entry-level-hiring-report",
+      "urls": [
+        "https://tmv.in/article/ai-could-reshape-indias-cybersecurity-jobs-threaten-entry-level-hiring-report"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S35",
+      "kind": "company",
+      "title": "https://iamcareers.com/iam-jobs-report-india",
+      "urls": [
+        "https://iamcareers.com/iam-jobs-report-india"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S36",
+      "kind": "company",
+      "title": "https://portswigger.net/web-security/oauth",
+      "urls": [
+        "https://portswigger.net/web-security/oauth"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S37",
+      "kind": "company",
+      "title": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "urls": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S38",
+      "kind": "company",
+      "title": "https://spiffe.io/docs/latest/spiffe-about/overview/",
+      "urls": [
+        "https://spiffe.io/docs/latest/spiffe-about/overview/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S39",
+      "kind": "company",
+      "title": "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices",
+      "urls": [
+        "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S40",
+      "kind": "company",
+      "title": "https://owasp.org/www-project-non-human-identities-top-10/2025/top-10-2025/",
+      "urls": [
+        "https://owasp.org/www-project-non-human-identities-top-10/2025/top-10-2025/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S41",
+      "kind": "company",
+      "title": "https://openfga.dev/docs/modeling/agents",
+      "urls": [
+        "https://openfga.dev/docs/modeling/agents"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S42",
+      "kind": "company",
+      "title": "https://pages.nist.gov/nccoe-ai-identity/summary-of-comments.html",
+      "urls": [
+        "https://pages.nist.gov/nccoe-ai-identity/summary-of-comments.html"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    },
+    {
+      "id": "S43",
+      "kind": "company",
+      "title": "https://uberether.com/agents-are-workloads/",
+      "urls": [
+        "https://uberether.com/agents-are-workloads/"
+      ],
+      "checked": "2026-12-30",
+      "opened_by_ashvitech": true,
+      "note": ""
+    }
+  ]
+}

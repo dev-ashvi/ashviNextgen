@@ -1,0 +1,44 @@
+{
+  "publication": "insights/agent-identity-career",
+  "standard_version": "1.1",
+  "facts_checked": "2026-12-30",
+  "validated_at": "2026-12-30T10:34:06+00:00",
+  "validator": "pass",
+  "publication_approved": true,
+  "robots": "index,follow",
+  "hash": "sha256 of the UTF-8 text with CRLF normalised to LF",
+  "files": {
+    "article": {
+      "name": "ARTICLE.md",
+      "sha256": "bfd5fc0a9ac2b2ad1a51d1b8fbc1de00787724ba6e2954dc311f4833e1fbe919"
+    },
+    "data": {
+      "name": "comparison.json",
+      "sha256": "2cc299be88b0b1a07e4c81f1ac137a52ff5a9ad61eb680eb0bb82ff887bf54df"
+    },
+    "metadata": {
+      "name": "METADATA.md",
+      "sha256": "0e451ff6ddbc2e85033d457ae4972603a564221da7b8ced79f89325a875d6817"
+    },
+    "sources_register": {
+      "name": "SOURCES.md",
+      "sha256": "84b489a1453bf7976f1a227f03ff4c2931b1f8ff06d1e9e37e9bf443657bdf03"
+    },
+    "visuals": {
+      "name": "VISUALS.md",
+      "sha256": "20fb09e67ded80e8fb32934c6bfdf5d07a5236237d58d17f95a615b473027d8d"
+    },
+    "blockers": {
+      "name": "BLOCKERS.md",
+      "sha256": "f7bee2f450841a991b142ff4aff6a2144fc131f57ab9eafc6edf25ae031d738d"
+    },
+    "handoff": {
+      "name": "CURSOR_HANDOFF.md",
+      "sha256": "f7872fb232fa8cc1e573d67ffc20710a17dbacb71b210fa45349b3193bb59e5c"
+    },
+    "standard": {
+      "name": "evidence-standard.json",
+      "sha256": "eef8d16a954fda973e36e8e3b280ff0c5174ccad7d5decf4ecf9ae5fdecab6c8"
+    }
+  }
+}

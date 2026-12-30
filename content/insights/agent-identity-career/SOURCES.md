@@ -1,0 +1,47 @@
+# Sources cited in the article
+
+Grades and notes are in SOURCE_REGISTER.md.
+
+- <https://cloudsecurityalliance.org/press-releases/2026/03/24/more-than-two-thirds-of-organizations-cannot-clearly-distinguish-ai-agent-from-human-actions>
+- <https://www.rfc-editor.org/rfc/rfc8693>
+- <https://spiffe.io/>
+- <https://www.rfc-editor.org/rfc/rfc9700>
+- <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization>
+- <https://a2a-protocol.org/latest/specification/>
+- <https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift>
+- <https://vercel.com/kb/bulletin/vercel-april-2026-security-incident>
+- <https://www.anthropic.com/news/disrupting-AI-espionage>
+- <https://www.anthropic.com/news/model-context-protocol>
+- <https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization>
+- <https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/>
+- <https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents>
+- <https://www.microsoft.com/en-us/security/blog/2025/05/19/microsoft-extends-zero-trust-to-secure-the-agentic-workforce/>
+- <https://arxiv.org/abs/2510.25819>
+- <https://auth0.com/blog/auth0-for-ai-agents-generally-available/>
+- <https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/>
+- <https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure>
+- <https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd>
+- <https://www.paloaltonetworks.com/company/press/2026/palo-alto-networks-completes-acquisition-of-cyberark-to-secure-the-ai-era>
+- <https://www.okta.com/blog/ai/okta-for-ai-agents-general-availability/>
+- <https://blogs.cisco.com/news/cisco-announces-intent-to-acquire-astrix-security>
+- <https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/>
+- <https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/>
+- <https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id>
+- <https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html>
+- <https://docs.cloud.google.com/iam/docs/agent-identity-overview>
+- <https://jobs.ashbyhq.com/openai/a9a5a979-06a5-49af-95f3-7c537e3105c0>
+- <https://www.amazon.jobs/en/jobs/10612220/senior-software-development-engineer-ads-agent-identity-and-authorization-infrastructure>
+- <https://job-boards.greenhouse.io/vercel/jobs/6242244004>
+- <https://in.linkedin.com/jobs/view/4498083159>
+- <https://in.linkedin.com/jobs/view/4502926372>
+- <https://uniphore.wd503.myworkdayjobs.com/Uniphore/job/India---Bangalore/Senior-Security-Engineer--Identity---Machine-Access_JR101110>
+- <https://tmv.in/article/ai-could-reshape-indias-cybersecurity-jobs-threaten-entry-level-hiring-report>
+- <https://iamcareers.com/iam-jobs-report-india>
+- <https://portswigger.net/web-security/oauth>
+- <https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html>
+- <https://spiffe.io/docs/latest/spiffe-about/overview/>
+- <https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices>
+- <https://owasp.org/www-project-non-human-identities-top-10/2025/top-10-2025/>
+- <https://openfga.dev/docs/modeling/agents>
+- <https://pages.nist.gov/nccoe-ai-identity/summary-of-comments.html>
+- <https://uberether.com/agents-are-workloads/>
